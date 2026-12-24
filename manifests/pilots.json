@@ -1,0 +1,42 @@
+[
+  {
+    "app_id": "opencalculator",
+    "category": "calculator",
+    "package": "com.darkempire78.opencalculator",
+    "apk": "inputs/opencalculator.apk",
+    "version_code": "53",
+    "sha256": "2642613868a8a80f0ce963a4863bc153e7281b97b3bbdf36ca92a99dded7134a"
+  },
+  {
+    "app_id": "unitconverterultimate",
+    "category": "converter",
+    "package": "com.physphil.android.unitconverterultimate",
+    "apk": "inputs/unitconverterultimate.apk",
+    "version_code": "50703",
+    "sha256": "2569924fcb71d96699f48cbc06620bb5708b88b36624df72c4badb7a2c6ebbcb"
+  },
+  {
+    "app_id": "tsukanov_counter",
+    "category": "counter",
+    "package": "me.tsukanov.counter",
+    "apk": "inputs/tsukanov_counter.apk",
+    "version_code": "36",
+    "sha256": "50f28e97d046a5567a2f42fd2e46d387217ddc7f99c91ff21fbb5413cc23e779"
+  },
+  {
+    "app_id": "notepad",
+    "category": "notes",
+    "package": "com.nononsenseapps.notepad",
+    "apk": "inputs/notepad.apk",
+    "version_code": "72700",
+    "sha256": "0d79884020f2a09e0787282e345d7e8808826e0fb09135f620007015b30630b0"
+  },
+  {
+    "app_id": "deskclock",
+    "category": "timer",
+    "package": "com.best.deskclock",
+    "apk": "inputs/deskclock.apk",
+    "version_code": "2041",
+    "sha256": "77ff5df28f7ac038df3b47adfe5a1ef2305f4a7c3d4b8ddb4ddf134c514abfab"
+  }
+]

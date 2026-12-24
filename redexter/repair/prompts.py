@@ -1,0 +1,132 @@
+"""Prompt builder and JSON request/response schemas for Conditions C (Java-only) and D (Java+Smali)."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import asdict, dataclass
+from pathlib import Path
+
+from redexter.analysis.java_parser import JavaMethodInfo
+from redexter.analysis.javac_parser import JavacDiagnostic
+from redexter.analysis.smali_aligner import SmaliMethodBlock
+
+
+PROMPT_VERSION = "redexter-v1"
+
+
+@dataclass
+class RepairRequest:
+    request_id: str
+    run_id: str
+    app_hash: str
+    arm: str  # "C_java_only" | "D_java_plus_smali"
+    method_descriptor: str
+    prompt_version: str
+    attempt: int
+    source_hash: str
+    file_relpath: str
+    system_prompt: str
+    user_prompt: str
+
+
+@dataclass
+class RepairResponse:
+    request_id: str
+    arm: str
+    source_hash: str
+    replacement_method: str
+    explanation: str = ""
+    input_tokens: int = 0
+    output_tokens: int = 0
+    latency_seconds: float = 0.0
+    model_id: str = ""
+
+
+SYSTEM_PROMPT = (
+    "You are an Android Java decompilation repair engine. "
+    "Fix ONLY the target Java method so it compiles cleanly with javac while preserving exact runtime behavior. "
+    "Keep the method signature, modifiers, and surrounding class unchanged. "
+    "Never stub out logic with return null, return 0, TODO, or UnsupportedOperationException. "
+    "Return a JSON object with keys 'replacement_method' (complete Java method text) and 'explanation' (short reason)."
+)
+
+
+def compute_text_hash(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def build_repair_request(
+    *,
+    run_id: str,
+    app_hash: str,
+    arm: str,
+    java_method: JavaMethodInfo,
+    file_relpath: str,
+    file_text: str,
+    diagnostics: list[JavacDiagnostic],
+    neighbor_signatures: list[str],
+    attempt: int,
+    smali_block: SmaliMethodBlock | None = None,
+) -> RepairRequest:
+    if arm not in ("C_java_only", "D_java_plus_smali"):
+        raise ValueError(f"Unsupported arm: {arm}")
+
+    source_hash = compute_text_hash(file_text)
+    descriptor = (
+        smali_block.full_signature
+        if smali_block is not None
+        else f"L{java_method.class_fqn.replace('.', '/')};->{java_method.name}({','.join(java_method.param_types)}){java_method.return_type}"
+    )
+    req_id = hashlib.sha256(
+        f"{run_id}|{arm}|{descriptor}|{attempt}|{source_hash}".encode("utf-8")
+    ).hexdigest()[:16]
+
+    diag_text = "\n".join(d.raw_block for d in diagnostics)
+    neighbors_text = "\n".join(neighbor_signatures[:40]) if neighbor_signatures else "(none)"
+
+    sections = [
+        f"### Target Class\n{java_method.class_fqn}",
+        f"### Target Method (broken JADX Java)\n```java\n{java_method.source_text}\n```",
+        f"### javac Compiler Diagnostics\n```\n{diag_text}\n```",
+        f"### Referenced Neighbor Signatures\n```java\n{neighbors_text}\n```",
+    ]
+    if arm == "D_java_plus_smali" and smali_block is not None:
+        sections.append(
+            f"### Exact Aligned Smali Bytecode (Ground Truth: {smali_block.full_signature})\n"
+            f"```smali\n{smali_block.body}\n```"
+        )
+
+    return RepairRequest(
+        request_id=req_id,
+        run_id=run_id,
+        app_hash=app_hash,
+        arm=arm,
+        method_descriptor=descriptor,
+        prompt_version=PROMPT_VERSION,
+        attempt=attempt,
+        source_hash=source_hash,
+        file_relpath=file_relpath,
+        system_prompt=SYSTEM_PROMPT,
+        user_prompt="\n\n".join(sections),
+    )
+
+
+def write_request_jsonl(path: Path, requests: list[RepairRequest]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8") as f:
+        for req in requests:
+            f.write(json.dumps(asdict(req), ensure_ascii=False) + "\n")
+
+
+def load_responses_jsonl(path: Path) -> dict[str, RepairResponse]:
+    responses: dict[str, RepairResponse] = {}
+    if not path.is_file():
+        return responses
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        obj = json.loads(line)
+        resp = RepairResponse(**obj)
+        responses[resp.request_id] = resp
+    return responses

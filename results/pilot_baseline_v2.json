@@ -1,0 +1,57 @@
+[
+  {
+    "app_id": "opencalculator",
+    "category": "calculator",
+    "package": "com.darkempire78.opencalculator",
+    "resources_pass": false,
+    "javac_pass": false,
+    "javac_error_count": 0,
+    "assemble_pass": false,
+    "last_stage": "processDebugResources",
+    "first_error": "FAILURE: Build failed with an exception."
+  },
+  {
+    "app_id": "unitconverterultimate",
+    "category": "converter",
+    "package": "com.physphil.android.unitconverterultimate",
+    "resources_pass": false,
+    "javac_pass": false,
+    "javac_error_count": 0,
+    "assemble_pass": false,
+    "last_stage": "processDebugResources",
+    "first_error": "FAILURE: Build failed with an exception."
+  },
+  {
+    "app_id": "tsukanov_counter",
+    "category": "counter",
+    "package": "me.tsukanov.counter",
+    "resources_pass": false,
+    "javac_pass": false,
+    "javac_error_count": 0,
+    "assemble_pass": false,
+    "last_stage": "processDebugResources",
+    "first_error": "FAILURE: Build failed with an exception."
+  },
+  {
+    "app_id": "notepad",
+    "category": "notes",
+    "package": "com.nononsenseapps.notepad",
+    "resources_pass": false,
+    "javac_pass": false,
+    "javac_error_count": 0,
+    "assemble_pass": false,
+    "last_stage": "processDebugResources",
+    "first_error": "FAILURE: Build failed with an exception."
+  },
+  {
+    "app_id": "deskclock",
+    "category": "timer",
+    "package": "com.best.deskclock",
+    "resources_pass": false,
+    "javac_pass": false,
+    "javac_error_count": 0,
+    "assemble_pass": false,
+    "last_stage": "processDebugResources",
+    "first_error": "FAILURE: Build failed with an exception."
+  }
+]

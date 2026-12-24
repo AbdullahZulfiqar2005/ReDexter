@@ -1,0 +1,8 @@
+{
+  "adb": "Android Debug Bridge version 1.0.41",
+  "android_sdk": "/opt/android-sdk",
+  "apktool": "3.0.3",
+  "gradle": "Gradle 9.9.3",
+  "jadx": "1.5.7",
+  "java": "openjdk version \"21.0.13.1\" 2026-11-17"
+}

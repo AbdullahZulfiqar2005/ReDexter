@@ -1,0 +1,30 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+
+# Local downloaded tools & generated run outputs
+tools/
+runs/
+inputs/*.apk
+inputs/candidates/
+
+# Android / Gradle build artifacts & machine-local SDK paths
+**/.gradle/
+**/build/
+**/local.properties
+*.iml
+.idea/
+
+# Local planning documents (kept locally, excluded from public repo)
+*.docx
+*.pdf
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp

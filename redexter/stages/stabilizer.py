@@ -1,0 +1,513 @@
+"""Stage 2: Deterministic project, Gradle, Manifest, and Resource stabilization."""
+
+from __future__ import annotations
+
+import re
+import shutil
+import xml.etree.ElementTree as ET
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from redexter.config import Toolchain
+from redexter.stages.builder import BuildResult, ensure_local_properties, run_gradle_task
+from redexter.stages.pruner import PruneReport, prune_third_party_libraries
+
+
+@dataclass
+class StabilizationReport:
+    work_dir: Path
+    app_package: str
+    compile_sdk: int
+    min_sdk: int
+    target_sdk: int
+    actions: list[str] = field(default_factory=list)
+    prune_report: PruneReport | None = None
+    resource_build: BuildResult | None = None
+    javac_build: BuildResult | None = None
+    assemble_build: BuildResult | None = None
+
+
+def parse_manifest_package(manifest_path: Path) -> str:
+    if not manifest_path.is_file():
+        return ""
+    try:
+        tree = ET.parse(manifest_path)
+        root = tree.getroot()
+        return root.attrib.get("package", "")
+    except ET.ParseError:
+        text = manifest_path.read_text(encoding="utf-8", errors="replace")
+        m = re.search(r'package\s*=\s*"([^"]+)"', text)
+        return m.group(1) if m else ""
+
+
+def parse_apktool_sdk_info(decoded_dir: Path, installed_max_sdk: int = 34) -> tuple[int, int, int]:
+    """Read minSdk / targetSdk from apktool.yml and clamp compileSdk to installed SDK."""
+    yml = decoded_dir / "apktool.yml"
+    min_sdk, target_sdk, compile_sdk = 24, 34, installed_max_sdk
+    if not yml.is_file():
+        return min_sdk, target_sdk, compile_sdk
+    text = yml.read_text(encoding="utf-8", errors="replace")
+    m_min = re.search(r"minSdkVersion:\s*['\"]?(\d+)", text)
+    m_tgt = re.search(r"targetSdkVersion:\s*['\"]?(\d+)", text)
+    if m_min:
+        min_sdk = int(m_min.group(1))
+    if m_tgt:
+        target_sdk = int(m_tgt.group(1))
+    compile_sdk = min(max(target_sdk, 34), installed_max_sdk)
+    target_sdk = min(target_sdk, compile_sdk)
+    return min_sdk, target_sdk, compile_sdk
+
+
+def detect_installed_max_sdk(toolchain: Toolchain) -> int:
+    platforms_dir = Path(toolchain.android_sdk) / "platforms" if toolchain.android_sdk else None
+    if not platforms_dir or not platforms_dir.is_dir():
+        return 34
+    versions = []
+    for p in platforms_dir.iterdir():
+        m = re.match(r"^android-(\d+)$", p.name)
+        if m:
+            versions.append(int(m.group(1)))
+    return max(versions) if versions else 34
+
+
+def _sync_styles_from_apktool(work_res_dir: Path, decoded_res_dir: Path) -> int:
+    """Rule 6: Replace JADX's values*/styles.xml (which emit raw hex flags like 0x800013)
+    with Apktool's properly decoded values*/styles.xml (which preserve symbolic flag/enum names).
+    """
+    if not work_res_dir.is_dir() or not decoded_res_dir.is_dir():
+        return 0
+    synced = 0
+    for dec_style in decoded_res_dir.glob("values*/styles.xml"):
+        rel = dec_style.relative_to(decoded_res_dir)
+        dst = work_res_dir / rel
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(dec_style, dst)
+        synced += 1
+    return synced
+
+
+def _restore_nine_patch_from_apktool(work_res_dir: Path, decoded_res_dir: Path) -> int:
+    """Rule 2: Replace JADX's raw compiled .9.png files with Apktool's properly decoded .9.png files."""
+    if not work_res_dir.is_dir() or not decoded_res_dir.is_dir():
+        return 0
+    restored = 0
+    for nine_patch in work_res_dir.rglob("*.9.png"):
+        rel = nine_patch.relative_to(work_res_dir)
+        cand = decoded_res_dir / rel
+        if cand.is_file():
+            shutil.copy2(cand, nine_patch)
+            restored += 1
+        else:
+            # Try stripping -v* qualifier mismatch or removing un-decodable .9.png if absent
+            alt_matches = list(decoded_res_dir.rglob(nine_patch.name))
+            if alt_matches:
+                shutil.copy2(alt_matches[0], nine_patch)
+                restored += 1
+    return restored
+
+
+def _sanitize_jadx_xml_floats(res_dir: Path) -> int:
+    """Rule 4: Fix JADX locale-formatted comma floats in vector XMLs (e.g. '1,204.7059' -> '1204.7059')."""
+    if not res_dir.is_dir():
+        return 0
+    fixed = 0
+    float_attr_re = re.compile(
+        r'((?:viewportWidth|viewportHeight|width|height|translateX|translateY|scaleX|scaleY|pivotX|pivotY|rotation)\s*=\s*")(\d{1,3}(?:,\d{3})+(?:\.\d+)?)(dp|dip|px|sp|")'
+    )
+    for xml_file in res_dir.rglob("*.xml"):
+        if xml_file.parent.name.startswith("values"):
+            continue
+        text = xml_file.read_text(encoding="utf-8", errors="replace")
+        new_text, count = float_attr_re.subn(
+            lambda m: m.group(1) + m.group(2).replace(",", "") + m.group(3),
+            text,
+        )
+        if count > 0:
+            xml_file.write_text(new_text, encoding="utf-8")
+            fixed += count
+    return fixed
+
+
+def _remove_decompiled_r_and_buildconfig(java_root: Path, app_package: str) -> list[str]:
+    """Remove JADX-decompiled R.java and BuildConfig.java so aapt2 generates fresh R.java."""
+    removed: list[str] = []
+    if not java_root.is_dir():
+        return removed
+    for name in ("R.java", "BuildConfig.java"):
+        for path in java_root.rglob(name):
+            path.unlink()
+            removed.append(str(path.relative_to(java_root)))
+    return removed
+
+
+def _clean_manifest_package_attr(manifest_path: Path) -> bool:
+    """AGP 8+ requires namespace in build.gradle instead of package= in AndroidManifest.xml."""
+    if not manifest_path.is_file():
+        return False
+    text = manifest_path.read_text(encoding="utf-8", errors="replace")
+    new_text = re.sub(r'\s+package="[^"]+"', "", text, count=1)
+    # Also remove compileSdkVersion / platformBuildVersionCode attributes that may confuse aapt2
+    new_text = re.sub(r'\s+android:compileSdkVersion="[^"]+"', "", new_text)
+    new_text = re.sub(r'\s+android:compileSdkVersionCodename="[^"]+"', "", new_text)
+    new_text = re.sub(r'\s+platformBuildVersionCode="[^"]+"', "", new_text)
+    new_text = re.sub(r'\s+platformBuildVersionName="[^"]+"', "", new_text)
+    if new_text != text:
+        manifest_path.write_text(new_text, encoding="utf-8")
+        return True
+    return False
+
+
+def _sync_gradle_wrapper(work_dir: Path, reference_wrapper_dir: Path | None) -> bool:
+    """Copy a known-good Gradle wrapper (AGP 8.7.3 + Gradle 8.10.2) into the work dir."""
+    if reference_wrapper_dir is None:
+        return False
+    gradlew = reference_wrapper_dir / "gradlew"
+    wrapper_dir = reference_wrapper_dir / "gradle/wrapper"
+    if not gradlew.is_file() or not wrapper_dir.is_dir():
+        return False
+    shutil.copy2(gradlew, work_dir / "gradlew")
+    (work_dir / "gradlew").chmod(0o755)
+    dst_wrapper = work_dir / "gradle/wrapper"
+    if dst_wrapper.exists():
+        shutil.rmtree(dst_wrapper)
+    shutil.copytree(wrapper_dir, dst_wrapper)
+    return True
+
+
+def _write_stabilized_gradle_files(
+    work_dir: Path,
+    app_package: str,
+    compile_sdk: int,
+    min_sdk: int,
+    target_sdk: int,
+) -> None:
+    """Write clean, Java-21/AGP-8.7.3 compatible Gradle build files."""
+    (work_dir / "settings.gradle").write_text(
+        "pluginManagement {\n"
+        "    repositories {\n"
+        "        google()\n"
+        "        mavenCentral()\n"
+        "        gradlePluginPortal()\n"
+        "    }\n"
+        "}\n"
+        "dependencyResolutionManagement {\n"
+        "    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)\n"
+        "    repositories {\n"
+        "        google()\n"
+        "        mavenCentral()\n"
+        "    }\n"
+        "}\n"
+        f'rootProject.name = "{work_dir.name}"\n'
+        'include(":app")\n',
+        encoding="utf-8",
+    )
+    (work_dir / "build.gradle").write_text(
+        "plugins {\n"
+        "    id 'com.android.application' version '8.7.3' apply false\n"
+        "}\n",
+        encoding="utf-8",
+    )
+    (work_dir / "gradle.properties").write_text(
+        "org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8\n"
+        "android.useAndroidX=true\n"
+        "android.nonTransitiveRClass=false\n"
+        "android.suppressUnsupportedCompileSdk=36,37\n",
+        encoding="utf-8",
+    )
+    (work_dir / "app/build.gradle").write_text(
+        "plugins {\n"
+        "    id 'com.android.application'\n"
+        "}\n\n"
+        "android {\n"
+        f"    namespace '{app_package}'\n"
+        f"    compileSdk {compile_sdk}\n\n"
+        "    defaultConfig {\n"
+        f'        applicationId "{app_package}"\n'
+        f"        minSdk {min_sdk}\n"
+        f"        targetSdk {target_sdk}\n"
+        "        versionCode 1\n"
+        '        versionName "1.0"\n'
+        "    }\n\n"
+        "    compileOptions {\n"
+        "        sourceCompatibility JavaVersion.VERSION_17\n"
+        "        targetCompatibility JavaVersion.VERSION_17\n"
+        "    }\n"
+        "}\n\n"
+        "dependencies {\n"
+        "    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')\n"
+        "    implementation 'org.jetbrains.kotlin:kotlin-stdlib:1.8.22'\n"
+        "}\n",
+        encoding="utf-8",
+    )
+
+
+def _prune_library_resources(res_dir: Path, keep_names: set[str] | None = None) -> int:
+    """Remove duplicate/unneeded aapt2 resource entries commonly left by JADX export.
+
+    For example, JADX exports values/public.xml and abc_* / m3_* library resource copies
+    that collide once real Maven AAR dependencies (e.g. androidx.appcompat) are injected.
+    """
+    if not res_dir.is_dir():
+        return 0
+    removed = 0
+    # Remove values/public.xml (JADX resource ID map; collides with aapt2)
+    public_xml = res_dir / "values/public.xml"
+    if public_xml.is_file():
+        public_xml.unlink()
+        removed += 1
+
+    # Remove library-prefixed resource files (abc_*, m3_*, mtrl_*, notification_*, etc.)
+    lib_prefixes = (
+        "abc_",
+        "m3_",
+        "mtrl_",
+        "material_",
+        "design_",
+        "tooltip_",
+        "notification_",
+        "compat_",
+        "androidx_",
+        "btn_checkbox_",
+        "btn_radio_",
+        "ic_call_",
+        "ic_clock_",
+        "ic_keyboard_",
+        "ic_m3_",
+        "ic_mtrl_",
+        "test_",
+    )
+    for path in list(res_dir.rglob("*.xml")) + list(res_dir.rglob("*.png")):
+        if path.parent.name.startswith("values"):
+            continue
+        if path.name.startswith(lib_prefixes):
+            path.unlink(missing_ok=True)
+            removed += 1
+
+    # Prune library entries inside values/*.xml (abc_*, Base.*, Widget.AppCompat.*, etc.)
+    lib_attr_prefixes = (
+        "abc_",
+        "m3_",
+        "mtrl_",
+        "material_",
+        "design_",
+        "compat_",
+        "androidx_",
+        "Base.",
+        "Platform.",
+        "RtlOverlay.",
+        "TextAppearance.AppCompat",
+        "TextAppearance.Compat",
+        "TextAppearance.Material",
+        "Theme.AppCompat",
+        "Theme.Material",
+        "ThemeOverlay.AppCompat",
+        "ThemeOverlay.Material",
+        "Widget.AppCompat",
+        "Widget.Compat",
+        "Widget.Material",
+        "Widget.Support",
+        "Animation.AppCompat",
+        "AlertDialog.AppCompat",
+        "status_bar_notification",
+        "call_notification_",
+        "search_menu_title",
+    )
+    for val_file in list(res_dir.glob("values*/*.xml")):
+        try:
+            tree = ET.parse(val_file)
+            root = tree.getroot()
+        except ET.ParseError:
+            continue
+        if root.tag != "resources":
+            continue
+        changed = False
+        for child in list(root):
+            name = child.attrib.get("name", "")
+            # Only prune known library-prefixed resources; preserve app-owned <attr> definitions!
+            if (
+                name.startswith(lib_attr_prefixes)
+                or (child.tag == "declare-styleable" and name.startswith(lib_attr_prefixes))
+                or (child.tag == "item" and child.attrib.get("type") == "id" and name.startswith(lib_attr_prefixes))
+            ):
+                root.remove(child)
+                changed = True
+                removed += 1
+        if changed:
+            if len(root) == 0:
+                val_file.unlink()
+            else:
+                tree.write(val_file, encoding="utf-8", xml_declaration=True)
+    return removed
+
+
+def _deduplicate_aar_values(res_dir: Path, build_output: str) -> int:
+    """Rule 5 (AAR-Aware Deduplication): Parse duplicate resource errors against transformed Maven AARs.
+
+    Collects exact <attr> (and other duplicate value resource) names owned by the resolved AARs
+    from both the aapt2 error lines and the referenced transformed AAR values.xml files, then
+    removes ONLY those AAR-owned entries from the app's res/values*/*.xml — preserving 100% of
+    app-owned custom <attr> definitions.
+    """
+    if not res_dir.is_dir():
+        return 0
+
+    dup_re = re.compile(r"Duplicate value for resource '([^/']+)/([^']+)'")
+    aar_xml_re = re.compile(r"(/\S+/transformed/\S+/res/values[^:\s]*\.xml)")
+
+    # Map resource_type -> set of colliding names
+    colliding: dict[str, set[str]] = {}
+    for m in dup_re.finditer(build_output):
+        rtype, rname = m.group(1), m.group(2)
+        colliding.setdefault(rtype, set()).add(rname)
+
+    # Also harvest all <attr name="..."> from any transformed AAR values.xml cited in the error
+    aar_xml_paths = sorted(set(aar_xml_re.findall(build_output)))
+    for xp in aar_xml_paths:
+        p = Path(xp)
+        if not p.is_file():
+            continue
+        try:
+            root = ET.parse(p).getroot()
+        except ET.ParseError:
+            continue
+        for child in root:
+            if child.tag == "attr" and "name" in child.attrib:
+                colliding.setdefault("attr", set()).add(child.attrib["name"])
+            elif child.tag == "declare-styleable":
+                for sub in child:
+                    if sub.tag == "attr" and "name" in sub.attrib and not sub.attrib["name"].startswith("android:"):
+                        colliding.setdefault("attr", set()).add(sub.attrib["name"])
+
+    if not colliding:
+        return 0
+
+    removed = 0
+    for val_file in list(res_dir.glob("values*/*.xml")):
+        try:
+            tree = ET.parse(val_file)
+            root = tree.getroot()
+        except ET.ParseError:
+            continue
+        if root.tag != "resources":
+            continue
+        changed = False
+        for child in list(root):
+            tag = child.tag
+            name = child.attrib.get("name", "")
+            rtype = child.attrib.get("type", tag) if tag == "item" else tag
+            if name and name in colliding.get(rtype, set()):
+                root.remove(child)
+                changed = True
+                removed += 1
+        if changed:
+            if len(root) == 0:
+                val_file.unlink()
+            else:
+                tree.write(val_file, encoding="utf-8", xml_declaration=True)
+    return removed
+
+
+def stabilize_project(
+    raw_dir: Path,
+    decoded_dir: Path,
+    apk_path: Path,
+    work_dir: Path,
+    toolchain: Toolchain,
+    reference_wrapper_dir: Path | None = None,
+    run_builds: bool = True,
+) -> StabilizationReport:
+    """Copy raw_dir -> work_dir and apply deterministic Stages 1 & 2 (Condition B)."""
+    if work_dir.exists():
+        shutil.rmtree(work_dir)
+    shutil.copytree(raw_dir, work_dir)
+    actions: list[str] = ["copied raw/ to deterministic work_dir"]
+
+    manifest_path = work_dir / "app/src/main/AndroidManifest.xml"
+    app_package = parse_manifest_package(manifest_path)
+    if not app_package:
+        app_package = parse_manifest_package(decoded_dir / "AndroidManifest.xml")
+    if not app_package:
+        app_package = "com.redexter.reconstructed"
+
+    installed_max_sdk = detect_installed_max_sdk(toolchain)
+    min_sdk, target_sdk, compile_sdk = parse_apktool_sdk_info(decoded_dir, installed_max_sdk)
+    actions.append(f"detected package={app_package}, sdk=({min_sdk}/{target_sdk}/{compile_sdk})")
+
+    # Stabilize Gradle build files & wrapper
+    _write_stabilized_gradle_files(work_dir, app_package, compile_sdk, min_sdk, target_sdk)
+    actions.append("wrote AGP 8.7.3 stabilized Gradle files")
+
+    if _sync_gradle_wrapper(work_dir, reference_wrapper_dir):
+        actions.append("synced Gradle 8.10.2 wrapper")
+    ensure_local_properties(work_dir, toolchain)
+
+    # Clean manifest package= attribute for AGP 8+
+    if _clean_manifest_package_attr(manifest_path):
+        actions.append("cleaned package/compileSdkVersion attrs from AndroidManifest.xml")
+
+    # Stage 1: Third-party library pruning + Maven injection
+    prune_report = prune_third_party_libraries(work_dir, apk_path, app_package)
+    actions.append(
+        f"pruned {len(prune_report.pruned_directories)} library trees "
+        f"({prune_report.files_before} -> {prune_report.files_after} Java files), "
+        f"injected {len(prune_report.injected_coordinates)} Maven coords"
+    )
+
+    # Remove decompiled R.java & BuildConfig.java
+    removed_r = _remove_decompiled_r_and_buildconfig(work_dir / "app/src/main/java", app_package)
+    if removed_r:
+        actions.append(f"removed {len(removed_r)} decompiled R/BuildConfig files")
+
+    # Rule 6: Sync cleanly decoded values*/styles.xml from apktool BEFORE pruning library styles
+    styles_synced = _sync_styles_from_apktool(work_dir / "app/src/main/res", decoded_dir / "res")
+    if styles_synced:
+        actions.append(f"synced {styles_synced} decoded values*/styles.xml from apktool (Rule 6)")
+
+    # Prune library resources if Maven deps were injected
+    if prune_report.injected_coordinates:
+        res_removed = _prune_library_resources(work_dir / "app/src/main/res")
+        actions.append(f"pruned {res_removed} colliding library resource files/entries")
+
+    # Rule 2: Restore decoded .9.png nine-patch files from apktool
+    nine_restored = _restore_nine_patch_from_apktool(work_dir / "app/src/main/res", decoded_dir / "res")
+    if nine_restored:
+        actions.append(f"restored {nine_restored} decoded .9.png nine-patch drawables from apktool")
+
+    # Rule 4: Sanitize JADX comma-formatted floats in vector XMLs
+    floats_fixed = _sanitize_jadx_xml_floats(work_dir / "app/src/main/res")
+    if floats_fixed:
+        actions.append(f"sanitized {floats_fixed} comma-formatted XML float attributes")
+
+    report = StabilizationReport(
+        work_dir=work_dir,
+        app_package=app_package,
+        compile_sdk=compile_sdk,
+        min_sdk=min_sdk,
+        target_sdk=target_sdk,
+        actions=actions,
+        prune_report=prune_report,
+    )
+
+    if run_builds:
+        logs_dir = work_dir.parent / "logs_deterministic"
+        report.resource_build = run_gradle_task(
+            work_dir, ":app:processDebugResources", toolchain, logs_dir / "01_resources.log"
+        )
+        # Rule 5: If resource merge failed due to duplicate AAR resources, deduplicate against AARs and retry once
+        if not report.resource_build.ok and "Duplicate value for resource" in report.resource_build.combined_output:
+            deduped = _deduplicate_aar_values(work_dir / "app/src/main/res", report.resource_build.combined_output)
+            if deduped > 0:
+                actions.append(f"deduplicated {deduped} AAR-colliding values entries (Rule 5)")
+                report.resource_build = run_gradle_task(
+                    work_dir, ":app:processDebugResources", toolchain, logs_dir / "01b_resources_retry.log"
+                )
+        if report.resource_build.ok:
+            report.javac_build = run_gradle_task(
+                work_dir, ":app:compileDebugJavaWithJavac", toolchain, logs_dir / "02_javac.log"
+            )
+            if report.javac_build.ok:
+                report.assemble_build = run_gradle_task(
+                    work_dir, ":app:assembleDebug", toolchain, logs_dir / "03_assemble.log"
+                )
+
+    return report

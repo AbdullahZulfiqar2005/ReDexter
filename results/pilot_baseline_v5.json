@@ -1,0 +1,32 @@
+[
+  {
+    "app_id": "unitconverterultimate",
+    "files_before": 2441,
+    "files_after": 218,
+    "resources_pass": true,
+    "javac_pass": false,
+    "javac_error_count": 100,
+    "assemble_pass": false,
+    "last_stage": "compileDebugJavaWithJavac"
+  },
+  {
+    "app_id": "opencalculator",
+    "files_before": 1472,
+    "files_after": 1299,
+    "resources_pass": false,
+    "javac_pass": false,
+    "javac_error_count": 0,
+    "assemble_pass": false,
+    "last_stage": "processDebugResources"
+  },
+  {
+    "app_id": "notepad",
+    "files_before": 1642,
+    "files_after": 824,
+    "resources_pass": false,
+    "javac_pass": false,
+    "javac_error_count": 0,
+    "assemble_pass": false,
+    "last_stage": "processDebugResources"
+  }
+]
