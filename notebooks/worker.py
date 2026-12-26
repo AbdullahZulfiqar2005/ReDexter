@@ -18,9 +18,12 @@ if not torch.cuda.is_available():
     raise RuntimeError("Select a Colab GPU runtime. CPU inference is disabled.")
 importlib.invalidate_caches()
 vram_gb = torch.cuda.get_device_properties(0).total_memory / (1024 ** 3)
-is_large = any(tag in MODEL for tag in ("14B", "32B", "72B"))
+if any(tag in MODEL for tag in ("32B", "72B")) and vram_gb < 20.0:
+    MODEL = "Qwen/Qwen2.5-Coder-14B-Instruct"
+    REVISION = "main"
+req_bf16_gb = 75.0 if any(tag in MODEL for tag in ("32B", "72B")) else (36.0 if "14B" in MODEL else 20.0)
 tokenizer = AutoTokenizer.from_pretrained(MODEL, revision=REVISION)
-if (not is_large and vram_gb >= 20.0) or (is_large and vram_gb >= 36.0):
+if vram_gb >= req_bf16_gb:
     quant = "bfloat16"
     model = AutoModelForCausalLM.from_pretrained(
         MODEL, revision=REVISION, device_map={"": 0}, torch_dtype=torch.bfloat16,
@@ -92,7 +95,7 @@ def chat_infer(payload):
     inputs = inputs.to("cuda:0")
     start = time.monotonic()
     with torch.inference_mode():
-        tokens = model.generate(**inputs, do_sample=False, max_new_tokens=1024,
+        tokens = model.generate(**inputs, do_sample=False, max_new_tokens=1536,
                                 pad_token_id=tokenizer.eos_token_id)[0, size:]
     text = tokenizer.decode(tokens, skip_special_tokens=True).strip()
     return dict(text=text, input_tokens=size, output_tokens=len(tokens),

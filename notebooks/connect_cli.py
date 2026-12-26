@@ -61,7 +61,7 @@ def main() -> None:
     sessions_out = subprocess.run([colab_bin, "sessions"], capture_output=True, text=True).stdout
     created = False
     if session not in sessions_out:
-        gpu_order = [gpu] + [g for g in ("T4", "L4", "A100") if g != gpu]
+        gpu_order = [gpu] + [g for g in ("L4", "A100", "T4") if g != gpu]
         last_err = None
         for candidate_gpu in gpu_order:
             try:
@@ -78,18 +78,23 @@ def main() -> None:
         _run_colab(colab_bin, ["upload", "-s", session, str(worker_path), "/content/redexter_worker.py"], timeout=120)
         model_name = os.environ.get("REDEXTER_MODEL", "Qwen/Qwen2.5-Coder-7B-Instruct")
         model_rev = os.environ.get("REDEXTER_REVISION", "")
-        # Load model once into the persistent kernel (install bitsandbytes if NF4 needed)
+        # Load model once into the persistent kernel (skip reload if already loaded with same model)
         init_code = (
-            "import importlib, os, subprocess, sys\n"
+            "import importlib, json, os, subprocess, sys\n"
             f"os.environ['REDEXTER_MODEL'] = {model_name!r}\n"
             + (f"os.environ['REDEXTER_REVISION'] = {model_rev!r}\n" if model_rev else "")
-            + "import torch\n"
-            "vram = (torch.cuda.get_device_properties(0).total_memory / (1024**3)) if torch.cuda.is_available() else 0\n"
-            "need_bnb = vram < 36.0 if any(t in os.environ['REDEXTER_MODEL'] for t in ('14B','32B','72B')) else vram < 20.0\n"
-            "if need_bnb:\n"
-            "    subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-q', '-U', 'bitsandbytes>=0.46.1', 'accelerate'])\n"
-            "    importlib.invalidate_caches()\n"
-            "exec(open('/content/redexter_worker.py').read(), globals())\n"
+            + "if globals().get('MODEL') == os.environ['REDEXTER_MODEL'] and 'model' in globals() and 'chat_infer' in globals():\n"
+            "    print(json.dumps(metadata), flush=True)\n"
+            "else:\n"
+            "    import torch\n"
+            "    vram = (torch.cuda.get_device_properties(0).total_memory / (1024**3)) if torch.cuda.is_available() else 0\n"
+            "    m = os.environ['REDEXTER_MODEL']\n"
+            "    req_bf16 = 75.0 if any(t in m for t in ('32B','72B')) else (36.0 if '14B' in m else 20.0)\n"
+            "    need_bnb = vram < req_bf16\n"
+            "    if need_bnb:\n"
+            "        subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-q', '-U', 'bitsandbytes>=0.46.1', 'accelerate'])\n"
+            "        importlib.invalidate_caches()\n"
+            "    exec(open('/content/redexter_worker.py').read(), globals())\n"
         )
         init_out = _run_colab(colab_bin, ["exec", "-s", session, "--timeout", "900"], timeout=960, stdin_text=init_code)
         meta = _extract_last_json_line(init_out)

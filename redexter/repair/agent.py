@@ -29,7 +29,7 @@ AGENT_SYSTEM_PROMPT = """\
 You are ReDexter, an autonomous Android APK reconstruction coding agent.
 Your goal is to make this decompiled Android Gradle project compile cleanly with `:app:compileDebugJavaWithJavac` while preserving exact runtime behavior.
 
-You have 5 tools. On EVERY turn, respond with ONLY a single JSON object choosing ONE tool call:
+You have 6 tools. On EVERY turn, respond with ONLY a single JSON object choosing ONE tool call:
 1. {"tool": "read_file", "path": "app/src/main/java/...", "start_line": 1, "end_line": 120}
 2. {"tool": "grep", "pattern": "regex_or_text", "path": "app/src/main"}
 3. {"tool": "read_smali", "class_fqn": "com.example.Foo", "method_name": "bar"}  (omit method_name for class header + method list)
@@ -39,9 +39,12 @@ You have 5 tools. On EVERY turn, respond with ONLY a single JSON object choosing
 
 Strict Rules:
 - NEVER delete methods, empty method bodies, or replace logic with `return null;`, `return 0;`, `TODO`, or `UnsupportedOperationException`.
-- ALWAYS check `read_smali` when a decompiled Java method has broken control-flow (`try/catch`, missing variables like `th`, `??` unknown types, or `this.f$0` lambdas) — Smali is 100% lossless ground truth.
-- Keep `old_snippet` minimal and exact (no line numbers).
-- After fixing one or more related files, call `{"tool": "compile"}` to verify.
+- ALWAYS read the FULL failing method (at least 40 lines around the error line) before editing.
+- ALWAYS check `read_smali` when a decompiled Java method has broken control-flow (`try/catch/finally`, missing variables like `th`/`th2`, `??` unknown types, or `this.f$0` lambdas) — Smali is 100% lossless ground truth.
+- For broken JADX `try/catch/finally` blocks, replace the ENTIRE broken `try/catch/finally` block cleanly in one `edit_file` call so variables and `return`/`throw` statements are valid Java matching Smali.
+- Keep `old_snippet` exact (copy code without line numbers) and ensure `new_snippet` is DIFFERENT from `old_snippet`.
+- NEVER repeat the exact same tool call twice in a row.
+- After editing, call `{"tool": "compile"}` to verify your fix.
 """
 
 
@@ -111,6 +114,12 @@ def _execute_tool(
                 return f"ERROR: file not found: {call.get('path')}", False, False
             lines = p.read_text(encoding="utf-8", errors="replace").splitlines()
             s = max(1, int(call.get("start_line", 1)))
+            if s > len(lines):
+                return (
+                    f"ERROR read_file: start_line {s} exceeds file length ({len(lines)} lines) in {call.get('path')}. "
+                    "Note: Smali `.line` numbers come from the original source and may differ from decompiled Java line numbers; "
+                    "use the line numbers from `compile` or `grep` instead."
+                ), False, False
             e = min(len(lines), int(call.get("end_line", s + 120)))
             if e - s > 200:
                 e = s + 200
@@ -181,6 +190,13 @@ def _execute_tool(
                 return f"ERROR: file not found: {rel}", False, False
             old_snip = str(call.get("old_snippet", ""))
             new_snip = str(call.get("new_snippet", ""))
+            if not old_snip.strip():
+                return "ERROR edit_file: old_snippet cannot be empty.", False, False
+            if old_snip.strip() == new_snip.strip():
+                return (
+                    "ERROR edit_file: old_snippet and new_snippet are identical (no-op). "
+                    "Provide DIFFERENT fixed Java code in new_snippet."
+                ), False, False
             orig = p.read_text(encoding="utf-8", errors="replace")
             patched = _fuzzy_replace_snippet(orig, old_snip, new_snip)
             if patched is None or patched == orig:
@@ -264,6 +280,7 @@ def run_multi_tool_agent(
     total_tokens = 0
     clean_build = False
     stop_reason = "max_steps_reached"
+    recent_signatures: list[str] = []
 
     for step in range(1, max_steps + 1):
         # Keep conversation window bounded (system + initial user + last 12 turns)
@@ -280,6 +297,17 @@ def run_multi_tool_agent(
             messages.append({"role": "user", "content": obs})
             steps_log.append(AgentStepLog(step, "invalid_json", {}, obs, tok))
             continue
+
+        sig = json.dumps(call, sort_keys=True)
+        if sig in recent_signatures[-3:] and call.get("tool") != "compile":
+            obs = (
+                "ERROR (loop detected): You already ran this exact tool call recently. "
+                "Do NOT repeat it. Either read a wider line range or apply a DIFFERENT edit_file patch."
+            )
+            messages.append({"role": "user", "content": obs})
+            steps_log.append(AgentStepLog(step, "loop_blocked", call, obs, tok))
+            continue
+        recent_signatures.append(sig)
 
         if call.get("tool") == "done":
             # Verify compile actually passes before accepting done
