@@ -54,6 +54,7 @@ def parse_apktool_sdk_info(decoded_dir: Path, installed_max_sdk: int = 34) -> tu
         min_sdk = int(m_min.group(1))
     if m_tgt:
         target_sdk = int(m_tgt.group(1))
+    min_sdk = max(min_sdk, 21)
     compile_sdk = min(max(target_sdk, 35), installed_max_sdk)
     target_sdk = min(target_sdk, compile_sdk)
     return min_sdk, target_sdk, compile_sdk
@@ -136,6 +137,8 @@ def _restore_desugared_jdk_libs(java_root: Path) -> tuple[int, int]:
         ("import j$.util.DesugarCollections;", "import java.util.Collections;"),
         ("DesugarCollections.", "Collections."),
         ("Stream.CC.", "Stream."),
+        ("import j$.util.function.BiFunction$CC;\n", ""),
+        ("BiFunction$CC.$default$andThen(this, ", "java.util.function.BiFunction.super.andThen("),
         ("import j$.util.function.Function$CC;\n", ""),
         ("Function$CC.$default$andThen(this, ", "java.util.function.Function.super.andThen("),
         ("Function$CC.$default$compose(this, ", "java.util.function.Function.super.compose("),
@@ -302,14 +305,20 @@ def _preserve_custom_buildconfig_fields(java_root: Path, app_package: str, app_g
 
 
 def _remove_decompiled_r_and_buildconfig(java_root: Path, app_package: str) -> list[str]:
-    """Remove JADX-decompiled R.java and BuildConfig.java so aapt2 generates fresh R.java."""
+    """Remove JADX-decompiled app R.java and BuildConfig.java so aapt2/AGP generates fresh ones.
+    Only removes R.java / BuildConfig.java inside `app_package` (not unpruned third-party libs).
+    """
     removed: list[str] = []
     if not java_root.is_dir():
         return removed
+    pkg_dir = java_root / app_package.replace(".", "/")
+    if not pkg_dir.is_dir():
+        return removed
     for name in ("R.java", "BuildConfig.java"):
-        for path in java_root.rglob(name):
-            path.unlink()
-            removed.append(str(path.relative_to(java_root)))
+        p = pkg_dir / name
+        if p.is_file():
+            p.unlink()
+            removed.append(str(p.relative_to(java_root)))
     return removed
 
 
@@ -405,6 +414,7 @@ def _write_stabilized_gradle_files(
         "        versionCode 1\n"
         '        versionName "1.0"\n'
         "        multiDexEnabled true\n"
+        "        vectorDrawables.useSupportLibrary = true\n"
         "    }\n\n"
         "    compileOptions {\n"
         "        coreLibraryDesugaringEnabled true\n"
@@ -413,6 +423,11 @@ def _write_stabilized_gradle_files(
         "    }\n\n"
         "    buildFeatures {\n"
         "        buildConfig true\n"
+        "    }\n\n"
+        "    packaging {\n"
+        "        resources {\n"
+        "            pickFirsts += ['META-INF/LICENSE*', 'META-INF/NOTICE*', 'META-INF/DEPENDENCIES']\n"
+        "        }\n"
         "    }\n"
         "}\n\n"
         "dependencies {\n"
@@ -421,6 +436,8 @@ def _write_stabilized_gradle_files(
         "    implementation 'org.jetbrains.kotlin:kotlin-stdlib:1.8.22'\n"
         "}\n\n"
         "configurations.all {\n"
+        "    exclude group: 'org.jetbrains', module: 'annotations-java5'\n"
+        "    exclude group: 'org.realityforge.org.jetbrains.annotations'\n"
         "    resolutionStrategy {\n"
         "        force 'androidx.core:core:1.15.0'\n"
         "        force 'androidx.core:core-ktx:1.15.0'\n"
@@ -430,6 +447,52 @@ def _write_stabilized_gradle_files(
         "}\n",
         encoding="utf-8",
     )
+
+
+def _sanitize_values_apostrophes(res_dir: Path) -> int:
+    """Rule 11: Escape unescaped apostrophes in values*/strings.xml and plurals.xml emitted by JADX."""
+    if not res_dir.is_dir():
+        return 0
+    fixed_files = 0
+    unescaped_apos = re.compile(r"(?<!\\)'")
+    for name in ("strings.xml", "plurals.xml"):
+        for vf in res_dir.glob(f"values*/{name}"):
+            try:
+                tree = ET.parse(vf)
+                root = tree.getroot()
+            except ET.ParseError:
+                continue
+            changed = False
+            for elem in root.iter():
+                if elem.tag in ("string", "item") and elem.text and "'" in elem.text:
+                    txt = elem.text
+                    # Skip already double-quoted Android string resources
+                    stripped = txt.strip()
+                    if stripped.startswith('"') and stripped.endswith('"'):
+                        continue
+                    new_txt = unescaped_apos.sub(r"\'", txt)
+                    if new_txt != txt:
+                        elem.text = new_txt
+                        changed = True
+            if changed:
+                tree.write(vf, encoding="utf-8", xml_declaration=True)
+                fixed_files += 1
+    # Also fix JADX `<color name="...">0</color>` -> `#00000000` in values*/colors.xml
+    for vf in res_dir.glob("values*/colors.xml"):
+        try:
+            tree = ET.parse(vf)
+            root = tree.getroot()
+        except ET.ParseError:
+            continue
+        changed = False
+        for elem in root.iter("color"):
+            if elem.text and elem.text.strip() == "0":
+                elem.text = "#00000000"
+                changed = True
+        if changed:
+            tree.write(vf, encoding="utf-8", xml_declaration=True)
+            fixed_files += 1
+    return fixed_files
 
 
 def _prune_library_resources(res_dir: Path, keep_names: set[str] | None = None) -> int:
@@ -466,11 +529,16 @@ def _prune_library_resources(res_dir: Path, keep_names: set[str] | None = None) 
         "notification_",
         "compat_",
         "androidx_",
-        "ic_call_",
+        "ic_call_answer",
+        "ic_call_decline",
         "ic_clock_black_",
         "ic_keyboard_black_",
         "ic_m3_",
         "ic_mtrl_",
+        "avd_show_password",
+        "avd_hide_password",
+        "_avd_show_password",
+        "_avd_hide_password",
         "test_",
     )
     for path in list(res_dir.rglob("*.xml")) + list(res_dir.rglob("*.png")):
@@ -493,14 +561,22 @@ def _prune_library_resources(res_dir: Path, keep_names: set[str] | None = None) 
         "RtlOverlay.",
         "TextAppearance.AppCompat",
         "TextAppearance.Compat",
-        "TextAppearance.Material",
+        "TextAppearance.Material.",
+        "TextAppearance.MaterialComponents",
+        "TextAppearance.Material3",
         "Theme.AppCompat",
-        "Theme.Material",
+        "Theme.Material.",
+        "Theme.MaterialComponents",
+        "Theme.Material3",
         "ThemeOverlay.AppCompat",
-        "ThemeOverlay.Material",
+        "ThemeOverlay.Material.",
+        "ThemeOverlay.MaterialComponents",
+        "ThemeOverlay.Material3",
         "Widget.AppCompat",
         "Widget.Compat",
-        "Widget.Material",
+        "Widget.Material.",
+        "Widget.MaterialComponents",
+        "Widget.Material3",
         "Widget.Support",
         "Animation.AppCompat",
         "AlertDialog.AppCompat",
@@ -662,11 +738,20 @@ def stabilize_project(
     if j_pruned:
         actions.append(f"pruned {j_pruned} D8 desugar_jdk_libs (j$/) files and rewrote {j_rewritten} app files (Rule 7)")
 
-    # D8 emits throwing placeholders for framework interfaces on older devices.
-    for stub in (work_dir / "app/src/main/java/android/window").glob("OnBack*Callback.java"):
-        if compile_sdk >= 34 and "throw new NoClassDefFoundError();" in stub.read_text():
-            stub.unlink()
-            actions.append(f"using SDK definition of {stub.stem}")
+    # D8 emits throwing NoClassDefFoundError / /* synthetic */ stubs for newer Android framework classes.
+    android_stubs_dir = work_dir / "app/src/main/java/android"
+    if compile_sdk >= 34 and android_stubs_dir.is_dir():
+        stub_count = 0
+        for stub in list(android_stubs_dir.rglob("*.java")):
+            rel_parts = stub.relative_to(android_stubs_dir).parts
+            if rel_parts and rel_parts[0] == "support":
+                continue
+            txt = stub.read_text(encoding="utf-8", errors="replace")
+            if "throw new NoClassDefFoundError();" in txt or "/* synthetic */" in txt:
+                stub.unlink()
+                stub_count += 1
+        if stub_count:
+            actions.append(f"removed {stub_count} D8 android.* framework stubs")
 
     # Restore Kotlin component method names where JADX inferred duplicate getters.
     for path in (work_dir / "app/src/main/java" / app_package.replace(".", "/")).rglob("*.java"):
@@ -696,6 +781,23 @@ def stabilize_project(
         if styleables_restored:
             actions.append(f"reconstructed {styleables_restored} <declare-styleable> blocks from R.java (Rule 8)")
 
+    # Auto-inject androidx.databinding:viewbinding if decompiled sources reference androidx.viewbinding
+    java_root_dir = work_dir / "app/src/main/java"
+    if java_root_dir.is_dir() and any(
+        "androidx.viewbinding." in jf.read_text(encoding="utf-8", errors="replace")
+        for jf in java_root_dir.rglob("*.java")
+    ):
+        gpath = work_dir / "app/build.gradle"
+        gtxt = gpath.read_text(encoding="utf-8")
+        if "androidx.databinding:viewbinding" not in gtxt:
+            gtxt = gtxt.replace(
+                "dependencies {\n",
+                "dependencies {\n    implementation 'androidx.databinding:viewbinding:8.7.3'\n",
+                1,
+            )
+            gpath.write_text(gtxt, encoding="utf-8")
+            actions.append("injected androidx.databinding:viewbinding:8.7.3")
+
     # Rule 10: Preserve custom BuildConfig fields before removing decompiled BuildConfig.java
     bc_fields = _preserve_custom_buildconfig_fields(
         work_dir / "app/src/main/java", app_package, work_dir / "app/build.gradle"
@@ -713,10 +815,25 @@ def stabilize_project(
     if styles_synced:
         actions.append(f"synced {styles_synced} decoded values*/styles.xml from apktool (Rule 6)")
 
-    # Prune library resources if Maven deps were injected
-    if prune_report.injected_coordinates:
+    # Rule 11: Escape unescaped apostrophes in values*/strings.xml and plurals.xml
+    apos_fixed = _sanitize_values_apostrophes(work_dir / "app/src/main/res")
+    if apos_fixed:
+        actions.append(f"escaped unescaped apostrophes in {apos_fixed} values XML files (Rule 11)")
+
+    # Prune library resources ONLY when AndroidX / Material AARs were actually injected
+    has_ui_aar = any(
+        c.startswith(("androidx.", "com.google.android.material:"))
+        for c in prune_report.injected_coordinates
+    )
+    if has_ui_aar:
         res_removed = _prune_library_resources(work_dir / "app/src/main/res")
         actions.append(f"pruned {res_removed} colliding library resource files/entries")
+    else:
+        # Still remove JADX values/public.xml and colliding watch-v<20 dirs
+        pub = work_dir / "app/src/main/res/values/public.xml"
+        if pub.is_file():
+            pub.unlink()
+            actions.append("removed values/public.xml")
 
     # Rule 2: Restore decoded .9.png nine-patch files from apktool
     nine_restored = _restore_nine_patch_from_apktool(work_dir / "app/src/main/res", decoded_dir / "res")
