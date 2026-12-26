@@ -1,0 +1,209 @@
+{
+  "rpn": {
+    "A_raw_ok": false,
+    "A_exit": 1,
+    "A_err": "FAILURE: Build failed with an exception.",
+    "B_stage": ":app:processDebugResources",
+    "B_exit": 1,
+    "B_errors": 0,
+    "B_assembled": false,
+    "B_alignment": {
+      "matched": 63,
+      "unresolved_method": 1
+    }
+  },
+  "suntimeswidget": {
+    "A_raw_ok": false,
+    "A_exit": 1,
+    "A_err": "FAILURE: Build failed with an exception.",
+    "B_stage": ":app:processDebugResources",
+    "B_exit": 1,
+    "B_errors": 0,
+    "B_assembled": false,
+    "B_alignment": {
+      "matched": 11902,
+      "unresolved_method": 1075,
+      "unresolved_class": 25
+    }
+  },
+  "gurgle": {
+    "A_raw_ok": false,
+    "A_exit": 1,
+    "A_err": "FAILURE: Build failed with an exception.",
+    "B_stage": ":app:compileDebugJavaWithJavac",
+    "B_exit": 1,
+    "B_errors": 100,
+    "B_assembled": false,
+    "B_alignment": {
+      "matched": 7760,
+      "unresolved_method": 2817,
+      "unresolved_class": 283
+    }
+  },
+  "org_solovyev_android_calculator": {
+    "A_raw_ok": false,
+    "A_exit": 1,
+    "A_err": "FAILURE: Build failed with an exception.",
+    "B_stage": ":app:processDebugResources",
+    "B_exit": 1,
+    "B_errors": 0,
+    "B_assembled": false,
+    "B_alignment": {
+      "matched": 578,
+      "unresolved_method": 53,
+      "unresolved_class": 9803
+    }
+  },
+  "currency": {
+    "A_raw_ok": false,
+    "A_exit": 1,
+    "A_err": "/home/abdullah/Preparation/ReDexter/runs/eval_15/currency/raw/app/src/main/java/com/github/mikephil/charting/utils/Trans",
+    "B_stage": ":app:compileDebugJavaWithJavac",
+    "B_exit": 1,
+    "B_errors": 84,
+    "B_assembled": false,
+    "B_alignment": {
+      "matched": 1885,
+      "unresolved_method": 141
+    }
+  },
+  "diary": {
+    "A_raw_ok": false,
+    "A_exit": 1,
+    "A_err": "FAILURE: Build failed with an exception.",
+    "B_stage": ":app:compileDebugJavaWithJavac",
+    "B_exit": 1,
+    "B_errors": 100,
+    "B_assembled": false,
+    "B_alignment": {
+      "matched": 1227,
+      "unresolved_method": 61
+    }
+  },
+  "editor": {
+    "A_raw_ok": false,
+    "A_exit": 1,
+    "A_err": "/home/abdullah/Preparation/ReDexter/runs/eval_15/editor/raw/app/src/main/java/org/commonmark/internal/DocumentParser.jav",
+    "B_stage": ":app:compileDebugJavaWithJavac",
+    "B_exit": 1,
+    "B_errors": 47,
+    "B_assembled": false,
+    "B_alignment": {
+      "matched": 1199,
+      "unresolved_method": 49,
+      "unresolved_class": 12
+    }
+  },
+  "siggen": {
+    "A_raw_ok": false,
+    "A_exit": 1,
+    "A_err": "/home/abdullah/Preparation/ReDexter/runs/eval_15/siggen/raw/app/src/main/java/org/billthefarmer/siggen/Main.java:147: er",
+    "B_stage": ":app:compileDebugJavaWithJavac",
+    "B_exit": 1,
+    "B_errors": 16,
+    "B_assembled": false,
+    "B_alignment": {
+      "matched": 80,
+      "unresolved_method": 8
+    }
+  },
+  "activitydiary": {
+    "A_raw_ok": false,
+    "A_exit": 1,
+    "A_err": "FAILURE: Build failed with an exception.",
+    "B_stage": ":app:compileDebugJavaWithJavac",
+    "B_exit": 1,
+    "B_errors": 100,
+    "B_assembled": false,
+    "B_alignment": {
+      "matched": 5764,
+      "unresolved_method": 315,
+      "unresolved_class": 9,
+      "ambiguous": 6
+    }
+  },
+  "privacyfriendlyintervaltimer": {
+    "A_raw_ok": false,
+    "A_exit": 1,
+    "A_err": "FAILURE: Build failed with an exception.",
+    "B_stage": ":app:processDebugResources",
+    "B_exit": 1,
+    "B_errors": 0,
+    "B_assembled": false,
+    "B_alignment": {
+      "matched": 2079,
+      "unresolved_method": 154,
+      "unresolved_class": 6,
+      "ambiguous": 4
+    }
+  },
+  "privacyfriendlytapemeasure": {
+    "A_raw_ok": false,
+    "A_exit": 1,
+    "A_err": "FAILURE: Build failed with an exception.",
+    "B_stage": ":app:compileDebugJavaWithJavac",
+    "B_exit": 1,
+    "B_errors": 100,
+    "B_assembled": false,
+    "B_alignment": {
+      "matched": 432,
+      "unresolved_method": 16,
+      "unresolved_class": 6
+    }
+  },
+  "it_feio_android_omninotes_foss": {
+    "A_raw_ok": false,
+    "A_exit": 1,
+    "A_err": "FAILURE: Build failed with an exception.",
+    "B_stage": ":app:processDebugResources",
+    "B_exit": 1,
+    "B_errors": 0,
+    "B_assembled": false,
+    "B_alignment": {
+      "matched": 6842,
+      "unresolved_method": 505,
+      "unresolved_class": 22
+    }
+  },
+  "notes": {
+    "A_raw_ok": false,
+    "A_exit": 1,
+    "A_err": "FAILURE: Build failed with an exception.",
+    "B_stage": ":app:processDebugResources",
+    "B_exit": 1,
+    "B_errors": 0,
+    "B_assembled": false,
+    "B_alignment": {
+      "matched": 1531,
+      "unresolved_method": 96,
+      "unresolved_class": 12
+    }
+  },
+  "privacyfriendlynotes": {
+    "A_raw_ok": false,
+    "A_exit": 1,
+    "A_err": "FAILURE: Build failed with an exception.",
+    "B_stage": ":app:compileDebugJavaWithJavac",
+    "B_exit": 1,
+    "B_errors": 16,
+    "B_assembled": false,
+    "B_alignment": {
+      "matched": 5520,
+      "unresolved_method": 642,
+      "unresolved_class": 217
+    }
+  },
+  "vanilla": {
+    "A_raw_ok": false,
+    "A_exit": 1,
+    "A_err": "FAILURE: Build failed with an exception.",
+    "B_stage": ":app:processDebugResources",
+    "B_exit": 1,
+    "B_errors": 0,
+    "B_assembled": false,
+    "B_alignment": {
+      "matched": 1236,
+      "unresolved_method": 51
+    }
+  }
+}

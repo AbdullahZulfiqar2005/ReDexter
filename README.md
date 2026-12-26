@@ -81,7 +81,14 @@ Run on **Colab Tesla T4** with pinned **`Qwen/Qwen2.5-Coder-7B-Instruct@c03e6d35
 - **Paired Totals (`results/paired_pilot/comparison.json`):** `A_raw = 0/5`, `B_deterministic = 0/5` (`4/5` reached `javac`), `C & D assembled = 1/5` (`both=1, only_C=0, only_D=0, neither=4`), `redexter28 behavior = 1/5` (`both=1`).
 - **Proposal Efficiency vs. Context Cost:** Across 31 journaled GPU calls (`C=20, D=11`), Condition D achieved **63.6% proposal acceptance (`7/11`)** vs. Condition C's **35.0% (`7/20`)** with **6× fewer output tokens** (`2,266` vs. `13,587`), while incurring 2× input tokens (`57,293` vs. `26,692`) and 4 oversized prompt skips (`>8,192` tokens).
 
-See [`PROGRESS.md`](PROGRESS.md) for the complete blocker taxonomy, F-Droid provenance ledger, and single-command workflows.
+### 3. Fifteen-App Held-Out Evaluation (`v0.1-eval-freeze`, `enrolled = 15`, `pending = 0`)
+Run completely hands-free via `--colab-cli` (`Tesla T4`, `NF4`, `165` GPU calls, `1.68 CCU` total cost, `0` oversized skips):
+- **Condition A (Raw JADX):** `0 / 15` (`0.0%`)
+- **Condition B (Deterministic Stages 1–2):** `0 / 15` assembled, **`8 / 15` (`53.3%`) reached `javac`**
+- **Condition C (Java-only):** `0 / 15` assembled, **`18 / 78` (`23.1%`)** method patches accepted (`82,852` tokens; `currency` `10/12`, `privacyfriendlynotes` `3/3`)
+- **Condition D (Java + Aligned Smali):** `0 / 15` assembled, **`17 / 87` (`19.5%`)** method patches accepted (`207,024` tokens — **2.9× input token overhead**; `D-only − C-only = 0.0 pp`)
+
+See [`results/eval_15/EVAL_15_REPORT.md`](results/eval_15/EVAL_15_REPORT.md) and [`PROGRESS.md`](PROGRESS.md) for full tables, blocker taxonomy, and F-Droid provenance.
 
 ---
 

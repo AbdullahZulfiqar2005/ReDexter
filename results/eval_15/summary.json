@@ -1,0 +1,769 @@
+{
+  "rpn": {
+    "B": {
+      "apk_sha256": "52e1f234710ebdf087e6760d0a0e4ff5d969f142b44ab61d1ce05ff526bd2bda",
+      "package": "com.ath0.rpn",
+      "versions": {
+        "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+        "jadx": "1.5.7",
+        "apktool": "3.0.3",
+        "adb": "Android Debug Bridge version 1.0.41",
+        "gradle": "Gradle 9.9.3",
+        "android_sdk": "/opt/android-sdk"
+      },
+      "actions": [
+        "copied raw/ to deterministic work_dir",
+        "detected package=com.ath0.rpn, sdk=(15/32/34)",
+        "wrote AGP 8.7.3 stabilized Gradle files",
+        "synced Gradle 8.10.2 wrapper",
+        "cleaned package/compileSdkVersion attrs from AndroidManifest.xml",
+        "pruned 0 library trees (7 -> 7 Java files), injected 0 Maven coords",
+        "removed 2 decompiled R/BuildConfig files",
+        "synced 3 decoded values*/styles.xml from apktool (Rule 6)"
+      ],
+      "stage": ":app:processDebugResources",
+      "exit_code": 1,
+      "errors": 0,
+      "alignment": {
+        "matched": 63,
+        "unresolved_method": 1
+      },
+      "assembled": false
+    },
+    "arms": {
+      "C_java_only": {
+        "status": "blocked_before_repair",
+        "assembled": false,
+        "stage": ":app:processDebugResources"
+      },
+      "D_java_plus_smali": {
+        "status": "blocked_before_repair",
+        "assembled": false,
+        "stage": ":app:processDebugResources"
+      }
+    }
+  },
+  "suntimeswidget": {
+    "B": {
+      "apk_sha256": "e740195eb74ff087e258660e0dab4430cb4fe5e4895c86c0c0a305e7e6073a69",
+      "package": "com.forrestguice.suntimeswidget",
+      "versions": {
+        "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+        "jadx": "1.5.7",
+        "apktool": "3.0.3",
+        "adb": "Android Debug Bridge version 1.0.41",
+        "gradle": "Gradle 9.9.3",
+        "android_sdk": "/opt/android-sdk"
+      },
+      "actions": [
+        "copied raw/ to deterministic work_dir",
+        "detected package=com.forrestguice.suntimeswidget, sdk=(14/30/34)",
+        "wrote AGP 8.7.3 stabilized Gradle files",
+        "synced Gradle 8.10.2 wrapper",
+        "cleaned package/compileSdkVersion attrs from AndroidManifest.xml",
+        "pruned 3 library trees (2449 -> 1116 Java files), injected 6 Maven coords",
+        "removed 1 decompiled R/BuildConfig files",
+        "synced 28 decoded values*/styles.xml from apktool (Rule 6)",
+        "pruned 6693 colliding library resource files/entries",
+        "restored 15 decoded .9.png nine-patch drawables from apktool"
+      ],
+      "stage": ":app:processDebugResources",
+      "exit_code": 1,
+      "errors": 0,
+      "alignment": {
+        "matched": 11902,
+        "unresolved_method": 1075,
+        "unresolved_class": 25
+      },
+      "assembled": false
+    },
+    "arms": {
+      "D_java_plus_smali": {
+        "status": "blocked_before_repair",
+        "assembled": false,
+        "stage": ":app:processDebugResources"
+      },
+      "C_java_only": {
+        "status": "blocked_before_repair",
+        "assembled": false,
+        "stage": ":app:processDebugResources"
+      }
+    }
+  },
+  "gurgle": {
+    "B": {
+      "apk_sha256": "2b0d402c23280b886dceace51e713ed577e1ec544ca7c2cafd72ac648158a253",
+      "package": "org.billthefarmer.gurgle",
+      "versions": {
+        "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+        "jadx": "1.5.7",
+        "apktool": "3.0.3",
+        "adb": "Android Debug Bridge version 1.0.41",
+        "gradle": "Gradle 9.9.3",
+        "android_sdk": "/opt/android-sdk"
+      },
+      "actions": [
+        "copied raw/ to deterministic work_dir",
+        "detected package=org.billthefarmer.gurgle, sdk=(22/35/35)",
+        "wrote AGP 8.7.3 stabilized Gradle files",
+        "synced Gradle 8.10.2 wrapper",
+        "cleaned package/compileSdkVersion attrs from AndroidManifest.xml",
+        "pruned 0 library trees (1171 -> 1171 Java files), injected 0 Maven coords",
+        "pruned 234 D8 desugar_jdk_libs (j$/) files and rewrote 13 app files (Rule 7)",
+        "removed 4 decompiled R/BuildConfig files",
+        "synced 2 decoded values*/styles.xml from apktool (Rule 6)"
+      ],
+      "stage": ":app:compileDebugJavaWithJavac",
+      "exit_code": 1,
+      "errors": 100,
+      "alignment": {
+        "matched": 7760,
+        "unresolved_method": 2817,
+        "unresolved_class": 283
+      },
+      "assembled": false
+    },
+    "arms": {
+      "C_java_only": {
+        "status": "proposal_budget_exhausted",
+        "java_compiled": false,
+        "assembled": false,
+        "proposals": 12,
+        "patches": 3,
+        "tokens": 9559,
+        "seconds": 721.47
+      },
+      "D_java_plus_smali": {
+        "status": "proposal_budget_exhausted",
+        "java_compiled": false,
+        "assembled": false,
+        "proposals": 12,
+        "patches": 3,
+        "tokens": 17189,
+        "seconds": 300.34
+      }
+    }
+  },
+  "org_solovyev_android_calculator": {
+    "B": {
+      "apk_sha256": "b11ac882806116f6c0628fab67bf5e47af162dde293e825b5fd0e307d281fc00",
+      "package": "org.solovyev.android.calculator",
+      "versions": {
+        "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+        "jadx": "1.5.7",
+        "apktool": "3.0.3",
+        "adb": "Android Debug Bridge version 1.0.41",
+        "gradle": "Gradle 9.9.3",
+        "android_sdk": "/opt/android-sdk"
+      },
+      "actions": [
+        "copied raw/ to deterministic work_dir",
+        "detected package=org.solovyev.android.calculator, sdk=(21/33/34)",
+        "wrote AGP 8.7.3 stabilized Gradle files",
+        "synced Gradle 8.10.2 wrapper",
+        "cleaned package/compileSdkVersion attrs from AndroidManifest.xml",
+        "pruned 5 library trees (3046 -> 2426 Java files), injected 8 Maven coords",
+        "removed 1 decompiled R/BuildConfig files",
+        "synced 15 decoded values*/styles.xml from apktool (Rule 6)",
+        "pruned 8504 colliding library resource files/entries",
+        "restored 2 decoded .9.png nine-patch drawables from apktool",
+        "deduplicated 1120 AAR-colliding values entries"
+      ],
+      "stage": ":app:processDebugResources",
+      "exit_code": 1,
+      "errors": 0,
+      "alignment": {
+        "matched": 578,
+        "unresolved_method": 53,
+        "unresolved_class": 9803
+      },
+      "assembled": false
+    },
+    "arms": {
+      "D_java_plus_smali": {
+        "status": "blocked_before_repair",
+        "assembled": false,
+        "stage": ":app:processDebugResources"
+      },
+      "C_java_only": {
+        "status": "blocked_before_repair",
+        "assembled": false,
+        "stage": ":app:processDebugResources"
+      }
+    }
+  },
+  "currency": {
+    "B": {
+      "apk_sha256": "fb2583289e09bea7f1c8c3ed742db3a118769f7dc9df312adcb88a3d198a21aa",
+      "package": "org.billthefarmer.currency",
+      "versions": {
+        "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+        "jadx": "1.5.7",
+        "apktool": "3.0.3",
+        "adb": "Android Debug Bridge version 1.0.41",
+        "gradle": "Gradle 9.9.3",
+        "android_sdk": "/opt/android-sdk"
+      },
+      "actions": [
+        "copied raw/ to deterministic work_dir",
+        "detected package=org.billthefarmer.currency, sdk=(21/35/35)",
+        "wrote AGP 8.7.3 stabilized Gradle files",
+        "synced Gradle 8.10.2 wrapper",
+        "cleaned package/compileSdkVersion attrs from AndroidManifest.xml",
+        "pruned 0 library trees (229 -> 229 Java files), injected 0 Maven coords",
+        "removed 4 decompiled R/BuildConfig files",
+        "synced 2 decoded values*/styles.xml from apktool (Rule 6)"
+      ],
+      "stage": ":app:compileDebugJavaWithJavac",
+      "exit_code": 1,
+      "errors": 84,
+      "alignment": {
+        "matched": 1885,
+        "unresolved_method": 141
+      },
+      "assembled": false
+    },
+    "arms": {
+      "C_java_only": {
+        "status": "proposal_budget_exhausted",
+        "java_compiled": false,
+        "assembled": false,
+        "proposals": 12,
+        "patches": 10,
+        "tokens": 16829,
+        "seconds": 320.5
+      },
+      "D_java_plus_smali": {
+        "status": "proposal_budget_exhausted",
+        "java_compiled": false,
+        "assembled": false,
+        "proposals": 12,
+        "patches": 10,
+        "tokens": 45194,
+        "seconds": 406.7
+      }
+    }
+  },
+  "diary": {
+    "B": {
+      "apk_sha256": "979e8cd8702ab5c0440c2cd094de0d6bdf109632857002966e62af5e9add93ef",
+      "package": "org.billthefarmer.diary",
+      "versions": {
+        "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+        "jadx": "1.5.7",
+        "apktool": "3.0.3",
+        "adb": "Android Debug Bridge version 1.0.41",
+        "gradle": "Gradle 9.9.3",
+        "android_sdk": "/opt/android-sdk"
+      },
+      "actions": [
+        "copied raw/ to deterministic work_dir",
+        "detected package=org.billthefarmer.diary, sdk=(21/28/34)",
+        "wrote AGP 8.7.3 stabilized Gradle files",
+        "synced Gradle 8.10.2 wrapper",
+        "cleaned package/compileSdkVersion attrs from AndroidManifest.xml",
+        "pruned 0 library trees (205 -> 205 Java files), injected 0 Maven coords",
+        "removed 6 decompiled R/BuildConfig files",
+        "synced 1 decoded values*/styles.xml from apktool (Rule 6)"
+      ],
+      "stage": ":app:compileDebugJavaWithJavac",
+      "exit_code": 1,
+      "errors": 100,
+      "alignment": {
+        "matched": 1227,
+        "unresolved_method": 61
+      },
+      "assembled": false
+    },
+    "arms": {
+      "D_java_plus_smali": {
+        "status": "proposal_budget_exhausted",
+        "java_compiled": false,
+        "assembled": false,
+        "proposals": 12,
+        "patches": 0,
+        "tokens": 33361,
+        "seconds": 346.7
+      },
+      "C_java_only": {
+        "status": "no_repairable_method_within_budget",
+        "java_compiled": false,
+        "assembled": false,
+        "proposals": 3,
+        "patches": 1,
+        "tokens": 3532,
+        "seconds": 72.22
+      }
+    }
+  },
+  "editor": {
+    "B": {
+      "apk_sha256": "343d17e11d0914e1a7708df2781580a0413e52501c0a41d91f7ef725d9615fe9",
+      "package": "org.billthefarmer.editor",
+      "versions": {
+        "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+        "jadx": "1.5.7",
+        "apktool": "3.0.3",
+        "adb": "Android Debug Bridge version 1.0.41",
+        "gradle": "Gradle 9.9.3",
+        "android_sdk": "/opt/android-sdk"
+      },
+      "actions": [
+        "copied raw/ to deterministic work_dir",
+        "detected package=org.billthefarmer.editor, sdk=(21/35/35)",
+        "wrote AGP 8.7.3 stabilized Gradle files",
+        "synced Gradle 8.10.2 wrapper",
+        "cleaned package/compileSdkVersion attrs from AndroidManifest.xml",
+        "pruned 0 library trees (153 -> 153 Java files), injected 0 Maven coords",
+        "removed 2 decompiled R/BuildConfig files",
+        "synced 2 decoded values*/styles.xml from apktool (Rule 6)"
+      ],
+      "stage": ":app:compileDebugJavaWithJavac",
+      "exit_code": 1,
+      "errors": 47,
+      "alignment": {
+        "matched": 1199,
+        "unresolved_method": 49,
+        "unresolved_class": 12
+      },
+      "assembled": false
+    },
+    "arms": {
+      "C_java_only": {
+        "status": "proposal_budget_exhausted",
+        "java_compiled": false,
+        "assembled": false,
+        "proposals": 12,
+        "patches": 0,
+        "tokens": 19232,
+        "seconds": 309.54
+      },
+      "D_java_plus_smali": {
+        "status": "proposal_budget_exhausted",
+        "java_compiled": false,
+        "assembled": false,
+        "proposals": 12,
+        "patches": 0,
+        "tokens": 44943,
+        "seconds": 345.26
+      }
+    }
+  },
+  "siggen": {
+    "B": {
+      "apk_sha256": "e2cad1884047d80856141432169baaf9313722188ef5881e9c2a15d78b1d3601",
+      "package": "org.billthefarmer.siggen",
+      "versions": {
+        "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+        "jadx": "1.5.7",
+        "apktool": "3.0.3",
+        "adb": "Android Debug Bridge version 1.0.41",
+        "gradle": "Gradle 9.9.3",
+        "android_sdk": "/opt/android-sdk"
+      },
+      "actions": [
+        "copied raw/ to deterministic work_dir",
+        "detected package=org.billthefarmer.siggen, sdk=(23/35/35)",
+        "wrote AGP 8.7.3 stabilized Gradle files",
+        "synced Gradle 8.10.2 wrapper",
+        "cleaned package/compileSdkVersion attrs from AndroidManifest.xml",
+        "pruned 0 library trees (12 -> 12 Java files), injected 0 Maven coords",
+        "removed 2 decompiled R/BuildConfig files",
+        "synced 1 decoded values*/styles.xml from apktool (Rule 6)"
+      ],
+      "stage": ":app:compileDebugJavaWithJavac",
+      "exit_code": 1,
+      "errors": 16,
+      "alignment": {
+        "matched": 80,
+        "unresolved_method": 8
+      },
+      "assembled": false
+    },
+    "arms": {
+      "D_java_plus_smali": {
+        "status": "proposal_budget_exhausted",
+        "java_compiled": false,
+        "assembled": false,
+        "proposals": 12,
+        "patches": 1,
+        "tokens": 21176,
+        "seconds": 241.0
+      },
+      "C_java_only": {
+        "status": "proposal_budget_exhausted",
+        "java_compiled": false,
+        "assembled": false,
+        "proposals": 12,
+        "patches": 1,
+        "tokens": 9669,
+        "seconds": 215.35
+      }
+    }
+  },
+  "activitydiary": {
+    "B": {
+      "apk_sha256": "9523b54582c144a97e6bcf4a446659d10c3dd5479f329dd45e314786f19e741f",
+      "package": "de.rampro.activitydiary",
+      "versions": {
+        "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+        "jadx": "1.5.7",
+        "apktool": "3.0.3",
+        "adb": "Android Debug Bridge version 1.0.41",
+        "gradle": "Gradle 9.9.3",
+        "android_sdk": "/opt/android-sdk"
+      },
+      "actions": [
+        "copied raw/ to deterministic work_dir",
+        "detected package=de.rampro.activitydiary, sdk=(21/30/34)",
+        "wrote AGP 8.7.3 stabilized Gradle files",
+        "synced Gradle 8.10.2 wrapper",
+        "cleaned package/compileSdkVersion attrs from AndroidManifest.xml",
+        "pruned 8 library trees (2713 -> 599 Java files), injected 9 Maven coords",
+        "removed 18 decompiled R/BuildConfig files",
+        "synced 14 decoded values*/styles.xml from apktool (Rule 6)",
+        "pruned 6958 colliding library resource files/entries",
+        "restored 1 decoded .9.png nine-patch drawables from apktool",
+        "deduplicated 887 AAR-colliding values entries"
+      ],
+      "stage": ":app:compileDebugJavaWithJavac",
+      "exit_code": 1,
+      "errors": 100,
+      "alignment": {
+        "matched": 5764,
+        "unresolved_method": 315,
+        "unresolved_class": 9,
+        "ambiguous": 6
+      },
+      "assembled": false
+    },
+    "arms": {
+      "C_java_only": {
+        "status": "proposal_budget_exhausted",
+        "java_compiled": false,
+        "assembled": false,
+        "proposals": 12,
+        "patches": 0,
+        "tokens": 14359,
+        "seconds": 294.19
+      },
+      "D_java_plus_smali": {
+        "status": "proposal_budget_exhausted",
+        "java_compiled": false,
+        "assembled": false,
+        "proposals": 12,
+        "patches": 0,
+        "tokens": 27207,
+        "seconds": 300.24
+      }
+    }
+  },
+  "privacyfriendlyintervaltimer": {
+    "B": {
+      "apk_sha256": "df8b55fbf5cd2e31a2cba93d641f4f8bd7988c4ea9cd2cf7c2d0317b945da847",
+      "package": "org.secuso.privacyfriendlyintervaltimer",
+      "versions": {
+        "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+        "jadx": "1.5.7",
+        "apktool": "3.0.3",
+        "adb": "Android Debug Bridge version 1.0.41",
+        "gradle": "Gradle 9.9.3",
+        "android_sdk": "/opt/android-sdk"
+      },
+      "actions": [
+        "copied raw/ to deterministic work_dir",
+        "detected package=org.secuso.privacyfriendlyintervaltimer, sdk=(21/34/34)",
+        "wrote AGP 8.7.3 stabilized Gradle files",
+        "synced Gradle 8.10.2 wrapper",
+        "cleaned package/compileSdkVersion attrs from AndroidManifest.xml",
+        "pruned 7 library trees (3364 -> 228 Java files), injected 6 Maven coords",
+        "removed 4 decompiled R/BuildConfig files",
+        "synced 14 decoded values*/styles.xml from apktool (Rule 6)",
+        "pruned 7628 colliding library resource files/entries",
+        "sanitized 4 comma-formatted XML float attributes",
+        "deduplicated 895 AAR-colliding values entries"
+      ],
+      "stage": ":app:processDebugResources",
+      "exit_code": 1,
+      "errors": 0,
+      "alignment": {
+        "matched": 2079,
+        "unresolved_method": 154,
+        "unresolved_class": 6,
+        "ambiguous": 4
+      },
+      "assembled": false
+    },
+    "arms": {
+      "D_java_plus_smali": {
+        "status": "blocked_before_repair",
+        "assembled": false,
+        "stage": ":app:processDebugResources"
+      },
+      "C_java_only": {
+        "status": "blocked_before_repair",
+        "assembled": false,
+        "stage": ":app:processDebugResources"
+      }
+    }
+  },
+  "privacyfriendlytapemeasure": {
+    "B": {
+      "apk_sha256": "2f7a7daa7b3c5211f84143929e5cca7d7f77ae30bf7516a9b711e62f98f73f1d",
+      "package": "org.secuso.privacyfriendlytapemeasure",
+      "versions": {
+        "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+        "jadx": "1.5.7",
+        "apktool": "3.0.3",
+        "adb": "Android Debug Bridge version 1.0.41",
+        "gradle": "Gradle 9.9.3",
+        "android_sdk": "/opt/android-sdk"
+      },
+      "actions": [
+        "copied raw/ to deterministic work_dir",
+        "detected package=org.secuso.privacyfriendlytapemeasure, sdk=(21/34/34)",
+        "wrote AGP 8.7.3 stabilized Gradle files",
+        "synced Gradle 8.10.2 wrapper",
+        "cleaned package/compileSdkVersion attrs from AndroidManifest.xml",
+        "pruned 7 library trees (3423 -> 102 Java files), injected 6 Maven coords",
+        "removed 6 decompiled R/BuildConfig files",
+        "synced 15 decoded values*/styles.xml from apktool (Rule 6)",
+        "pruned 10037 colliding library resource files/entries",
+        "sanitized 4 comma-formatted XML float attributes",
+        "deduplicated 1142 AAR-colliding values entries"
+      ],
+      "stage": ":app:compileDebugJavaWithJavac",
+      "exit_code": 1,
+      "errors": 100,
+      "alignment": {
+        "matched": 432,
+        "unresolved_method": 16,
+        "unresolved_class": 6
+      },
+      "assembled": false
+    },
+    "arms": {
+      "C_java_only": {
+        "status": "proposal_budget_exhausted",
+        "java_compiled": false,
+        "assembled": false,
+        "proposals": 12,
+        "patches": 0,
+        "tokens": 6550,
+        "seconds": 209.49
+      },
+      "D_java_plus_smali": {
+        "status": "proposal_budget_exhausted",
+        "java_compiled": false,
+        "assembled": false,
+        "proposals": 12,
+        "patches": 0,
+        "tokens": 9936,
+        "seconds": 179.89
+      }
+    }
+  },
+  "it_feio_android_omninotes_foss": {
+    "B": {
+      "apk_sha256": "394cb0dc5ea11d5913ffab9ed39a99fb76ed1c785610d044128bc7d7b14c5cda",
+      "package": "it.feio.android.omninotes.foss",
+      "versions": {
+        "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+        "jadx": "1.5.7",
+        "apktool": "3.0.3",
+        "adb": "Android Debug Bridge version 1.0.41",
+        "gradle": "Gradle 9.9.3",
+        "android_sdk": "/opt/android-sdk"
+      },
+      "actions": [
+        "copied raw/ to deterministic work_dir",
+        "detected package=it.feio.android.omninotes.foss, sdk=(24/36/36)",
+        "wrote AGP 8.7.3 stabilized Gradle files",
+        "synced Gradle 8.10.2 wrapper",
+        "cleaned package/compileSdkVersion attrs from AndroidManifest.xml",
+        "pruned 6 library trees (3046 -> 1179 Java files), injected 9 Maven coords",
+        "using SDK definition of OnBackInvokedCallback",
+        "using SDK definition of OnBackAnimationCallback",
+        "removed 2 decompiled R/BuildConfig files",
+        "synced 11 decoded values*/styles.xml from apktool (Rule 6)",
+        "pruned 11898 colliding library resource files/entries",
+        "restored 10 decoded .9.png nine-patch drawables from apktool"
+      ],
+      "stage": ":app:processDebugResources",
+      "exit_code": 1,
+      "errors": 0,
+      "alignment": {
+        "matched": 6842,
+        "unresolved_method": 505,
+        "unresolved_class": 22
+      },
+      "assembled": false
+    },
+    "arms": {
+      "D_java_plus_smali": {
+        "status": "blocked_before_repair",
+        "assembled": false,
+        "stage": ":app:processDebugResources"
+      },
+      "C_java_only": {
+        "status": "blocked_before_repair",
+        "assembled": false,
+        "stage": ":app:processDebugResources"
+      }
+    }
+  },
+  "notes": {
+    "B": {
+      "apk_sha256": "b2846e1055b655b7d877dde8a0584c15fb45a200cb29e17bc0c22e7d188cdc53",
+      "package": "org.billthefarmer.notes",
+      "versions": {
+        "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+        "jadx": "1.5.7",
+        "apktool": "3.0.3",
+        "adb": "Android Debug Bridge version 1.0.41",
+        "gradle": "Gradle 9.9.3",
+        "android_sdk": "/opt/android-sdk"
+      },
+      "actions": [
+        "copied raw/ to deterministic work_dir",
+        "detected package=org.billthefarmer.notes, sdk=(23/28/34)",
+        "wrote AGP 8.7.3 stabilized Gradle files",
+        "synced Gradle 8.10.2 wrapper",
+        "cleaned package/compileSdkVersion attrs from AndroidManifest.xml",
+        "pruned 0 library trees (225 -> 225 Java files), injected 0 Maven coords",
+        "removed 3 decompiled R/BuildConfig files",
+        "synced 1 decoded values*/styles.xml from apktool (Rule 6)"
+      ],
+      "stage": ":app:processDebugResources",
+      "exit_code": 1,
+      "errors": 0,
+      "alignment": {
+        "matched": 1531,
+        "unresolved_method": 96,
+        "unresolved_class": 12
+      },
+      "assembled": false
+    },
+    "arms": {
+      "C_java_only": {
+        "status": "blocked_before_repair",
+        "assembled": false,
+        "stage": ":app:processDebugResources"
+      },
+      "D_java_plus_smali": {
+        "status": "blocked_before_repair",
+        "assembled": false,
+        "stage": ":app:processDebugResources"
+      }
+    }
+  },
+  "privacyfriendlynotes": {
+    "B": {
+      "apk_sha256": "71e874f45fa4655f14296fce13791a82f994ea9bc26699f433383f0b4d334037",
+      "package": "org.secuso.privacyfriendlynotes",
+      "versions": {
+        "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+        "jadx": "1.5.7",
+        "apktool": "3.0.3",
+        "adb": "Android Debug Bridge version 1.0.41",
+        "gradle": "Gradle 9.9.3",
+        "android_sdk": "/opt/android-sdk"
+      },
+      "actions": [
+        "copied raw/ to deterministic work_dir",
+        "detected package=org.secuso.privacyfriendlynotes, sdk=(21/34/34)",
+        "wrote AGP 8.7.3 stabilized Gradle files",
+        "synced Gradle 8.10.2 wrapper",
+        "cleaned package/compileSdkVersion attrs from AndroidManifest.xml",
+        "pruned 8 library trees (4165 -> 732 Java files), injected 8 Maven coords",
+        "restored decompiled names in ChecklistItem.java",
+        "restored decompiled names in SortingOptionDialog.java",
+        "restored decompiled names in Note.java",
+        "restored decompiled names in CategoryWithCompleteInformation.java",
+        "restored decompiled names in Category.java",
+        "restored decompiled names in Notification.java",
+        "removed 12 decompiled R/BuildConfig files",
+        "synced 15 decoded values*/styles.xml from apktool (Rule 6)",
+        "pruned 9755 colliding library resource files/entries",
+        "sanitized 4 comma-formatted XML float attributes",
+        "deduplicated 1135 AAR-colliding values entries"
+      ],
+      "stage": ":app:compileDebugJavaWithJavac",
+      "exit_code": 1,
+      "errors": 16,
+      "alignment": {
+        "matched": 5520,
+        "unresolved_method": 642,
+        "unresolved_class": 217
+      },
+      "assembled": false
+    },
+    "arms": {
+      "D_java_plus_smali": {
+        "status": "no_repairable_method_within_budget",
+        "java_compiled": false,
+        "assembled": false,
+        "proposals": 3,
+        "patches": 3,
+        "tokens": 8018,
+        "seconds": 68.18
+      },
+      "C_java_only": {
+        "status": "no_repairable_method_within_budget",
+        "java_compiled": false,
+        "assembled": false,
+        "proposals": 3,
+        "patches": 3,
+        "tokens": 3122,
+        "seconds": 61.89
+      }
+    }
+  },
+  "vanilla": {
+    "B": {
+      "apk_sha256": "0150f08387032ed3d5a5952dbe13646bff2878f01c2c9267e6dc32ecb8747003",
+      "package": "ch.blinkenlights.android.vanilla",
+      "versions": {
+        "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+        "jadx": "1.5.7",
+        "apktool": "3.0.3",
+        "adb": "Android Debug Bridge version 1.0.41",
+        "gradle": "Gradle 9.9.3",
+        "android_sdk": "/opt/android-sdk"
+      },
+      "actions": [
+        "copied raw/ to deterministic work_dir",
+        "detected package=ch.blinkenlights.android.vanilla, sdk=(26/34/34)",
+        "wrote AGP 8.7.3 stabilized Gradle files",
+        "synced Gradle 8.10.2 wrapper",
+        "cleaned package/compileSdkVersion attrs from AndroidManifest.xml",
+        "pruned 5 library trees (1232 -> 125 Java files), injected 6 Maven coords",
+        "removed 1 decompiled R/BuildConfig files",
+        "synced 9 decoded values*/styles.xml from apktool (Rule 6)",
+        "pruned 8158 colliding library resource files/entries",
+        "restored 2 decoded .9.png nine-patch drawables from apktool",
+        "deduplicated 1060 AAR-colliding values entries"
+      ],
+      "stage": ":app:processDebugResources",
+      "exit_code": 1,
+      "errors": 0,
+      "alignment": {
+        "matched": 1236,
+        "unresolved_method": 51
+      },
+      "assembled": false
+    },
+    "arms": {
+      "C_java_only": {
+        "status": "blocked_before_repair",
+        "assembled": false,
+        "stage": ":app:processDebugResources"
+      },
+      "D_java_plus_smali": {
+        "status": "blocked_before_repair",
+        "assembled": false,
+        "stage": ":app:processDebugResources"
+      }
+    }
+  }
+}
