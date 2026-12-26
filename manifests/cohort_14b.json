@@ -1,0 +1,37 @@
+[
+  {
+    "app_id": "unitconverterultimate",
+    "category": "converter",
+    "package": "com.physphil.android.unitconverterultimate",
+    "apk": "inputs/unitconverterultimate.apk",
+    "version_code": "50703",
+    "sha256": "2569924fcb71d96699f48cbc06620bb5708b88b36624df72c4badb7a2c6ebbcb"
+  },
+  {
+    "app_id": "rpn",
+    "category": "calculator",
+    "package": "com.ath0.rpn",
+    "apk": "inputs/eval/rpn.apk",
+    "version_code": "18",
+    "sha256": "52e1f234710ebdf087e6760d0a0e4ff5d969f142b44ab61d1ce05ff526bd2bda",
+    "license": "GPL-3.0-or-later"
+  },
+  {
+    "app_id": "siggen",
+    "category": "converter",
+    "package": "org.billthefarmer.siggen",
+    "apk": "inputs/eval/siggen.apk",
+    "version_code": "137",
+    "sha256": "e2cad1884047d80856141432169baaf9313722188ef5881e9c2a15d78b1d3601",
+    "license": "GPL-3.0-only"
+  },
+  {
+    "app_id": "privacyfriendlynotes",
+    "category": "notes",
+    "package": "org.secuso.privacyfriendlynotes",
+    "apk": "inputs/eval/privacyfriendlynotes.apk",
+    "version_code": "105",
+    "sha256": "71e874f45fa4655f14296fce13791a82f994ea9bc26699f433383f0b4d334037",
+    "license": "GPL-3.0-or-later"
+  }
+]

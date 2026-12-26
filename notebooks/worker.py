@@ -1,6 +1,7 @@
 """GPU-only Colab worker. Load once, then call infer for each pending method."""
 import importlib
 import json
+import os
 import re
 import time
 
@@ -8,14 +9,18 @@ import torch
 import transformers
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
-MODEL = "Qwen/Qwen2.5-Coder-7B-Instruct"
-REVISION = "c03e6d358207e414f1eca0bb1891e29f1db0e242"
+MODEL = os.environ.get("REDEXTER_MODEL", "Qwen/Qwen2.5-Coder-7B-Instruct")
+REVISION = os.environ.get(
+    "REDEXTER_REVISION",
+    "c03e6d358207e414f1eca0bb1891e29f1db0e242" if MODEL == "Qwen/Qwen2.5-Coder-7B-Instruct" else "main",
+)
 if not torch.cuda.is_available():
     raise RuntimeError("Select a Colab GPU runtime. CPU inference is disabled.")
 importlib.invalidate_caches()
 vram_gb = torch.cuda.get_device_properties(0).total_memory / (1024 ** 3)
+is_large = any(tag in MODEL for tag in ("14B", "32B", "72B"))
 tokenizer = AutoTokenizer.from_pretrained(MODEL, revision=REVISION)
-if vram_gb >= 20.0:
+if (not is_large and vram_gb >= 20.0) or (is_large and vram_gb >= 36.0):
     quant = "bfloat16"
     model = AutoModelForCausalLM.from_pretrained(
         MODEL, revision=REVISION, device_map={"": 0}, torch_dtype=torch.bfloat16,

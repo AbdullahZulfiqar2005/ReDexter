@@ -76,11 +76,17 @@ def main() -> None:
     try:
         worker_path = Path(__file__).with_name("worker.py")
         _run_colab(colab_bin, ["upload", "-s", session, str(worker_path), "/content/redexter_worker.py"], timeout=120)
-        # Load Qwen once into the persistent kernel (L4 uses native bfloat16; T4 uses NF4)
+        model_name = os.environ.get("REDEXTER_MODEL", "Qwen/Qwen2.5-Coder-7B-Instruct")
+        model_rev = os.environ.get("REDEXTER_REVISION", "")
+        # Load model once into the persistent kernel (install bitsandbytes if NF4 needed)
         init_code = (
-            "import importlib, subprocess, sys\n"
-            "import torch\n"
-            "if torch.cuda.is_available() and (torch.cuda.get_device_properties(0).total_memory / (1024**3)) < 20.0:\n"
+            "import importlib, os, subprocess, sys\n"
+            f"os.environ['REDEXTER_MODEL'] = {model_name!r}\n"
+            + (f"os.environ['REDEXTER_REVISION'] = {model_rev!r}\n" if model_rev else "")
+            + "import torch\n"
+            "vram = (torch.cuda.get_device_properties(0).total_memory / (1024**3)) if torch.cuda.is_available() else 0\n"
+            "need_bnb = vram < 36.0 if any(t in os.environ['REDEXTER_MODEL'] for t in ('14B','32B','72B')) else vram < 20.0\n"
+            "if need_bnb:\n"
             "    subprocess.check_call([sys.executable, '-m', 'pip', 'install', '-q', '-U', 'bitsandbytes>=0.46.1', 'accelerate'])\n"
             "    importlib.invalidate_caches()\n"
             "exec(open('/content/redexter_worker.py').read(), globals())\n"
