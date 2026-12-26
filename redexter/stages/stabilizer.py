@@ -71,6 +71,50 @@ def detect_installed_max_sdk(toolchain: Toolchain) -> int:
     return max(versions) if versions else 34
 
 
+def _restore_desugared_jdk_libs(java_root: Path) -> tuple[int, int]:
+    """Rule 7: Prune decompiled D8 coreLibraryDesugaring `j$/` tree and restore `java.*` imports/calls."""
+    if not java_root.is_dir():
+        return 0, 0
+    j_dir = java_root / "j$"
+    pruned = 0
+    if j_dir.is_dir():
+        pruned += sum(1 for _ in j_dir.rglob("*.java"))
+        shutil.rmtree(j_dir)
+    # Also prune decompiled JDK java/* stubs (e.g., java/util/function/*) that collide with java.base on JDK 17+
+    jdk_stub_dir = java_root / "java"
+    if jdk_stub_dir.is_dir():
+        pruned += sum(1 for _ in jdk_stub_dir.rglob("*.java"))
+        shutil.rmtree(jdk_stub_dir)
+    if pruned == 0:
+        return 0, 0
+
+    rewritten = 0
+    replacements = [
+        ("import j$.util.DesugarTimeZone;", "import java.util.TimeZone;"),
+        ("DesugarTimeZone.", "TimeZone."),
+        ("import j$.util.DesugarArrays;", "import java.util.Arrays;"),
+        ("DesugarArrays.", "Arrays."),
+        ("import j$.util.DesugarCollections;", "import java.util.Collections;"),
+        ("DesugarCollections.", "Collections."),
+        ("Stream.CC.", "Stream."),
+        ("import j$.util.function.Function$CC;\n", ""),
+        ("Function$CC.$default$andThen(this, ", "java.util.function.Function.super.andThen("),
+        ("Function$CC.$default$compose(this, ", "java.util.function.Function.super.compose("),
+        ("j$.", "java."),
+    ]
+    for jf in java_root.rglob("*.java"):
+        txt = jf.read_text(encoding="utf-8", errors="replace")
+        if "j$." not in txt and "Desugar" not in txt and "Function$CC" not in txt and "Stream.CC." not in txt:
+            continue
+        new_txt = txt
+        for old, new in replacements:
+            new_txt = new_txt.replace(old, new)
+        if new_txt != txt:
+            jf.write_text(new_txt, encoding="utf-8")
+            rewritten += 1
+    return pruned, rewritten
+
+
 def _sync_styles_from_apktool(work_res_dir: Path, decoded_res_dir: Path) -> int:
     """Rule 6: Replace JADX's values*/styles.xml (which emit raw hex flags like 0x800013)
     with Apktool's properly decoded values*/styles.xml (which preserve symbolic flag/enum names).
@@ -231,11 +275,13 @@ def _write_stabilized_gradle_files(
         '        versionName "1.0"\n'
         "    }\n\n"
         "    compileOptions {\n"
+        "        coreLibraryDesugaringEnabled true\n"
         "        sourceCompatibility JavaVersion.VERSION_17\n"
         "        targetCompatibility JavaVersion.VERSION_17\n"
         "    }\n"
         "}\n\n"
         "dependencies {\n"
+        "    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.4'\n"
         "    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')\n"
         "    implementation 'org.jetbrains.kotlin:kotlin-stdlib:1.8.22'\n"
         "}\n",
@@ -461,6 +507,11 @@ def stabilize_project(
         f"({prune_report.files_before} -> {prune_report.files_after} Java files), "
         f"injected {len(prune_report.injected_coordinates)} Maven coords"
     )
+
+    # Rule 7: Prune decompiled D8 coreLibraryDesugaring j$/ tree & restore java.* APIs
+    j_pruned, j_rewritten = _restore_desugared_jdk_libs(work_dir / "app/src/main/java")
+    if j_pruned:
+        actions.append(f"pruned {j_pruned} D8 desugar_jdk_libs (j$/) files and rewrote {j_rewritten} app files (Rule 7)")
 
     # D8 emits throwing placeholders for framework interfaces on older devices.
     for stub in (work_dir / "app/src/main/java/android/window").glob("OnBack*Callback.java"):

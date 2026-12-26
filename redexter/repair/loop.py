@@ -65,6 +65,22 @@ class RepairRunReport:
     attempts: list[AttemptLog] = field(default_factory=list)
 
 
+_SYNTAX_ERROR_MARKERS = (
+    "illegal start of expression",
+    "illegal start of type",
+    "; expected",
+    ": expected",
+    "<identifier> expected",
+    "reached end of file while parsing",
+    "class, interface, enum, or record expected",
+    "not a statement",
+)
+
+
+def _count_syntax_errors(diags: list[JavacDiagnostic]) -> int:
+    return sum(1 for d in diags if any(m in d.message for m in _SYNTAX_ERROR_MARKERS))
+
+
 def apply_method_replacement(file_text: str, target_method: JavaMethodInfo, replacement_method: str) -> str:
     raw = file_text.encode("utf-8")
     # Support targeted snippet patches {"old_snippet": ..., "new_snippet": ...} strictly inside target_method
@@ -355,11 +371,24 @@ def run_repair_loop(
             for d in cand_diags
         )
 
-        if cand_build.ok or (cand_diags and len(cand_diags) < len(diagnostics)):
+        before_syntax = _count_syntax_errors(diagnostics)
+        after_syntax = _count_syntax_errors(cand_diags)
+        syntax_phase_progress = (before_syntax > 0 and after_syntax < before_syntax)
+
+        if cand_build.ok or syntax_phase_progress or (cand_diags and len(cand_diags) < len(diagnostics)):
             chosen_method.file_path.write_text(patched_text, encoding="utf-8")
             applied_request_ids.add(req.request_id)
             initial_build = None
             accepted_patches += 1
+            reason_str = (
+                "clean_build"
+                if cand_build.ok
+                else (
+                    f"syntax errors reduced {before_syntax} -> {after_syntax} (total: {len(diagnostics)} -> {len(cand_diags)})"
+                    if syntax_phase_progress and len(cand_diags) >= len(diagnostics)
+                    else f"errors reduced {len(diagnostics)} -> {len(cand_diags)}"
+                )
+            )
             attempt_logs.append(
                 AttemptLog(
                     attempt_index=proposals_used,
@@ -368,7 +397,7 @@ def run_repair_loop(
                     alignment_status=alignment.status,
                     validation=val,
                     decision="accepted",
-                    reason="clean_build" if cand_build.ok else f"errors reduced {len(diagnostics)} -> {len(cand_diags)}",
+                    reason=reason_str,
                     errors_before=len(diagnostics),
                     errors_after=len(cand_diags),
                     diff=diff_str,

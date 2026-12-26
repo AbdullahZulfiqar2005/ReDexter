@@ -218,3 +218,13 @@ def test_javac_parser_and_dependency_clustering() -> None:
     clusters = cluster_and_rank_diagnostics(diags, dep_graph)
     assert clusters[0].root_file == "/app/Helper.java"
     assert clusters[1].root_file == "/app/A.java"
+
+
+def test_syntax_phase_progress_counts_parse_errors() -> None:
+    from redexter.repair.loop import _count_syntax_errors
+    diags = parse_javac_output(
+        "/app/Foo.java:10: error: illegal start of expression\n"
+        "/app/Foo.java:10: error: : expected\n"
+        "/app/Bar.java:20: error: cannot find symbol\n"
+    )
+    assert _count_syntax_errors(diags) == 2
