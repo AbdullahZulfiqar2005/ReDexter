@@ -101,6 +101,9 @@ def run_repair_loop(
     budget: RepairBudget | None = None,
     artifacts_dir: Path | None = None,
     compile_fn: Callable[[Path], BuildResult] | None = None,
+    aligned_only: bool = False,
+    app_prefix: str = "",
+    initial_build: BuildResult | None = None,
 ) -> RepairRunReport:
     """Execute the budgeted repair loop (Execution Plan §09 & §10).
 
@@ -117,6 +120,8 @@ def run_repair_loop(
         compile_fn = lambda d: run_gradle_task(d, ":app:compileDebugJavaWithJavac", toolchain)
 
     attempts_per_method: dict[str, int] = {}
+    feedback_per_method: dict[str, list[str]] = {}
+    applied_request_ids: set[str] = set()
     attempt_logs: list[AttemptLog] = []
     proposals_used = 0
     accepted_patches = 0
@@ -133,7 +138,8 @@ def run_repair_loop(
             stop_reason = "proposal_budget_exhausted"
             break
 
-        build_res = compile_fn(project_dir)
+        build_res = initial_build or compile_fn(project_dir)
+        initial_build = build_res  # Keep identical diagnostics until a patch changes this copy.
         if build_res.ok:
             stop_reason = "clean_build"
             break
@@ -151,13 +157,15 @@ def run_repair_loop(
         chosen_diags: list[JavacDiagnostic] = []
         chosen_key = ""
 
+        if app_prefix:
+            clusters.sort(key=lambda c: "/" + app_prefix.replace(".", "/") + "/" not in c.root_file)
         for cluster in clusters:
             file_path = Path(cluster.root_file)
-            if not file_path.is_file():
+            if not file_path.is_file() or not file_path.resolve().is_relative_to(java_root.resolve()):
                 continue
             for diag in cluster.diagnostics:
                 m = find_enclosing_method(file_path, diag.line)
-                if m is None:
+                if m is None or (aligned_only and smali_index.align(m).status != "matched"):
                     continue
                 m_key = f"{m.class_fqn}::{m.name}({','.join(m.param_types)}){m.return_type}"
                 if attempts_per_method.get(m_key, 0) < budget.max_attempts_per_method:
@@ -182,7 +190,9 @@ def run_repair_loop(
 
         alignment: AlignmentResult = smali_index.align(chosen_method)
         smali_block = alignment.smali_block if alignment.status == "matched" else None
-        neighbors = _extract_neighbor_signatures(java_root, chosen_method.file_path)
+        neighbors = [f"{m.return_type} {m.name}({', '.join(m.param_types)})"
+                     for m in parse_java_file(chosen_method.file_path).methods
+                     if m.class_fqn == chosen_method.class_fqn and m.start_byte != chosen_method.start_byte]
 
         rel_file = str(chosen_method.file_path.resolve().relative_to(project_dir.resolve()))
         req = build_repair_request(
@@ -196,6 +206,7 @@ def run_repair_loop(
             neighbor_signatures=neighbors,
             attempt=attempt_num,
             smali_block=smali_block,
+            previous_feedback=feedback_per_method.get(chosen_key) or None,
         )
 
         resp = model_fn(req)
@@ -219,7 +230,8 @@ def run_repair_loop(
         total_tokens += resp.input_tokens + resp.output_tokens
 
         # Match source_hash before applying (Execution Plan §11.4)
-        if resp.source_hash and resp.source_hash != req.source_hash:
+        if (resp.source_hash != req.source_hash or resp.request_id != req.request_id
+                or resp.arm != req.arm):
             attempt_logs.append(
                 AttemptLog(
                     attempt_index=proposals_used,
@@ -233,6 +245,46 @@ def run_repair_loop(
                     errors_after=len(diagnostics),
                 )
             )
+            continue
+
+        # Guard against applying the same request_id twice
+        if req.request_id in applied_request_ids:
+            attempt_logs.append(
+                AttemptLog(
+                    attempt_index=proposals_used,
+                    request_id=req.request_id,
+                    method_descriptor=req.method_descriptor,
+                    alignment_status=alignment.status,
+                    validation=None,
+                    decision="skipped_duplicate_request",
+                    reason=f"duplicate request_id {req.request_id} already applied",
+                    errors_before=len(diagnostics),
+                    errors_after=len(diagnostics),
+                )
+            )
+            continue
+
+        # Handle oversized prompts or malformed/error model responses without aborting cohort
+        if not resp.replacement_method.strip() or resp.explanation.startswith("error:"):
+            reason_msg = resp.explanation or "empty replacement_method from model"
+            feedback_per_method.setdefault(chosen_key, []).append(reason_msg[:300])
+            attempt_logs.append(
+                AttemptLog(
+                    attempt_index=proposals_used,
+                    request_id=req.request_id,
+                    method_descriptor=req.method_descriptor,
+                    alignment_status=alignment.status,
+                    validation=None,
+                    decision="rejected_model_error",
+                    reason=reason_msg,
+                    errors_before=len(diagnostics),
+                    errors_after=len(diagnostics),
+                    explanation=resp.explanation,
+                )
+            )
+            # If prompt itself exceeded context window, exhaust remaining attempts for this method
+            if "prompt_exceeds_max_input" in reason_msg:
+                attempts_per_method[chosen_key] = budget.max_attempts_per_method
             continue
 
         patched_text = apply_method_replacement(file_text, chosen_method, resp.replacement_method)
@@ -257,6 +309,8 @@ def run_repair_loop(
             )
 
         if not val.accepted:
+            val_reason = "; ".join(val.reasons)
+            feedback_per_method.setdefault(chosen_key, []).append(f"Validation rejected: {val_reason}")
             attempt_logs.append(
                 AttemptLog(
                     attempt_index=proposals_used,
@@ -265,7 +319,7 @@ def run_repair_loop(
                     alignment_status=alignment.status,
                     validation=val,
                     decision="rejected_validation",
-                    reason="; ".join(val.reasons),
+                    reason=val_reason,
                     errors_before=len(diagnostics),
                     errors_after=len(diagnostics),
                     diff=diff_str,
@@ -277,20 +331,23 @@ def run_repair_loop(
         # Disposable-copy rebuild (Execution Plan §09.6)
         with tempfile.TemporaryDirectory() as td:
             disposable = Path(td) / "candidate"
-            shutil.copytree(project_dir, disposable, ignore=shutil.ignore_patterns(".gradle"))
+            shutil.copytree(project_dir, disposable, ignore=shutil.ignore_patterns(".gradle", "build"))
             cand_file = disposable / rel_file
             cand_file.write_text(patched_text, encoding="utf-8")
             cand_build = compile_fn(disposable)
 
         cand_diags = [] if cand_build.ok else parse_javac_output(cand_build.combined_output)
+        new_end = chosen_method.end_line + patched_text.count("\n") - file_text.count("\n")
         target_still_failing = any(
-            Path(d.file).name == chosen_method.file_path.name
-            and chosen_method.start_line <= d.line <= chosen_method.end_line + 10
+            Path(d.file).as_posix().endswith("/" + rel_file)
+            and chosen_method.start_line <= d.line <= new_end
             for d in cand_diags
         )
 
-        if cand_build.ok or (not target_still_failing and len(cand_diags) < len(diagnostics)):
+        if cand_build.ok or (cand_diags and not target_still_failing and len(cand_diags) < len(diagnostics)):
             chosen_method.file_path.write_text(patched_text, encoding="utf-8")
+            applied_request_ids.add(req.request_id)
+            initial_build = None
             accepted_patches += 1
             attempt_logs.append(
                 AttemptLog(
@@ -311,6 +368,14 @@ def run_repair_loop(
                 stop_reason = "clean_build"
                 break
         else:
+            cand_err = (
+                cand_diags[0].raw_block.replace(cand_diags[0].file, rel_file)
+                if cand_diags
+                else cand_build.first_error_line()
+            )
+            feedback_per_method.setdefault(chosen_key, []).append(
+                f"Build failed ({len(diagnostics)} -> {len(cand_diags)} errors): {cand_err[:280]}"
+            )
             attempt_logs.append(
                 AttemptLog(
                     attempt_index=proposals_used,
@@ -327,10 +392,10 @@ def run_repair_loop(
                 )
             )
 
-        if state_fp in seen_states and accepted_patches == 0:
+        if req.request_id in seen_states:
             stop_reason = "repeated_unchanged_state"
             break
-        seen_states.add(state_fp)
+        seen_states.add(req.request_id)
 
     report = RepairRunReport(
         run_id=run_id,

@@ -1,0 +1,25 @@
+{
+  "enrolled": 5,
+  "apk_builds": {
+    "both": 1,
+    "only_C": 0,
+    "only_D": 0,
+    "neither": 4,
+    "pending": 0
+  },
+  "model_ids": [
+    "Qwen/Qwen2.5-Coder-7B-Instruct@c03e6d358207e414f1eca0bb1891e29f1db0e242"
+  ],
+  "budget": {
+    "max_attempts_per_method": 3,
+    "max_proposals_per_app": 12,
+    "max_wall_seconds": 1800
+  },
+  "behavior": {
+    "both": 1,
+    "only_C": 0,
+    "only_D": 0,
+    "neither": 4,
+    "pending": 0
+  }
+}

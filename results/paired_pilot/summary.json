@@ -1,0 +1,287 @@
+{
+  "opencalculator": {
+    "B": {
+      "apk_sha256": "2642613868a8a80f0ce963a4863bc153e7281b97b3bbdf36ca92a99dded7134a",
+      "package": "com.darkempire78.opencalculator",
+      "versions": {
+        "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+        "jadx": "1.5.7",
+        "apktool": "3.0.3",
+        "adb": "Android Debug Bridge version 1.0.41",
+        "gradle": "Gradle 9.9.3",
+        "android_sdk": "/opt/android-sdk"
+      },
+      "actions": [
+        "copied raw/ to deterministic work_dir",
+        "detected package=com.darkempire78.opencalculator, sdk=(21/34/34)",
+        "wrote AGP 8.7.3 stabilized Gradle files",
+        "synced Gradle 8.10.2 wrapper",
+        "cleaned package/compileSdkVersion attrs from AndroidManifest.xml",
+        "pruned 4 library trees (1472 -> 1299 Java files), injected 7 Maven coords",
+        "removed 1 decompiled R/BuildConfig files",
+        "synced 16 decoded values*/styles.xml from apktool (Rule 6)",
+        "pruned 5923 colliding library resource files/entries",
+        "deduplicated 1142 AAR-colliding values entries"
+      ],
+      "stage": ":app:compileDebugJavaWithJavac",
+      "exit_code": 1,
+      "errors": 45,
+      "alignment": {
+        "matched": 2452,
+        "unresolved_method": 213,
+        "unresolved_class": 3661
+      },
+      "assembled": false
+    },
+    "arms": {
+      "C_java_only": {
+        "status": "no_repairable_method_within_budget",
+        "java_compiled": false,
+        "assembled": false,
+        "proposals": 11,
+        "patches": 2,
+        "tokens": 28922,
+        "seconds": 64.32
+      },
+      "D_java_plus_smali": {
+        "status": "no_repairable_method_within_budget",
+        "java_compiled": false,
+        "assembled": false,
+        "proposals": 5,
+        "patches": 2,
+        "tokens": 37458,
+        "seconds": 41.16
+      }
+    }
+  },
+  "unitconverterultimate": {
+    "B": {
+      "apk_sha256": "2569924fcb71d96699f48cbc06620bb5708b88b36624df72c4badb7a2c6ebbcb",
+      "package": "com.physphil.android.unitconverterultimate",
+      "versions": {
+        "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+        "jadx": "1.5.7",
+        "apktool": "3.0.3",
+        "adb": "Android Debug Bridge version 1.0.41",
+        "gradle": "Gradle 9.9.3",
+        "android_sdk": "/opt/android-sdk"
+      },
+      "actions": [
+        "copied raw/ to deterministic work_dir",
+        "detected package=com.physphil.android.unitconverterultimate, sdk=(23/33/34)",
+        "wrote AGP 8.7.3 stabilized Gradle files",
+        "synced Gradle 8.10.2 wrapper",
+        "cleaned package/compileSdkVersion attrs from AndroidManifest.xml",
+        "pruned 14 library trees (2441 -> 34 Java files), injected 14 Maven coords",
+        "restored decompiled names in Language.java",
+        "restored decompiled names in Currency.java",
+        "removed 2 decompiled R/BuildConfig files",
+        "synced 11 decoded values*/styles.xml from apktool (Rule 6)",
+        "pruned 3669 colliding library resource files/entries",
+        "sanitized 2 comma-formatted XML float attributes",
+        "deduplicated 456 AAR-colliding values entries"
+      ],
+      "stage": ":app:compileDebugJavaWithJavac",
+      "exit_code": 1,
+      "errors": 1,
+      "alignment": {
+        "matched": 219,
+        "unresolved_class": 2,
+        "unresolved_method": 1
+      },
+      "assembled": false
+    },
+    "arms": {
+      "D_java_plus_smali": {
+        "status": "assembled",
+        "java_compiled": true,
+        "assembled": true,
+        "proposals": 1,
+        "patches": 1,
+        "tokens": 1247,
+        "seconds": 6.89,
+        "apk": "/home/abdullah/Preparation/ReDexter/runs/paired/unitconverterultimate/D_java_plus_smali/app/build/outputs/apk/debug/app-debug.apk",
+        "behavior_passed": true,
+        "ui_overlap": 1.0,
+        "behavior_report": "/home/abdullah/Preparation/ReDexter/runs/paired/unitconverterultimate/behavior/D_java_plus_smali/behavior_report.json"
+      },
+      "C_java_only": {
+        "status": "assembled",
+        "java_compiled": true,
+        "assembled": true,
+        "proposals": 1,
+        "patches": 1,
+        "tokens": 763,
+        "seconds": 301.34,
+        "apk": "/home/abdullah/Preparation/ReDexter/runs/paired/unitconverterultimate/C_java_only/app/build/outputs/apk/debug/app-debug.apk",
+        "behavior_passed": true,
+        "ui_overlap": 1.0,
+        "behavior_report": "/home/abdullah/Preparation/ReDexter/runs/paired/unitconverterultimate/behavior/C_java_only/behavior_report.json"
+      }
+    }
+  },
+  "tsukanov_counter": {
+    "B": {
+      "apk_sha256": "50f28e97d046a5567a2f42fd2e46d387217ddc7f99c91ff21fbb5413cc23e779",
+      "package": "me.tsukanov.counter",
+      "versions": {
+        "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+        "jadx": "1.5.7",
+        "apktool": "3.0.3",
+        "adb": "Android Debug Bridge version 1.0.41",
+        "gradle": "Gradle 9.9.3",
+        "android_sdk": "/opt/android-sdk"
+      },
+      "actions": [
+        "copied raw/ to deterministic work_dir",
+        "detected package=me.tsukanov.counter, sdk=(24/36/36)",
+        "wrote AGP 8.7.3 stabilized Gradle files",
+        "synced Gradle 8.10.2 wrapper",
+        "cleaned package/compileSdkVersion attrs from AndroidManifest.xml",
+        "pruned 4 library trees (1320 -> 1232 Java files), injected 8 Maven coords",
+        "using SDK definition of OnBackInvokedCallback",
+        "using SDK definition of OnBackAnimationCallback",
+        "removed 1 decompiled R/BuildConfig files",
+        "synced 11 decoded values*/styles.xml from apktool (Rule 6)",
+        "pruned 4533 colliding library resource files/entries",
+        "deduplicated 1012 AAR-colliding values entries",
+        "deduplicated 1 AAR-colliding values entries"
+      ],
+      "stage": ":app:compileDebugJavaWithJavac",
+      "exit_code": 1,
+      "errors": 94,
+      "alignment": {
+        "unresolved_class": 6290,
+        "matched": 18,
+        "unresolved_method": 1
+      },
+      "assembled": false
+    },
+    "arms": {
+      "C_java_only": {
+        "status": "no_repairable_method_within_budget",
+        "java_compiled": false,
+        "assembled": false,
+        "proposals": 0,
+        "patches": 0,
+        "tokens": 0,
+        "seconds": 6.83
+      },
+      "D_java_plus_smali": {
+        "status": "no_repairable_method_within_budget",
+        "java_compiled": false,
+        "assembled": false,
+        "proposals": 0,
+        "patches": 0,
+        "tokens": 0,
+        "seconds": 6.52
+      }
+    }
+  },
+  "notepad": {
+    "B": {
+      "apk_sha256": "0d79884020f2a09e0787282e345d7e8808826e0fb09135f620007015b30630b0",
+      "package": "com.nononsenseapps.notepad",
+      "versions": {
+        "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+        "jadx": "1.5.7",
+        "apktool": "3.0.3",
+        "adb": "Android Debug Bridge version 1.0.41",
+        "gradle": "Gradle 9.9.3",
+        "android_sdk": "/opt/android-sdk"
+      },
+      "actions": [
+        "copied raw/ to deterministic work_dir",
+        "detected package=com.nononsenseapps.notepad, sdk=(23/36/36)",
+        "wrote AGP 8.7.3 stabilized Gradle files",
+        "synced Gradle 8.10.2 wrapper",
+        "cleaned package/compileSdkVersion attrs from AndroidManifest.xml",
+        "pruned 6 library trees (1642 -> 736 Java files), injected 9 Maven coords",
+        "using SDK definition of OnBackInvokedCallback",
+        "using SDK definition of OnBackAnimationCallback",
+        "removed 4 decompiled R/BuildConfig files",
+        "synced 11 decoded values*/styles.xml from apktool (Rule 6)",
+        "pruned 5305 colliding library resource files/entries",
+        "restored 5 decoded .9.png nine-patch drawables from apktool",
+        "deduplicated 1433 AAR-colliding values entries"
+      ],
+      "stage": ":app:compileDebugJavaWithJavac",
+      "exit_code": 1,
+      "errors": 18,
+      "alignment": {
+        "matched": 5618,
+        "unresolved_class": 51,
+        "unresolved_method": 222
+      },
+      "assembled": false
+    },
+    "arms": {
+      "D_java_plus_smali": {
+        "status": "no_repairable_method_within_budget",
+        "java_compiled": false,
+        "assembled": false,
+        "proposals": 5,
+        "patches": 4,
+        "tokens": 20854,
+        "seconds": 145.6
+      },
+      "C_java_only": {
+        "status": "no_repairable_method_within_budget",
+        "java_compiled": false,
+        "assembled": false,
+        "proposals": 8,
+        "patches": 4,
+        "tokens": 10594,
+        "seconds": 274.01
+      }
+    }
+  },
+  "deskclock": {
+    "B": {
+      "apk_sha256": "77ff5df28f7ac038df3b47adfe5a1ef2305f4a7c3d4b8ddb4ddf134c514abfab",
+      "package": "com.best.deskclock",
+      "versions": {
+        "java": "openjdk version \"21.0.13.1\" 2026-11-17",
+        "jadx": "1.5.7",
+        "apktool": "3.0.3",
+        "adb": "Android Debug Bridge version 1.0.41",
+        "gradle": "Gradle 9.9.3",
+        "android_sdk": "/opt/android-sdk"
+      },
+      "actions": [
+        "copied raw/ to deterministic work_dir",
+        "detected package=com.best.deskclock, sdk=(23/36/36)",
+        "wrote AGP 8.7.3 stabilized Gradle files",
+        "synced Gradle 8.10.2 wrapper",
+        "cleaned package/compileSdkVersion attrs from AndroidManifest.xml",
+        "pruned 4 library trees (2660 -> 2539 Java files), injected 8 Maven coords",
+        "using SDK definition of OnBackInvokedCallback",
+        "using SDK definition of OnBackAnimationCallback",
+        "removed 1 decompiled R/BuildConfig files",
+        "synced 11 decoded values*/styles.xml from apktool (Rule 6)",
+        "pruned 8909 colliding library resource files/entries"
+      ],
+      "stage": ":app:processDebugResources",
+      "exit_code": 1,
+      "errors": 0,
+      "alignment": {
+        "unresolved_method": 66,
+        "matched": 519,
+        "unresolved_class": 13574
+      },
+      "assembled": false
+    },
+    "arms": {
+      "C_java_only": {
+        "status": "blocked_before_repair",
+        "assembled": false,
+        "stage": ":app:processDebugResources"
+      },
+      "D_java_plus_smali": {
+        "status": "blocked_before_repair",
+        "assembled": false,
+        "stage": ":app:processDebugResources"
+      }
+    }
+  }
+}

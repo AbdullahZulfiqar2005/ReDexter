@@ -231,6 +231,7 @@ def _select_top_level_dependencies(detected: list[DetectedLibrary]) -> list[str]
         "io.reactivex:rxjava:",
         "io.reactivex:rxandroid:",
         "org.simpleframework:simple-xml:",
+        "com.squareup.okhttp3:", "com.squareup.okio:", "com.squareup.retrofit2:", "joda-time:",
     )
     selected: list[str] = []
     for lib in detected:
@@ -247,6 +248,12 @@ def _select_top_level_dependencies(detected: list[DetectedLibrary]) -> list[str]
 # Well-known pure-Java third-party libraries that do not always ship META-INF/*.version
 # Tuple: (marker_relative_file, package_prefix, maven_group_artifact, default_version)
 PACKAGE_FINGERPRINT_LIBRARIES: list[tuple[str, str, str, str]] = [
+    ("okhttp3/OkHttpClient.java", "okhttp3", "com.squareup.okhttp3:okhttp", "3.8.0"),
+    ("okio/Buffer.java", "okio", "com.squareup.okio:okio", "1.13.0"),
+    ("retrofit2/Retrofit.java", "retrofit2", "com.squareup.retrofit2:retrofit", "2.3.0"),
+    ("retrofit2/adapter/rxjava/RxJavaCallAdapterFactory.java", "retrofit2/adapter/rxjava", "com.squareup.retrofit2:adapter-rxjava", "2.3.0"),
+    ("retrofit2/converter/simplexml/SimpleXmlConverterFactory.java", "retrofit2/converter/simplexml", "com.squareup.retrofit2:converter-simplexml", "2.3.0"),
+    ("org/joda/time/DateTimeZone.java", "org/joda/time", "joda-time:joda-time", "2.12.7"),
     ("com/google/gson/Gson.java", "com/google/gson", "com.google.code.gson:gson", "2.8.9"),
     ("rx/Observable.java", "rx", "io.reactivex:rxjava", "1.3.8"),
     ("rx/android/schedulers/AndroidSchedulers.java", "rx/android", "io.reactivex:rxandroid", "1.2.1"),

@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from redexter.config import Toolchain
+from redexter.stages.enums import restore_enum
 from redexter.stages.builder import BuildResult, ensure_local_properties, run_gradle_task
 from redexter.stages.pruner import PruneReport, prune_third_party_libraries
 
@@ -64,7 +65,7 @@ def detect_installed_max_sdk(toolchain: Toolchain) -> int:
         return 34
     versions = []
     for p in platforms_dir.iterdir():
-        m = re.match(r"^android-(\d+)$", p.name)
+        m = re.match(r"^android-(\d+)(?:\.\d+)?$", p.name)
         if m:
             versions.append(int(m.group(1)))
     return max(versions) if versions else 34
@@ -209,6 +210,7 @@ def _write_stabilized_gradle_files(
     )
     (work_dir / "gradle.properties").write_text(
         "org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8\n"
+        "android.nonFinalResIds=false\n"
         "android.useAndroidX=true\n"
         "android.nonTransitiveRClass=false\n"
         "android.suppressUnsupportedCompileSdk=36,37\n",
@@ -250,6 +252,7 @@ def _prune_library_resources(res_dir: Path, keep_names: set[str] | None = None) 
     if not res_dir.is_dir():
         return 0
     removed = 0
+    # Applications can own material_* names too. Do not drop this prefix.
     # Remove values/public.xml (JADX resource ID map; collides with aapt2)
     public_xml = res_dir / "values/public.xml"
     if public_xml.is_file():
@@ -261,7 +264,6 @@ def _prune_library_resources(res_dir: Path, keep_names: set[str] | None = None) 
         "abc_",
         "m3_",
         "mtrl_",
-        "material_",
         "design_",
         "tooltip_",
         "notification_",
@@ -288,7 +290,6 @@ def _prune_library_resources(res_dir: Path, keep_names: set[str] | None = None) 
         "abc_",
         "m3_",
         "mtrl_",
-        "material_",
         "design_",
         "compat_",
         "androidx_",
@@ -435,6 +436,14 @@ def stabilize_project(
 
     # Stabilize Gradle build files & wrapper
     _write_stabilized_gradle_files(work_dir, app_package, compile_sdk, min_sdk, target_sdk)
+    raw_manifest = ET.parse(manifest_path).getroot()
+    android = "{http://schemas.android.com/apk/res/android}"
+    version = raw_manifest.get(android + "versionCode", "1")
+    label = raw_manifest.get(android + "versionName", "1.0")
+    if version.isdecimal() and re.fullmatch(r"[A-Za-z0-9._+ -]+", label):
+        gradle = work_dir / "app/build.gradle"
+        gradle.write_text(gradle.read_text().replace("versionCode 1\n", f"versionCode {version}\n")
+                          .replace('versionName "1.0"', f'versionName "{label}"'))
     actions.append("wrote AGP 8.7.3 stabilized Gradle files")
 
     if _sync_gradle_wrapper(work_dir, reference_wrapper_dir):
@@ -452,6 +461,27 @@ def stabilize_project(
         f"({prune_report.files_before} -> {prune_report.files_after} Java files), "
         f"injected {len(prune_report.injected_coordinates)} Maven coords"
     )
+
+    # D8 emits throwing placeholders for framework interfaces on older devices.
+    for stub in (work_dir / "app/src/main/java/android/window").glob("OnBack*Callback.java"):
+        if compile_sdk >= 34 and "throw new NoClassDefFoundError();" in stub.read_text():
+            stub.unlink()
+            actions.append(f"using SDK definition of {stub.stem}")
+
+    # Restore Kotlin component method names where JADX inferred duplicate getters.
+    for path in (work_dir / "app/src/main/java" / app_package.replace(".", "/")).rglob("*.java"):
+        original = path.read_text()
+        updated = re.sub(r"(renamed from: (component[0-9]+), reason: from getter \*/\s+public final [^\n(]+? )get\w+(?=\(\))",
+                         r"\1\2", original)
+        if "import org.simpleframework.xml.strategy.Name;" in updated and "Name.MARK" in updated:
+            updated = updated.replace("Name.MARK", '"id"').replace("import org.simpleframework.xml.strategy.Name;", "")
+        if " $VALUES = $values();" in updated:
+            rel = path.relative_to(work_dir / "app/src/main/java").with_suffix(".smali")
+            for smali_file in decoded_dir.glob(f"smali*/{rel}"):
+                updated = restore_enum(updated, path.stem, smali_file.read_text())
+        if updated != original:
+            path.write_text(updated)
+            actions.append(f"restored decompiled names in {path.name}")
 
     # Remove decompiled R.java & BuildConfig.java
     removed_r = _remove_decompiled_r_and_buildconfig(work_dir / "app/src/main/java", app_package)
@@ -493,14 +523,18 @@ def stabilize_project(
         report.resource_build = run_gradle_task(
             work_dir, ":app:processDebugResources", toolchain, logs_dir / "01_resources.log"
         )
-        # Rule 5: If resource merge failed due to duplicate AAR resources, deduplicate against AARs and retry once
-        if not report.resource_build.ok and "Duplicate value for resource" in report.resource_build.combined_output:
-            deduped = _deduplicate_aar_values(work_dir / "app/src/main/res", report.resource_build.combined_output)
-            if deduped > 0:
-                actions.append(f"deduplicated {deduped} AAR-colliding values entries (Rule 5)")
-                report.resource_build = run_gradle_task(
-                    work_dir, ":app:processDebugResources", toolchain, logs_dir / "01b_resources_retry.log"
-                )
+        # Each retry can reveal a collision previously masked by a failed merge.
+        for retry in range(3):
+            output = report.resource_build.combined_output
+            if report.resource_build.ok or "Duplicate value for resource" not in output:
+                break
+            deduped = _deduplicate_aar_values(work_dir / "app/src/main/res", output)
+            if not deduped:
+                break
+            actions.append(f"deduplicated {deduped} AAR-colliding values entries")
+            report.resource_build = run_gradle_task(
+                work_dir, ":app:processDebugResources", toolchain, logs_dir / f"01_retry{retry+1}.log"
+            )
         if report.resource_build.ok:
             report.javac_build = run_gradle_task(
                 work_dir, ":app:compileDebugJavaWithJavac", toolchain, logs_dir / "02_javac.log"

@@ -2,6 +2,8 @@
 
 **Smali-Guided Agentic Reconstruction of Buildable Android Applications**
 
+**[Run the Expression Evaluator demo](examples/eval/README.md)** · Rebuild a pinned F-Droid calculator from recovered Java with two reviewed Smali-based fixes and a local Qwen loop repair. The original and rebuilt APKs matched on [nine UI checks](examples/eval/device-results.json) on Android 9. This assisted example is separate from the five-app pilot.
+
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Android SDK](https://img.shields.io/badge/Android-AGP%208.7.3%20%7C%20Gradle%208.10.2-3DDC84.svg)](#quickstart)
@@ -65,14 +67,21 @@ flowchart TD
 - **Condition B (Deterministic):** Pruned **2,046 → 4 Java files** (99.8% reduction), pruned 4,246 colliding library resources, `:app:processDebugResources` **PASS**, isolated 2 real JADX synthetic-lambda errors (`this.f$0` in `MainActivity.onCreate`).
 - **Stage 3 (Smali Alignment + Repair):** **9/9 methods matched (100%)**, 1 validated patch, clean `:app:assembleDebug` (`exit=0`) → **rebuilt debug APK (`3.16 MB`)**.
 
-### 2. Five-App F-Droid Pilot Baseline (Screened from 19 Open-Source APKs)
-- **Condition A (Raw JADX):** **0/5 pass** (4/5 failed immediately on JADX `.9.png` corruption; 1/5 on missing SDK 37).
-- **Condition B (Deterministic v5):** `unitconverterultimate` shrunk from **2,441 → 218 Java files**, passed `:app:processDebugResources` (`exit=0`), and reached `:app:compileDebugJavaWithJavac` with **91.1% Java→Smali alignment** (`9,453 / 10,378` methods, 1 ambiguous).
-- **First Live Colab Pro GPU Run (`NVIDIA L4 22GB`, `Qwen/Qwen2.5-Coder-7B-Instruct`, `bfloat16`, `temp=0.0`):**
-  - 10/10 paired C/D requests completed (~4.5s/request) and replayed end-to-end with bit-for-bit `request_id` and `source_hash` verification.
-  - Measured Smali prompt overhead: **255 avg input tokens (C)** vs **396 avg input tokens (D)** (**+141 tokens/method**).
+### 2. Five-App F-Droid Pilot Paired Experiment (`enrolled = 5`, `pending = 0`)
+Run on **Colab Tesla T4** with pinned **`Qwen/Qwen2.5-Coder-7B-Instruct@c03e6d358207e414f1eca0bb1891e29f1db0e242`** (`NF4`, `do_sample=False`, `max_input=8192`, `max_output=1024`) and verified on the dedicated **`redexter28` emulator (`emulator-5580`)**:
 
-See [`PROGRESS.md`](PROGRESS.md) for the complete blocker taxonomy, F-Droid provenance ledger, and phase-by-phase logs.
+| Pilot App | B (`stage`, `errors`) | Condition C (`Java-only`) | Condition D (`Java + Smali`) | `redexter28` Behavior |
+| :--- | :--- | :--- | :--- | :--- |
+| `unitconverterultimate` | `javac` (`1` err, `2441→34` files) | **ASSEMBLED** (`1/1`, `763` tok) | **ASSEMBLED** (`1/1`, `1,247` tok) | **BOTH PASS** (`100%` UI match, `0` crashes) |
+| `notepad` | `javac` (`18` errs) | `4/8` patches (`10,594` tok) | `4/5` patches (`20,854` tok) | Not assembled |
+| `opencalculator` | `javac` (`45` errs) | `2/11` patches (`28,922` tok) | `2/5` patches (`37,458` tok) | Not assembled |
+| `tsukanov_counter` | `javac` (`94` errs, R8) | `0/0` (unaligned R8) | `0/0` (unaligned R8) | Not assembled |
+| `deskclock` | `processDebugResources` (API 37) | Blocked before repair | Blocked before repair | Not assembled |
+
+- **Paired Totals (`results/paired_pilot/comparison.json`):** `A_raw = 0/5`, `B_deterministic = 0/5` (`4/5` reached `javac`), `C & D assembled = 1/5` (`both=1, only_C=0, only_D=0, neither=4`), `redexter28 behavior = 1/5` (`both=1`).
+- **Proposal Efficiency vs. Context Cost:** Across 31 journaled GPU calls (`C=20, D=11`), Condition D achieved **63.6% proposal acceptance (`7/11`)** vs. Condition C's **35.0% (`7/20`)** with **6× fewer output tokens** (`2,266` vs. `13,587`), while incurring 2× input tokens (`57,293` vs. `26,692`) and 4 oversized prompt skips (`>8,192` tokens).
+
+See [`PROGRESS.md`](PROGRESS.md) for the complete blocker taxonomy, F-Droid provenance ledger, and single-command workflows.
 
 ---
 

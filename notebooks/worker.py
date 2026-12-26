@@ -1,0 +1,62 @@
+"""GPU-only Colab worker. Load once, then call infer for each pending method."""
+import json
+import re
+import time
+
+import torch
+import transformers
+from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
+
+MODEL = "Qwen/Qwen2.5-Coder-7B-Instruct"
+REVISION = "c03e6d358207e414f1eca0bb1891e29f1db0e242"
+if not torch.cuda.is_available():
+    raise RuntimeError("Select a Colab GPU runtime. CPU inference is disabled.")
+tokenizer = AutoTokenizer.from_pretrained(MODEL, revision=REVISION)
+model = AutoModelForCausalLM.from_pretrained(
+    MODEL, revision=REVISION, device_map={"": 0},
+    quantization_config=BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
+                                            bnb_4bit_compute_dtype=torch.float16),
+    torch_dtype=torch.float16,
+).eval()
+metadata = dict(model=MODEL, revision=REVISION, gpu=torch.cuda.get_device_name(0),
+                torch=str(torch.__version__), transformers=transformers.__version__,
+                quantization="nf4", max_input=8192, max_output=1024, do_sample=False)
+print(json.dumps(metadata))
+
+
+def infer(request):
+    messages = [{"role": role, "content": request[role + "_prompt"]} for role in ("system", "user")]
+    prompt = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+    inputs = tokenizer(prompt, add_special_tokens=False, return_tensors="pt")
+    size = int(inputs.input_ids.shape[1])
+    if size > metadata["max_input"]:
+        return dict(request_id=request["request_id"], arm=request["arm"], source_hash=request["source_hash"],
+                    replacement_method="", explanation=f"error: prompt_exceeds_max_input ({size} > {metadata['max_input']})",
+                    input_tokens=size, output_tokens=0, latency_seconds=0.0,
+                    model_id=MODEL + "@" + REVISION)
+    inputs = inputs.to("cuda:0")
+    start = time.monotonic()
+    try:
+        with torch.inference_mode():
+            tokens = model.generate(**inputs, do_sample=False, max_new_tokens=metadata["max_output"],
+                                    pad_token_id=tokenizer.eos_token_id)[0, size:]
+        text = tokenizer.decode(tokens, skip_special_tokens=True).strip()
+        match = re.search(r"```(?:json|java)?\s*(.*?)```", text, re.S)
+        candidate = match.group(1).strip() if match else text
+        try:
+            obj = json.loads(candidate)
+            replacement = obj["replacement_method"]
+            if not isinstance(replacement, str):
+                raise TypeError
+            explanation = str(obj.get("explanation", ""))
+        except (ValueError, TypeError, KeyError):
+            replacement, explanation = candidate, "raw model output"
+        out_len = len(tokens)
+    except Exception as exc:
+        replacement = ""
+        explanation = f"error: inference_exception ({type(exc).__name__}: {str(exc)[:180]})"
+        out_len = 0
+    return dict(request_id=request["request_id"], arm=request["arm"], source_hash=request["source_hash"],
+                replacement_method=replacement, explanation=explanation, input_tokens=size,
+                output_tokens=out_len, latency_seconds=round(time.monotonic() - start, 3),
+                model_id=MODEL + "@" + REVISION)

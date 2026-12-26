@@ -12,7 +12,7 @@ from redexter.analysis.javac_parser import JavacDiagnostic
 from redexter.analysis.smali_aligner import SmaliMethodBlock
 
 
-PROMPT_VERSION = "redexter-v1"
+PROMPT_VERSION = "redexter-v2"
 
 
 @dataclass
@@ -68,6 +68,7 @@ def build_repair_request(
     neighbor_signatures: list[str],
     attempt: int,
     smali_block: SmaliMethodBlock | None = None,
+    previous_feedback: list[str] | None = None,
 ) -> RepairRequest:
     if arm not in ("C_java_only", "D_java_plus_smali"):
         raise ValueError(f"Unsupported arm: {arm}")
@@ -78,11 +79,7 @@ def build_repair_request(
         if smali_block is not None
         else f"L{java_method.class_fqn.replace('.', '/')};->{java_method.name}({','.join(java_method.param_types)}){java_method.return_type}"
     )
-    req_id = hashlib.sha256(
-        f"{run_id}|{arm}|{descriptor}|{attempt}|{source_hash}".encode("utf-8")
-    ).hexdigest()[:16]
-
-    diag_text = "\n".join(d.raw_block for d in diagnostics)
+    diag_text = "\n".join(d.raw_block.replace(d.file, file_relpath) for d in diagnostics)
     neighbors_text = "\n".join(neighbor_signatures[:40]) if neighbor_signatures else "(none)"
 
     sections = [
@@ -91,12 +88,19 @@ def build_repair_request(
         f"### javac Compiler Diagnostics\n```\n{diag_text}\n```",
         f"### Referenced Neighbor Signatures\n```java\n{neighbors_text}\n```",
     ]
+    if previous_feedback:
+        fb_text = "\n".join(f"- Attempt {i + 1}: {fb}" for i, fb in enumerate(previous_feedback))
+        sections.append(f"### Previous Attempt Feedback (Fix These Issues)\n{fb_text}")
     if arm == "D_java_plus_smali" and smali_block is not None:
         sections.append(
             f"### Exact Aligned Smali Bytecode (Ground Truth: {smali_block.full_signature})\n"
             f"```smali\n{smali_block.body}\n```"
         )
 
+    user_prompt = "\n\n".join(sections)
+    req_id = compute_text_hash(json.dumps([
+        run_id, app_hash, arm, descriptor, attempt, source_hash, PROMPT_VERSION, SYSTEM_PROMPT, user_prompt
+    ]))[:32]
     return RepairRequest(
         request_id=req_id,
         run_id=run_id,
@@ -108,7 +112,7 @@ def build_repair_request(
         source_hash=source_hash,
         file_relpath=file_relpath,
         system_prompt=SYSTEM_PROMPT,
-        user_prompt="\n\n".join(sections),
+        user_prompt=user_prompt,
     )
 
 

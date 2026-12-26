@@ -114,11 +114,9 @@ def cmd_stabilize(args: argparse.Namespace) -> int:
             AppRecord(
                 app_id=args.app_id,
                 package=report.app_package,
-                version_code="1",
+                version_code="",
                 apk_sha256=compute_sha256(apk),
-                license="MIT",
-                category="counter",
-                split="fixture",
+                split="unassigned",
             ),
         )
         append_run_record(
@@ -140,7 +138,7 @@ def cmd_stabilize(args: argparse.Namespace) -> int:
                 log_path=str(final_res.log_path or ""),
             ),
         )
-    return 0 if (report.assemble_build is None or report.assemble_build.ok) else 1
+    return 0 if args.no_build or (report.assemble_build and report.assemble_build.ok) else 1
 
 
 def cmd_align(args: argparse.Namespace) -> int:
@@ -199,6 +197,11 @@ def cmd_export_requests(args: argparse.Namespace) -> int:
             seen_methods.add(mkey)
             al = smali_idx.align(m)
             m_diags = [x for x in cluster.diagnostics if m.start_line <= x.line <= m.end_line]
+            neighbors = [
+                f"{nm.return_type} {nm.name}({', '.join(nm.param_types)})"
+                for nm in parse_java_file(fpath).methods
+                if nm.class_fqn == m.class_fqn and nm.start_byte != m.start_byte
+            ]
             for arm in ("C_java_only", "D_java_plus_smali"):
                 req = build_repair_request(
                     run_id=f"{args.app_id}_pilot",
@@ -208,7 +211,7 @@ def cmd_export_requests(args: argparse.Namespace) -> int:
                     file_relpath=rel_file,
                     file_text=file_text,
                     diagnostics=m_diags,
-                    neighbor_signatures=[],
+                    neighbor_signatures=neighbors,
                     attempt=1,
                     smali_block=al.smali_block if al.status == "matched" else None,
                 )
@@ -268,9 +271,65 @@ def cmd_verify(args: argparse.Namespace) -> int:
     return 0 if res.boot_passed else 1
 
 
+def cmd_compare_behavior(args: argparse.Namespace) -> int:
+    """Compare original vs rebuilt APK behavior on dedicated redexter28 emulator."""
+    from redexter.verify.behavior import compare_apk_behavior
+
+    tc = Toolchain.discover()
+    comp = compare_apk_behavior(
+        original_apk=Path(args.original_apk).resolve(),
+        rebuilt_apk=Path(args.rebuilt_apk).resolve(),
+        package=args.package,
+        out_dir=Path(args.out).resolve(),
+        toolchain=tc,
+    )
+    print(
+        f"Behavior [{comp.package}] avd={comp.avd_name} launch_match={comp.launch_match} "
+        f"zero_crashes={comp.zero_crashes_rebuilt} ui_overlap={comp.ui_text_overlap_ratio:.1%} "
+        f"passed={comp.passed}"
+    )
+    return 0 if comp.passed else 1
+
+
+def cmd_pipeline(args):
+    from redexter.pipeline import experiment
+    from redexter.colab import Colab
+
+    if args.manifest:
+        apps = json.loads(Path(args.manifest).read_text())
+    else:
+        apps = [{"app_id": Path(args.apk).stem, "apk": args.apk}]
+    out = Path(args.out)
+    client = Colab(args.colab_python, out) if args.colab_python else None
+    try:
+        results, pending = experiment(apps, out, Toolchain.discover(),
+            responses=Path(args.responses) if args.responses else None, infer=client,
+            compare=args.command == "compare", verify_emulator=getattr(args, "verify_emulator", False))
+    finally:
+        if client:
+            client.close()
+    if pending:
+        print(f"Waiting for Colab: {len(pending)} requests in {out / 'requests.jsonl'}")
+        return 2
+    return 0 if args.command == "compare" or all(
+        arm["assembled"] for row in results.values() for arm in row["arms"].values()) else 1
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="redexter", description="ReDexter Android APK Reconstruction Engine")
     sub = p.add_subparsers(dest="command", required=True)
+
+    for name in ("reconstruct", "compare"):
+        pipeline = sub.add_parser(name, help="Run a single reconstruction or paired Java vs Smali study")
+        source = pipeline.add_mutually_exclusive_group(required=True)
+        source.add_argument("--apk")
+        source.add_argument("--manifest", help="JSON list of pilot APKs")
+        pipeline.add_argument("--out", required=True, help="Dedicated experiment directory")
+        pipeline.add_argument("--colab-python", help="Interpreter with colab-mcp for automatic GPU execution")
+        pipeline.add_argument("--responses", help="Import a Colab batch and resume")
+        pipeline.add_argument("--verify-emulator", action="store_true",
+                              help="Compare assembled APKs against original on dedicated redexter28 emulator")
+        pipeline.set_defaults(func=cmd_pipeline)
 
     p_tc = sub.add_parser("toolchain", help="Inspect and record toolchain versions")
     p_tc.add_argument("--save", action="store_true", help="Write manifests/toolchain.json")
@@ -326,6 +385,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_vf.add_argument("--events", type=int, default=50)
     p_vf.add_argument("--log-path", default="")
     p_vf.set_defaults(func=cmd_verify)
+
+    p_cb = sub.add_parser("compare-behavior", help="Compare original vs rebuilt APK on dedicated redexter28 emulator")
+    p_cb.add_argument("--original-apk", required=True)
+    p_cb.add_argument("--rebuilt-apk", required=True)
+    p_cb.add_argument("--package", required=True)
+    p_cb.add_argument("--out", required=True)
+    p_cb.set_defaults(func=cmd_compare_behavior)
 
     return p
 

@@ -45,12 +45,10 @@ class Toolchain:
             found = shutil.which(name)
             return found or ""
 
-        sdk = (
-            os.environ.get("ANDROID_HOME")
-            or os.environ.get("ANDROID_SDK_ROOT")
-            or ("/opt/android-sdk" if Path("/opt/android-sdk").is_dir() else "")
-            or (str(Path.home() / "Android/Sdk") if (Path.home() / "Android/Sdk").is_dir() else "")
-        )
+        sdk = next((path for path in (
+            os.environ.get("ANDROID_HOME"), os.environ.get("ANDROID_SDK_ROOT"),
+            "/opt/android-sdk", str(Path.home() / "Android/Sdk"),
+        ) if path and Path(path).is_dir()), "")
 
         jadx_bin = find_bin("jadx", [root / "tools/jadx/bin/jadx"])
         apktool_bin = find_bin("apktool", [root / "tools/apktool/apktool"])

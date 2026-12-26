@@ -65,7 +65,7 @@ def run_gradle_task(
     timeout: int = 300,
 ) -> BuildResult:
     launcher_cmd = resolve_gradle_launcher(project_dir, toolchain)
-    cmd = [*launcher_cmd, task, "--console=plain", "--no-daemon"]
+    cmd = [*launcher_cmd, task, "--console=plain", "--max-workers=2"]
     start = time.monotonic()
     try:
         proc = subprocess.run(

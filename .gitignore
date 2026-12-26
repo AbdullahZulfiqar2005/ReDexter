@@ -23,6 +23,7 @@ inputs/candidates/
 # Local planning documents (kept locally, excluded from public repo)
 *.docx
 *.pdf
+ANTIGRAVITY_HANDOFF.md
 
 # OS / Editor
 .DS_Store

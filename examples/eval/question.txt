@@ -1,0 +1,16 @@
+The compiler reports unreachable code after a do-while and an uninitialized i at the return. Fill the gap with ONE Java control flow statement. After adding a parsed argument, go directly to the do-while condition to handle a comma or a closing parenthesis. Do not return or exit the loop at the gap.
+do {
+    if (i4 != len) {
+        if (param.run < 0) {
+            if (st.charAt(i4) == ')') i = i4 + 1;
+            else return fail;
+        } else {
+            func.AddChild(param.node);
+            i2 = i5 + CountWhiteSpaces(st.substring(i5, len));
+            if (i2 == len) return fail;
+            /* GAP */
+        }
+        return new tNodeCarrier(func, i);
+    }
+    return fail;
+} while (st.charAt(i2) == ',');
