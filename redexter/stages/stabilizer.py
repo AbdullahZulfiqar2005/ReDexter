@@ -173,6 +173,60 @@ def _sanitize_jadx_xml_floats(res_dir: Path) -> int:
     return fixed
 
 
+def _restore_declare_styleables_from_r_java(java_root: Path, res_dir: Path, app_package: str) -> int:
+    """Rule 8: Reconstruct <declare-styleable> XML from JADX's app R.java before deleting R.java.
+
+    JADX decompiles custom styleable int[] arrays into R.java, while apktool/JADX attrs.xml only
+    declares standalone <attr> entries. Generating res/values/redexter_styleables.xml lets aapt2
+    regenerate R.styleable.* cleanly.
+    """
+    if not app_package or not java_root.is_dir() or not res_dir.is_dir():
+        return 0
+    r_java = java_root / app_package.replace(".", "/") / "R.java"
+    if not r_java.is_file():
+        return 0
+    text = r_java.read_text(encoding="utf-8", errors="replace")
+    m = re.search(r"class\s+styleable\s*\{(.*?)\n    \}", text, re.S)
+    if not m:
+        return 0
+    block = m.group(1)
+    # Collect app-defined attr names from res/values/attrs.xml so we only reference real attrs
+    known_attrs: set[str] = set()
+    for af in res_dir.glob("values*/attrs.xml"):
+        try:
+            root = ET.parse(af).getroot()
+            for ch in root:
+                if ch.tag == "attr" and "name" in ch.attrib:
+                    known_attrs.add(ch.attrib["name"])
+        except ET.ParseError:
+            pass
+
+    arr_re = re.compile(r"public\s+static\s+final\s+int\[\]\s+(\w+)\s*=\s*\{([^}]+)\};")
+    xml_blocks: list[str] = []
+    for am in arr_re.finditer(block):
+        sname = am.group(1)
+        items_raw = am.group(2)
+        attrs: list[str] = []
+        for tok in items_raw.split(","):
+            tok = tok.strip()
+            if tok.startswith("R.attr."):
+                aname = tok.removeprefix("R.attr.")
+                if not known_attrs or aname in known_attrs:
+                    attrs.append(f'        <attr name="{aname}" />')
+            elif tok.startswith("android.R.attr."):
+                aname = tok.removeprefix("android.R.attr.")
+                attrs.append(f'        <attr name="android:{aname}" />')
+        if attrs:
+            xml_blocks.append(f'    <declare-styleable name="{sname}">\n' + "\n".join(attrs) + "\n    </declare-styleable>")
+
+    if not xml_blocks:
+        return 0
+    out_xml = res_dir / "values/redexter_styleables.xml"
+    out_xml.parent.mkdir(parents=True, exist_ok=True)
+    out_xml.write_text('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n' + "\n".join(xml_blocks) + "\n</resources>\n", encoding="utf-8")
+    return len(xml_blocks)
+
+
 def _remove_decompiled_r_and_buildconfig(java_root: Path, app_package: str) -> list[str]:
     """Remove JADX-decompiled R.java and BuildConfig.java so aapt2 generates fresh R.java."""
     removed: list[str] = []
@@ -534,6 +588,14 @@ def stabilize_project(
         if updated != original:
             path.write_text(updated)
             actions.append(f"restored decompiled names in {path.name}")
+
+    # Rule 8: Reconstruct <declare-styleable> from app R.java when no Maven AARs supply styleables
+    if not prune_report.injected_coordinates:
+        styleables_restored = _restore_declare_styleables_from_r_java(
+            work_dir / "app/src/main/java", work_dir / "app/src/main/res", app_package
+        )
+        if styleables_restored:
+            actions.append(f"reconstructed {styleables_restored} <declare-styleable> blocks from R.java (Rule 8)")
 
     # Remove decompiled R.java & BuildConfig.java
     removed_r = _remove_decompiled_r_and_buildconfig(work_dir / "app/src/main/java", app_package)

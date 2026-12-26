@@ -82,6 +82,59 @@ def _count_syntax_errors(diags: list[JavacDiagnostic]) -> int:
     return sum(1 for d in diags if any(m in d.message for m in _SYNTAX_ERROR_MARKERS))
 
 
+def _strip_line_num_prefix(text: str) -> str:
+    """Strip accidental `123: ` line prefixes copied by models from numbered code windows."""
+    import re as _re
+    return "\n".join(_re.sub(r"^\s*\d+:\s?", "", ln) for ln in text.splitlines())
+
+
+def _fuzzy_replace_snippet(haystack: str, old_snip: str, new_snip: str) -> str | None:
+    """Replace old_snip in haystack with exact match first, then indentation-tolerant line match."""
+    if not old_snip:
+        return None
+    if old_snip in haystack:
+        return haystack.replace(old_snip, new_snip, 1)
+
+    cleaned_old = _strip_line_num_prefix(old_snip)
+    cleaned_new = _strip_line_num_prefix(new_snip)
+    if cleaned_old in haystack:
+        return haystack.replace(cleaned_old, cleaned_new, 1)
+
+    # Indentation-tolerant line-sequence match
+    old_lines = [ln.strip() for ln in cleaned_old.splitlines() if ln.strip()]
+    if not old_lines:
+        return None
+    hay_lines = haystack.splitlines(keepends=True)
+    n = len(hay_lines)
+    m = len(old_lines)
+    for i in range(n):
+        if hay_lines[i].strip() != old_lines[0]:
+            continue
+        # Match non-empty lines sequentially starting at i
+        matched_indices = [i]
+        j = i + 1
+        k = 1
+        while j < n and k < m:
+            if not hay_lines[j].strip():
+                j += 1
+                continue
+            if hay_lines[j].strip() == old_lines[k]:
+                matched_indices.append(j)
+                k += 1
+                j += 1
+            else:
+                break
+        if k == m:
+            # Preserve leading indentation of first matched line
+            indent = hay_lines[i][: len(hay_lines[i]) - len(hay_lines[i].lstrip())]
+            new_lines = cleaned_new.splitlines()
+            reindented = "\n".join((indent + ln.lstrip()) if ln.strip() else "" for ln in new_lines)
+            if hay_lines[matched_indices[-1]].endswith("\n"):
+                reindented += "\n"
+            return "".join(hay_lines[:i]) + reindented + "".join(hay_lines[matched_indices[-1] + 1 :])
+    return None
+
+
 def apply_file_snippet_patch(file_text: str, replacement_text: str) -> str | None:
     """Apply a JSON {"old_snippet": ..., "new_snippet": ...} patch to a Java file for Stage 3B."""
     stripped = replacement_text.strip()
@@ -91,8 +144,8 @@ def apply_file_snippet_patch(file_text: str, replacement_text: str) -> str | Non
         obj = json.loads(stripped)
         old_snip = obj.get("old_snippet", "")
         new_snip = obj.get("new_snippet", "")
-        if isinstance(old_snip, str) and isinstance(new_snip, str) and old_snip and old_snip in file_text:
-            return file_text.replace(old_snip, new_snip, 1)
+        if isinstance(old_snip, str) and isinstance(new_snip, str) and old_snip:
+            return _fuzzy_replace_snippet(file_text, old_snip, new_snip)
     except Exception:
         return None
     return None
@@ -127,8 +180,10 @@ def apply_method_replacement(file_text: str, target_method: JavaMethodInfo, repl
             patch_obj = json.loads(stripped)
             old_snip = patch_obj.get("old_snippet", "")
             new_snip = patch_obj.get("new_snippet", "")
-            if isinstance(old_snip, str) and isinstance(new_snip, str) and old_snip and old_snip in target_method.source_text:
-                replacement_method = target_method.source_text.replace(old_snip, new_snip, 1)
+            if isinstance(old_snip, str) and isinstance(new_snip, str) and old_snip:
+                replaced = _fuzzy_replace_snippet(target_method.source_text, old_snip, new_snip)
+                if replaced is not None:
+                    replacement_method = replaced
         except Exception:
             pass
     patched = (

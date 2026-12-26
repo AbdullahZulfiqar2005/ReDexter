@@ -232,6 +232,7 @@ def _select_top_level_dependencies(detected: list[DetectedLibrary]) -> list[str]
         "io.reactivex:rxandroid:",
         "org.simpleframework:simple-xml:",
         "com.squareup.okhttp3:", "com.squareup.okio:", "com.squareup.retrofit2:", "joda-time:",
+        "com.github.bumptech.glide:glide:",
     )
     selected: list[str] = []
     for lib in detected:
@@ -258,6 +259,7 @@ PACKAGE_FINGERPRINT_LIBRARIES: list[tuple[str, str, str, str]] = [
     ("rx/Observable.java", "rx", "io.reactivex:rxjava", "1.3.8"),
     ("rx/android/schedulers/AndroidSchedulers.java", "rx/android", "io.reactivex:rxandroid", "1.2.1"),
     ("org/simpleframework/xml/Serializer.java", "org/simpleframework/xml", "org.simpleframework:simple-xml", "2.7.1"),
+    ("com/bumptech/glide/Glide.java", "com/bumptech/glide", "com.github.bumptech.glide:glide", "4.12.0"),
 ]
 
 # Transitive helper trees bundled with simple-xml (stax / dtd) that conflict on Android

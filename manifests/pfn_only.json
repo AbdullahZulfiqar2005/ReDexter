@@ -1,0 +1,11 @@
+[
+  {
+    "app_id": "privacyfriendlynotes",
+    "category": "notes",
+    "package": "org.secuso.privacyfriendlynotes",
+    "apk": "inputs/eval/privacyfriendlynotes.apk",
+    "version_code": "105",
+    "sha256": "71e874f45fa4655f14296fce13791a82f994ea9bc26699f433383f0b4d334037",
+    "license": "GPL-3.0-or-later"
+  }
+]
