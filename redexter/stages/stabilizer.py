@@ -54,7 +54,7 @@ def parse_apktool_sdk_info(decoded_dir: Path, installed_max_sdk: int = 34) -> tu
         min_sdk = int(m_min.group(1))
     if m_tgt:
         target_sdk = int(m_tgt.group(1))
-    compile_sdk = min(max(target_sdk, 34), installed_max_sdk)
+    compile_sdk = min(max(target_sdk, 35), installed_max_sdk)
     target_sdk = min(target_sdk, compile_sdk)
     return min_sdk, target_sdk, compile_sdk
 
@@ -65,10 +65,49 @@ def detect_installed_max_sdk(toolchain: Toolchain) -> int:
         return 34
     versions = []
     for p in platforms_dir.iterdir():
-        m = re.match(r"^android-(\d+)(?:\.\d+)?$", p.name)
+        m = re.match(r"^android-(\d+)$", p.name)
         if m:
             versions.append(int(m.group(1)))
     return max(versions) if versions else 34
+
+
+def _fix_jadx_synthetic_lambda_f0(java_root: Path) -> tuple[int, int]:
+    """Rule 9: Rewrite JADX synthetic `this.f$0.` inside `// from class: ...$$ExternalSyntheticLambda`
+    anonymous classes to `<EnclosingClass>.this.` when the owner matches the enclosing class.
+    """
+    if not java_root.is_dir():
+        return 0, 0
+    header_re = re.compile(r"//\s*from class:\s*[\w.$]*\.([A-Za-z_]\w*)\$\$ExternalSyntheticLambda\d+")
+    files_changed = 0
+    replacements = 0
+    for jf in java_root.rglob("*.java"):
+        text = jf.read_text(encoding="utf-8", errors="replace")
+        if "this.f$0." not in text or "ExternalSyntheticLambda" not in text:
+            continue
+        lines = text.splitlines(keepends=True)
+        changed = False
+        active_owner: str | None = None
+        window = 0
+        for i, ln in enumerate(lines):
+            m = header_re.search(ln)
+            if m:
+                owner = m.group(1)
+                if "$" not in owner:
+                    active_owner = owner
+                    window = 10
+                continue
+            if active_owner and window > 0:
+                if "this.f$0." in ln:
+                    lines[i] = ln.replace("this.f$0.", f"{active_owner}.this.")
+                    replacements += 1
+                    changed = True
+                window -= 1
+                if window == 0:
+                    active_owner = None
+        if changed:
+            jf.write_text("".join(lines), encoding="utf-8")
+            files_changed += 1
+    return files_changed, replacements
 
 
 def _restore_desugared_jdk_libs(java_root: Path) -> tuple[int, int]:
@@ -227,6 +266,41 @@ def _restore_declare_styleables_from_r_java(java_root: Path, res_dir: Path, app_
     return len(xml_blocks)
 
 
+def _preserve_custom_buildconfig_fields(java_root: Path, app_package: str, app_gradle: Path) -> int:
+    """Rule 10: Extract custom `public static final` fields from decompiled app BuildConfig.java
+    (e.g. `BUILT`, `GIT_HASH`) and emit `buildConfigField` entries into `app/build.gradle`
+    before deleting decompiled BuildConfig.java.
+    """
+    bc = java_root / app_package.replace(".", "/") / "BuildConfig.java"
+    if not bc.is_file() or not app_gradle.is_file():
+        return 0
+    standard = {"DEBUG", "APPLICATION_ID", "BUILD_TYPE", "FLAVOR", "VERSION_CODE", "VERSION_NAME"}
+    text = bc.read_text(encoding="utf-8", errors="replace")
+    field_re = re.compile(
+        r"public\s+static\s+final\s+(String|boolean|int|long)\s+([A-Z0-9_]+)\s*=\s*([^;]+);"
+    )
+    entries: list[str] = []
+    for m in field_re.finditer(text):
+        ftype, fname, fval = m.group(1), m.group(2), m.group(3).strip()
+        if fname in standard:
+            continue
+        if ftype == "String":
+            # Ensure escaped quotes for Gradle Groovy string
+            inner = fval.strip('"').replace('\\', '\\\\').replace('"', '\\"')
+            entries.append(f'        buildConfigField "String", "{fname}", "\\"{inner}\\""')
+        else:
+            entries.append(f'        buildConfigField "{ftype}", "{fname}", "{fval}"')
+    if not entries:
+        return 0
+    gtext = app_gradle.read_text(encoding="utf-8")
+    marker = "        multiDexEnabled true\n"
+    if marker in gtext:
+        gtext = gtext.replace(marker, marker + "\n".join(entries) + "\n", 1)
+        app_gradle.write_text(gtext, encoding="utf-8")
+        return len(entries)
+    return 0
+
+
 def _remove_decompiled_r_and_buildconfig(java_root: Path, app_package: str) -> list[str]:
     """Remove JADX-decompiled R.java and BuildConfig.java so aapt2 generates fresh R.java."""
     removed: list[str] = []
@@ -294,6 +368,7 @@ def _write_stabilized_gradle_files(
         "    repositories {\n"
         "        google()\n"
         "        mavenCentral()\n"
+        "        maven { url 'https://jitpack.io' }\n"
         "    }\n"
         "}\n"
         f'rootProject.name = "{work_dir.name}"\n'
@@ -307,7 +382,9 @@ def _write_stabilized_gradle_files(
         encoding="utf-8",
     )
     (work_dir / "gradle.properties").write_text(
-        "org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8\n"
+        "org.gradle.jvmargs=-Xmx1280m -Dfile.encoding=UTF-8\n"
+        "org.gradle.workers.max=2\n"
+        "org.gradle.parallel=false\n"
         "android.nonFinalResIds=false\n"
         "android.useAndroidX=true\n"
         "android.nonTransitiveRClass=false\n"
@@ -333,12 +410,23 @@ def _write_stabilized_gradle_files(
         "        coreLibraryDesugaringEnabled true\n"
         "        sourceCompatibility JavaVersion.VERSION_17\n"
         "        targetCompatibility JavaVersion.VERSION_17\n"
+        "    }\n\n"
+        "    buildFeatures {\n"
+        "        buildConfig true\n"
         "    }\n"
         "}\n\n"
         "dependencies {\n"
         "    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.4'\n"
         "    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')\n"
         "    implementation 'org.jetbrains.kotlin:kotlin-stdlib:1.8.22'\n"
+        "}\n\n"
+        "configurations.all {\n"
+        "    resolutionStrategy {\n"
+        "        force 'androidx.core:core:1.15.0'\n"
+        "        force 'androidx.core:core-ktx:1.15.0'\n"
+        "        force 'androidx.activity:activity:1.9.3'\n"
+        "        force 'androidx.activity:activity-ktx:1.9.3'\n"
+        "    }\n"
         "}\n",
         encoding="utf-8",
     )
@@ -360,6 +448,14 @@ def _prune_library_resources(res_dir: Path, keep_names: set[str] | None = None) 
         public_xml.unlink()
         removed += 1
 
+    # Remove duplicate watch-v<20 directories that collide with AGP's implicit watch-v20 qualifier
+    for d in list(res_dir.iterdir()):
+        if d.is_dir():
+            mw = re.match(r"^(.+-watch)-v(\d+)$", d.name)
+            if mw and int(mw.group(2)) < 20 and (res_dir / mw.group(1)).is_dir():
+                shutil.rmtree(d)
+                removed += 1
+
     # Remove library-prefixed resource files (abc_*, m3_*, mtrl_*, notification_*, etc.)
     lib_prefixes = (
         "abc_",
@@ -370,11 +466,9 @@ def _prune_library_resources(res_dir: Path, keep_names: set[str] | None = None) 
         "notification_",
         "compat_",
         "androidx_",
-        "btn_checkbox_",
-        "btn_radio_",
         "ic_call_",
-        "ic_clock_",
-        "ic_keyboard_",
+        "ic_clock_black_",
+        "ic_keyboard_black_",
         "ic_m3_",
         "ic_mtrl_",
         "test_",
@@ -589,6 +683,11 @@ def stabilize_project(
             path.write_text(updated)
             actions.append(f"restored decompiled names in {path.name}")
 
+    # Rule 9: Rewrite JADX `this.f$0.` inside `$$ExternalSyntheticLambda` anonymous classes
+    f0_files, f0_fixes = _fix_jadx_synthetic_lambda_f0(work_dir / "app/src/main/java")
+    if f0_fixes:
+        actions.append(f"fixed {f0_fixes} JADX synthetic this.f$0 lambda refs across {f0_files} files (Rule 9)")
+
     # Rule 8: Reconstruct <declare-styleable> from app R.java when no Maven AARs supply styleables
     if not prune_report.injected_coordinates:
         styleables_restored = _restore_declare_styleables_from_r_java(
@@ -596,6 +695,13 @@ def stabilize_project(
         )
         if styleables_restored:
             actions.append(f"reconstructed {styleables_restored} <declare-styleable> blocks from R.java (Rule 8)")
+
+    # Rule 10: Preserve custom BuildConfig fields before removing decompiled BuildConfig.java
+    bc_fields = _preserve_custom_buildconfig_fields(
+        work_dir / "app/src/main/java", app_package, work_dir / "app/build.gradle"
+    )
+    if bc_fields:
+        actions.append(f"preserved {bc_fields} custom BuildConfig field(s) in app/build.gradle (Rule 10)")
 
     # Remove decompiled R.java & BuildConfig.java
     removed_r = _remove_decompiled_r_and_buildconfig(work_dir / "app/src/main/java", app_package)

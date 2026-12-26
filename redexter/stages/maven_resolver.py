@@ -127,16 +127,29 @@ def query_maven_central_by_fqn(fqn: str, cache_path: Path | None = None) -> tupl
     return result
 
 
+# Well-known JitPack / non-Central Android libraries (resolved when Maven Central has no match)
+_JITPACK_FALLBACKS: dict[str, tuple[str, str, str]] = {
+    "com/github/mikephil/charting": ("com.github.PhilJay", "MPAndroidChart", "v3.1.0"),
+}
+
+
 def resolve_unpruned_libraries(
     java_root: Path,
     app_package: str,
     cache_path: Path | None = None,
 ) -> list[MavenCandidate]:
-    """Discover non-app Java package trees and resolve their Maven Central coordinates."""
+    """Discover non-app Java package trees and resolve their Maven Central / JitPack coordinates."""
     candidates: list[MavenCandidate] = []
     seen_coords: set[str] = set()
     for pkg_prefix, fqn in discover_unpruned_third_party_packages(java_root, app_package):
-        hit = query_maven_central_by_fqn(fqn, cache_path=cache_path)
+        hit = None
+        for jp_prefix, jp_coord in _JITPACK_FALLBACKS.items():
+            if pkg_prefix == jp_prefix or fqn.replace(".", "/").startswith(jp_prefix + "/"):
+                hit = jp_coord
+                pkg_prefix = jp_prefix
+                break
+        if hit is None:
+            hit = query_maven_central_by_fqn(fqn, cache_path=cache_path)
         if hit is None:
             continue
         g, a, v = hit
