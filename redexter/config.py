@@ -14,11 +14,11 @@ DEFAULT_ROOT = Path(__file__).resolve().parent.parent
 
 @dataclass
 class RepairBudget:
-    """Budget limits from Execution Plan §10."""
+    """Budget limits for method + file-level repair loop."""
 
     max_attempts_per_method: int = 3
-    max_proposals_per_app: int = 12
-    max_wall_seconds: int = 30 * 60  # 30 minutes per arm
+    max_proposals_per_app: int = 60
+    max_wall_seconds: int = 45 * 60  # 45 minutes per arm
 
 
 @dataclass

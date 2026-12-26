@@ -155,6 +155,73 @@ def build_repair_request(
     )
 
 
+def build_file_repair_request(
+    *,
+    run_id: str,
+    app_hash: str,
+    arm: str,
+    file_relpath: str,
+    file_text: str,
+    focus_line: int,
+    diagnostics: list[JavacDiagnostic],
+    attempt: int,
+    class_smali_header: str = "",
+    previous_feedback: list[str] | None = None,
+) -> RepairRequest:
+    """Stage 3B: Build a targeted file/class-level snippet repair request for errors outside methods
+    (imports, fields, class headers, R.styleable, unaligned code).
+    """
+    if arm not in ("C_java_only", "D_java_plus_smali"):
+        raise ValueError(f"Unsupported arm: {arm}")
+
+    source_hash = compute_text_hash(file_text)
+    descriptor = f"FILE:{file_relpath}:L{focus_line}"
+    lines = file_text.splitlines()
+    start_idx = max(0, focus_line - 35)
+    end_idx = min(len(lines), focus_line + 35)
+    numbered = "\n".join(f"{i + 1}: {lines[i]}" for i in range(start_idx, end_idx))
+    header_lines = "\n".join(f"{i + 1}: {lines[i]}" for i in range(0, min(30, start_idx)))
+
+    diag_text = "\n".join(d.raw_block.replace(d.file, file_relpath) for d in diagnostics[:10])
+    sections = [
+        f"### Target File (Stage 3B: Class/Import/Field-Level Repair)\n{file_relpath}",
+    ]
+    if header_lines:
+        sections.append(f"### File Imports & Header\n```java\n{header_lines}\n```")
+    sections.append(f"### Failing Code Window (around line {focus_line})\n```java\n{numbered}\n```")
+    sections.append(f"### javac Compiler Diagnostics\n```\n{diag_text}\n```")
+    if previous_feedback:
+        fb_text = "\n".join(f"- Attempt {i + 1}: {fb}" for i, fb in enumerate(previous_feedback))
+        sections.append(f"### Previous Attempt Feedback (Fix These Issues)\n{fb_text}")
+    if arm == "D_java_plus_smali" and class_smali_header:
+        sections.append(
+            f"### Class Smali Header & Fields (Ground Truth)\n```smali\n{class_smali_header[:6000]}\n```"
+        )
+    sections.append(
+        "### Output Format (Targeted Snippet Patch)\n"
+        "Return ONLY a JSON object with keys `old_snippet` (exact minimal lines from the file WITHOUT line numbers), "
+        "`new_snippet` (fixed replacement lines), and `explanation`. Do NOT delete methods or stub logic."
+    )
+
+    user_prompt = "\n\n".join(sections)
+    req_id = compute_text_hash(json.dumps([
+        run_id, app_hash, arm, descriptor, attempt, source_hash, PROMPT_VERSION, SYSTEM_PROMPT, user_prompt
+    ]))[:32]
+    return RepairRequest(
+        request_id=req_id,
+        run_id=run_id,
+        app_hash=app_hash,
+        arm=arm,
+        method_descriptor=descriptor,
+        prompt_version=PROMPT_VERSION,
+        attempt=attempt,
+        source_hash=source_hash,
+        file_relpath=file_relpath,
+        system_prompt=SYSTEM_PROMPT,
+        user_prompt=user_prompt,
+    )
+
+
 def write_request_jsonl(path: Path, requests: list[RepairRequest]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8") as f:

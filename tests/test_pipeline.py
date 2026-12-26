@@ -170,3 +170,52 @@ def test_long_method_targeted_snippet_patch(tmp_path):
     assert "int x = 0;" in patched
     assert "?? x = 0;" not in patched
     assert patched.count("\n") == src.count("\n")
+
+
+def test_stage_3b_outside_method_import_or_field_repair(tmp_path):
+    """Stage 3B repairs errors outside methods (e.g. broken import/field) after Stage 3A."""
+    import subprocess
+    proj = tmp_path / "proj"
+    jf = proj / "app/src/main/java/p/Demo.java"
+    jf.parent.mkdir(parents=True)
+    # Error is at line 3 (field declaration OUTSIDE any method!)
+    jf.write_text(
+        "package p;\n"
+        "public class Demo {\n"
+        "    private UnknownType value = 42;\n"
+        "    public int getValue() { return value; }\n"
+        "}\n",
+        encoding="utf-8",
+    )
+    decoded = tmp_path / "decoded"
+    (decoded / "smali/p").mkdir(parents=True)
+    (decoded / "smali/p/Demo.smali").write_text(
+        ".class public Lp/Demo;\n.super Ljava/lang/Object;\n.field private value:I\n",
+        encoding="utf-8",
+    )
+
+    def javac_compile(d: Path) -> BuildResult:
+        out = d / "out_cls"
+        out.mkdir(exist_ok=True)
+        files = [str(x) for x in (d / "app/src/main/java").rglob("*.java")]
+        proc = subprocess.run(["javac", "-d", str(out), *files], capture_output=True, text=True)
+        return BuildResult("javac", proc.returncode, 0.1, proc.stdout, proc.stderr)
+
+    def fake_model(req):
+        assert req.method_descriptor.startswith("FILE:")
+        assert ".field private value:I" in req.user_prompt
+        return RepairResponse(
+            req.request_id, req.arm, req.source_hash,
+            json.dumps({"old_snippet": "private UnknownType value = 42;", "new_snippet": "private int value = 42;"}),
+            explanation="Fixed field type using Smali .field private value:I",
+            model_id="fake-test",
+        )
+
+    rep = loop.run_repair_loop(
+        project_dir=proj, decoded_dir=decoded, run_id="s3b", app_hash="h",
+        arm="D_java_plus_smali", toolchain=Toolchain(), model_fn=fake_model,
+        compile_fn=javac_compile,
+    )
+    assert rep.clean_build is True
+    assert rep.accepted_patches == 1
+    assert "private int value = 42;" in jf.read_text()

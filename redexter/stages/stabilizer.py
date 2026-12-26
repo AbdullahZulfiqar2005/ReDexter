@@ -273,6 +273,7 @@ def _write_stabilized_gradle_files(
         f"        targetSdk {target_sdk}\n"
         "        versionCode 1\n"
         '        versionName "1.0"\n'
+        "        multiDexEnabled true\n"
         "    }\n\n"
         "    compileOptions {\n"
         "        coreLibraryDesugaringEnabled true\n"

@@ -27,6 +27,7 @@ from redexter.config import RepairBudget, Toolchain
 from redexter.repair.prompts import (
     RepairRequest,
     RepairResponse,
+    build_file_repair_request,
     build_repair_request,
     compute_text_hash,
 )
@@ -79,6 +80,42 @@ _SYNTAX_ERROR_MARKERS = (
 
 def _count_syntax_errors(diags: list[JavacDiagnostic]) -> int:
     return sum(1 for d in diags if any(m in d.message for m in _SYNTAX_ERROR_MARKERS))
+
+
+def apply_file_snippet_patch(file_text: str, replacement_text: str) -> str | None:
+    """Apply a JSON {"old_snippet": ..., "new_snippet": ...} patch to a Java file for Stage 3B."""
+    stripped = replacement_text.strip()
+    if not (stripped.startswith("{") and '"old_snippet"' in stripped and '"new_snippet"' in stripped):
+        return None
+    try:
+        obj = json.loads(stripped)
+        old_snip = obj.get("old_snippet", "")
+        new_snip = obj.get("new_snippet", "")
+        if isinstance(old_snip, str) and isinstance(new_snip, str) and old_snip and old_snip in file_text:
+            return file_text.replace(old_snip, new_snip, 1)
+    except Exception:
+        return None
+    return None
+
+
+def _extract_class_smali_header(smali_index: SmaliIndex, file_path: Path) -> str:
+    """Extract the .class / .super / .field header from the decoded .smali file matching this Java file."""
+    try:
+        summary = parse_java_file(file_path)
+    except Exception:
+        return ""
+    for cls in summary.classes:
+        desc = "L" + cls.replace(".", "/") + ";"
+        smali_file = smali_index.class_files.get(desc)
+        if smali_file and smali_file.is_file():
+            lines = smali_file.read_text(encoding="utf-8", errors="replace").splitlines()
+            header = []
+            for ln in lines:
+                if ln.startswith(".method "):
+                    break
+                header.append(ln)
+            return "\n".join(header)
+    return ""
 
 
 def apply_method_replacement(file_text: str, target_method: JavaMethodInfo, replacement_method: str) -> str:
@@ -205,36 +242,80 @@ def run_repair_loop(
             if chosen_method is not None:
                 break
 
+        # Stage 3B Fallback: if no aligned/enclosing method remains, target outside-method / file-level errors
+        chosen_file_diag: JavacDiagnostic | None = None
+        chosen_file_path: Path | None = None
         if chosen_method is None:
+            for cluster in clusters:
+                fp = Path(cluster.root_file)
+                if not fp.is_file() or not fp.resolve().is_relative_to(java_root.resolve()):
+                    continue
+                for diag in cluster.diagnostics:
+                    f_key = f"FILE::{fp.resolve()}::L{diag.line}"
+                    if attempts_per_method.get(f_key, 0) < budget.max_attempts_per_method:
+                        chosen_file_path = fp
+                        chosen_file_diag = diag
+                        chosen_diags = [d for d in cluster.diagnostics if abs(d.line - diag.line) <= 25]
+                        chosen_key = f_key
+                        break
+                if chosen_file_diag is not None:
+                    break
+
+        if chosen_method is None and chosen_file_diag is None:
             stop_reason = "no_repairable_method_within_budget"
             break
 
-        file_text = chosen_method.file_path.read_text(encoding="utf-8")
-        state_fp = compute_text_hash(f"{chosen_key}|{file_text}|{len(diagnostics)}")
-        attempt_num = attempts_per_method.get(chosen_key, 0) + 1
-        attempts_per_method[chosen_key] = attempt_num
-        proposals_used += 1
+        if chosen_method is not None:
+            target_file = chosen_method.file_path
+            file_text = target_file.read_text(encoding="utf-8")
+            attempt_num = attempts_per_method.get(chosen_key, 0) + 1
+            attempts_per_method[chosen_key] = attempt_num
+            proposals_used += 1
 
-        alignment: AlignmentResult = smali_index.align(chosen_method)
-        smali_block = alignment.smali_block if alignment.status == "matched" else None
-        neighbors = [f"{m.return_type} {m.name}({', '.join(m.param_types)})"
-                     for m in parse_java_file(chosen_method.file_path).methods
-                     if m.class_fqn == chosen_method.class_fqn and m.start_byte != chosen_method.start_byte]
+            alignment: AlignmentResult = smali_index.align(chosen_method)
+            smali_block = alignment.smali_block if alignment.status == "matched" else None
+            align_status = alignment.status
+            neighbors = [f"{m.return_type} {m.name}({', '.join(m.param_types)})"
+                         for m in parse_java_file(target_file).methods
+                         if m.class_fqn == chosen_method.class_fqn and m.start_byte != chosen_method.start_byte]
+            rel_file = str(target_file.resolve().relative_to(project_dir.resolve()))
+            req = build_repair_request(
+                run_id=run_id,
+                app_hash=app_hash,
+                arm=arm,
+                java_method=chosen_method,
+                file_relpath=rel_file,
+                file_text=file_text,
+                diagnostics=chosen_diags,
+                neighbor_signatures=neighbors,
+                attempt=attempt_num,
+                smali_block=smali_block,
+                previous_feedback=feedback_per_method.get(chosen_key) or None,
+            )
+        else:
+            assert chosen_file_path is not None and chosen_file_diag is not None
+            target_file = chosen_file_path
+            file_text = target_file.read_text(encoding="utf-8")
+            attempt_num = attempts_per_method.get(chosen_key, 0) + 1
+            attempts_per_method[chosen_key] = attempt_num
+            proposals_used += 1
 
-        rel_file = str(chosen_method.file_path.resolve().relative_to(project_dir.resolve()))
-        req = build_repair_request(
-            run_id=run_id,
-            app_hash=app_hash,
-            arm=arm,
-            java_method=chosen_method,
-            file_relpath=rel_file,
-            file_text=file_text,
-            diagnostics=chosen_diags,
-            neighbor_signatures=neighbors,
-            attempt=attempt_num,
-            smali_block=smali_block,
-            previous_feedback=feedback_per_method.get(chosen_key) or None,
-        )
+            smali_block = None
+            align_status = "file_level"
+            rel_file = str(target_file.resolve().relative_to(project_dir.resolve()))
+            smali_hdr = _extract_class_smali_header(smali_index, target_file) if arm == "D_java_plus_smali" else ""
+            req = build_file_repair_request(
+                run_id=run_id,
+                app_hash=app_hash,
+                arm=arm,
+                file_relpath=rel_file,
+                file_text=file_text,
+                focus_line=chosen_file_diag.line,
+                diagnostics=chosen_diags,
+                attempt=attempt_num,
+                class_smali_header=smali_hdr,
+                previous_feedback=feedback_per_method.get(chosen_key) or None,
+            )
 
         resp = model_fn(req)
         if resp is None:
@@ -243,7 +324,7 @@ def run_repair_loop(
                     attempt_index=proposals_used,
                     request_id=req.request_id,
                     method_descriptor=req.method_descriptor,
-                    alignment_status=alignment.status,
+                    alignment_status=align_status,
                     validation=None,
                     decision="skipped_no_response",
                     reason="model returned no response",
@@ -264,7 +345,7 @@ def run_repair_loop(
                     attempt_index=proposals_used,
                     request_id=req.request_id,
                     method_descriptor=req.method_descriptor,
-                    alignment_status=alignment.status,
+                    alignment_status=align_status,
                     validation=None,
                     decision="skipped_hash_mismatch",
                     reason=f"source_hash mismatch: expected {req.source_hash[:12]}, got {resp.source_hash[:12]}",
@@ -281,7 +362,7 @@ def run_repair_loop(
                     attempt_index=proposals_used,
                     request_id=req.request_id,
                     method_descriptor=req.method_descriptor,
-                    alignment_status=alignment.status,
+                    alignment_status=align_status,
                     validation=None,
                     decision="skipped_duplicate_request",
                     reason=f"duplicate request_id {req.request_id} already applied",
@@ -300,7 +381,7 @@ def run_repair_loop(
                     attempt_index=proposals_used,
                     request_id=req.request_id,
                     method_descriptor=req.method_descriptor,
-                    alignment_status=alignment.status,
+                    alignment_status=align_status,
                     validation=None,
                     decision="rejected_model_error",
                     reason=reason_msg,
@@ -314,25 +395,53 @@ def run_repair_loop(
                 attempts_per_method[chosen_key] = budget.max_attempts_per_method
             continue
 
-        patched_text = apply_method_replacement(file_text, chosen_method, resp.replacement_method)
-        diff_str = "".join(
-            difflib.unified_diff(
-                file_text.splitlines(keepends=True),
-                patched_text.splitlines(keepends=True),
-                fromfile=f"a/{rel_file}",
-                tofile=f"b/{rel_file}",
+        if chosen_method is not None:
+            patched_text = apply_method_replacement(file_text, chosen_method, resp.replacement_method)
+            diff_str = "".join(
+                difflib.unified_diff(
+                    file_text.splitlines(keepends=True),
+                    patched_text.splitlines(keepends=True),
+                    fromfile=f"a/{rel_file}",
+                    tofile=f"b/{rel_file}",
+                )
             )
-        )
-
-        # Anti-cheating validation
-        with tempfile.TemporaryDirectory() as td:
-            tmp_java = Path(td) / chosen_method.file_path.name
-            val = validate_candidate_patch(
-                original_file_text=file_text,
-                patched_file_text=patched_text,
-                target_method=chosen_method,
-                smali_block=smali_block,
-                tmp_path=tmp_java,
+            # Anti-cheating validation (method scope)
+            with tempfile.TemporaryDirectory() as td:
+                tmp_java = Path(td) / target_file.name
+                val = validate_candidate_patch(
+                    original_file_text=file_text,
+                    patched_file_text=patched_text,
+                    target_method=chosen_method,
+                    smali_block=smali_block,
+                    tmp_path=tmp_java,
+                )
+        else:
+            patched_opt = apply_file_snippet_patch(file_text, resp.replacement_method)
+            if patched_opt is None or patched_opt == file_text:
+                val = ValidationResult(accepted=False, reasons=["file_snippet_not_found: old_snippet did not match file"])
+                patched_text = file_text
+            else:
+                patched_text = patched_opt
+                # Ensure Stage 3B file-level snippet does not delete existing methods or inject stubs
+                orig_methods = {(m.class_fqn, m.name, tuple(m.param_types)) for m in parse_java_file(target_file).methods}
+                with tempfile.TemporaryDirectory() as td:
+                    tmp_java = Path(td) / target_file.name
+                    tmp_java.write_text(patched_text, encoding="utf-8")
+                    new_methods = {(m.class_fqn, m.name, tuple(m.param_types)) for m in parse_java_file(tmp_java).methods}
+                dropped = orig_methods - new_methods
+                reasons = []
+                if dropped:
+                    reasons.append(f"file_patch_deleted_methods: {len(dropped)} method(s) removed")
+                if "UnsupportedOperationException" in patched_text and "UnsupportedOperationException" not in file_text:
+                    reasons.append("unconditional_exception: introduced UnsupportedOperationException")
+                val = ValidationResult(accepted=len(reasons) == 0, reasons=reasons)
+            diff_str = "".join(
+                difflib.unified_diff(
+                    file_text.splitlines(keepends=True),
+                    patched_text.splitlines(keepends=True),
+                    fromfile=f"a/{rel_file}",
+                    tofile=f"b/{rel_file}",
+                )
             )
 
         if not val.accepted:
@@ -343,7 +452,7 @@ def run_repair_loop(
                     attempt_index=proposals_used,
                     request_id=req.request_id,
                     method_descriptor=req.method_descriptor,
-                    alignment_status=alignment.status,
+                    alignment_status=align_status,
                     validation=val,
                     decision="rejected_validation",
                     reason=val_reason,
@@ -364,19 +473,12 @@ def run_repair_loop(
             cand_build = compile_fn(disposable)
 
         cand_diags = [] if cand_build.ok else parse_javac_output(cand_build.combined_output)
-        new_end = chosen_method.end_line + patched_text.count("\n") - file_text.count("\n")
-        target_still_failing = any(
-            Path(d.file).as_posix().endswith("/" + rel_file)
-            and chosen_method.start_line <= d.line <= new_end
-            for d in cand_diags
-        )
-
         before_syntax = _count_syntax_errors(diagnostics)
         after_syntax = _count_syntax_errors(cand_diags)
         syntax_phase_progress = (before_syntax > 0 and after_syntax < before_syntax)
 
         if cand_build.ok or syntax_phase_progress or (cand_diags and len(cand_diags) < len(diagnostics)):
-            chosen_method.file_path.write_text(patched_text, encoding="utf-8")
+            target_file.write_text(patched_text, encoding="utf-8")
             applied_request_ids.add(req.request_id)
             initial_build = None
             accepted_patches += 1
@@ -394,7 +496,7 @@ def run_repair_loop(
                     attempt_index=proposals_used,
                     request_id=req.request_id,
                     method_descriptor=req.method_descriptor,
-                    alignment_status=alignment.status,
+                    alignment_status=align_status,
                     validation=val,
                     decision="accepted",
                     reason=reason_str,
@@ -421,7 +523,7 @@ def run_repair_loop(
                     attempt_index=proposals_used,
                     request_id=req.request_id,
                     method_descriptor=req.method_descriptor,
-                    alignment_status=alignment.status,
+                    alignment_status=align_status,
                     validation=val,
                     decision="rejected_build",
                     reason=f"candidate did not resolve target error (errors: {len(diagnostics)} -> {len(cand_diags)})",

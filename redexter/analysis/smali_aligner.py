@@ -180,6 +180,7 @@ class SmaliIndex:
     def __init__(self) -> None:
         self.by_class: dict[str, list[SmaliMethodBlock]] = {}
         self.by_full_sig: dict[str, SmaliMethodBlock] = {}
+        self.class_files: dict[str, Path] = {}
 
     @classmethod
     def from_decoded_dir(cls, decoded_dir: Path) -> "SmaliIndex":
@@ -200,6 +201,7 @@ class SmaliIndex:
                 cm = _CLASS_RE.match(ln)
                 if cm:
                     class_desc = cm.group(1)
+                    self.class_files[class_desc] = smali_file
                     i += 1
                     continue
             mm = _METHOD_START_RE.match(ln)
