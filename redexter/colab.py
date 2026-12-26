@@ -20,7 +20,7 @@ class Colab:
             raise RuntimeError("Colab disconnected. Resume using the same output directory.")
         return json.loads(line)
 
-    def __call__(self, request):
+    def _ensure_started(self):
         if self.proc is None:
             script = "notebooks/connect_cli.py" if self.use_cli else "notebooks/connect.py"
             bridge = Path(__file__).resolve().parents[1] / script
@@ -29,10 +29,20 @@ class Colab:
             metadata = self._read()
             if not metadata.get("gpu"):
                 raise RuntimeError("Missing Colab GPU metadata")
+            self.out.mkdir(parents=True, exist_ok=True)
             (self.out / "runtime.json").write_text(json.dumps(metadata, indent=2))
+
+    def __call__(self, request):
+        self._ensure_started()
         self.proc.stdin.write(json.dumps(asdict(request)) + "\n")
         self.proc.stdin.flush()
         return RepairResponse(**self._read())
+
+    def chat(self, messages: list[dict[str, str]]) -> dict:
+        self._ensure_started()
+        self.proc.stdin.write(json.dumps({"messages": messages}) + "\n")
+        self.proc.stdin.flush()
+        return self._read()
 
     def close(self):
         if self.proc is not None:

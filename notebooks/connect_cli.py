@@ -102,7 +102,8 @@ def main() -> None:
             req_code = (
                 "import base64, json, zlib\n"
                 f"_req = json.loads(zlib.decompress(base64.b64decode('{payload}')))\n"
-                "print(json.dumps(infer(_req)), flush=True)\n"
+                "_out = chat_infer(_req) if 'messages' in _req else infer(_req)\n"
+                "print(json.dumps(_out), flush=True)\n"
             )
             ans_out = _run_colab(colab_bin, ["exec", "-s", session, "--timeout", "600"], timeout=660, stdin_text=req_code)
             ans = _extract_last_json_line(ans_out)

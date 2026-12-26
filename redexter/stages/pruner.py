@@ -237,7 +237,7 @@ def _select_top_level_dependencies(detected: list[DetectedLibrary]) -> list[str]
     selected: list[str] = []
     for lib in detected:
         coord = lib.coordinate
-        if any(coord.startswith(p) for p in priority_prefixes):
+        if any(coord.startswith(p) for p in priority_prefixes) or lib.meta_name.startswith("maven:"):
             if coord not in selected:
                 selected.append(coord)
     # If none of the priority ones matched, include all detected coords
@@ -272,13 +272,14 @@ def prune_third_party_libraries(
     project_dir: Path,
     apk_path: Path,
     app_package: str,
+    enable_maven_search: bool = True,
 ) -> PruneReport:
     """Prune verified third-party decompiled library trees and inject Maven coords."""
     java_root = project_dir / "app/src/main/java"
     files_before = _count_java_files(java_root)
     detected, unresolved = fingerprint_apk_libraries(apk_path)
 
-    # Also check well-known pure-Java library markers (e.g., Gson, RxJava 1.x)
+    # Also check well-known pure-Java library markers (e.g., Gson, RxJava 1.x, Glide)
     seen_ga = {d.group_artifact for d in detected}
     if java_root.is_dir():
         for marker, prefix, ga, ver in PACKAGE_FINGERPRINT_LIBRARIES:
@@ -290,6 +291,23 @@ def prune_third_party_libraries(
                         group_artifact=ga,
                         version=ver,
                         package_prefixes=[prefix],
+                    )
+                )
+
+    # Auto Maven Central Resolver for any remaining unpruned non-app third-party packages
+    if enable_maven_search and java_root.is_dir():
+        from redexter.stages.maven_resolver import resolve_unpruned_libraries
+        cache_path = Path(__file__).resolve().parents[2] / "manifests/maven_cache.json"
+        for mc in resolve_unpruned_libraries(java_root, app_package, cache_path=cache_path):
+            ga = f"{mc.group_id}:{mc.artifact_id}"
+            if ga not in seen_ga:
+                seen_ga.add(ga)
+                detected.append(
+                    DetectedLibrary(
+                        meta_name=f"maven:{mc.package_prefix}",
+                        group_artifact=ga,
+                        version=mc.version,
+                        package_prefixes=[mc.package_prefix],
                     )
                 )
 

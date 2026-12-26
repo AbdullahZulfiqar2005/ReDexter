@@ -79,3 +79,21 @@ def infer(request):
                 replacement_method=replacement, explanation=explanation, input_tokens=size,
                 output_tokens=out_len, latency_seconds=round(time.monotonic() - start, 3),
                 model_id=MODEL + "@" + REVISION)
+
+
+def chat_infer(payload):
+    """Multi-tool agent chat turn: takes {'messages': [...]} and returns {'text', 'input_tokens', 'output_tokens'}."""
+    messages = payload["messages"]
+    prompt = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+    inputs = tokenizer(prompt, add_special_tokens=False, return_tensors="pt")
+    size = int(inputs.input_ids.shape[1])
+    if size > metadata["max_input"]:
+        return dict(text='{"tool": "compile"}', input_tokens=size, output_tokens=0, error="prompt_exceeds_max_input")
+    inputs = inputs.to("cuda:0")
+    start = time.monotonic()
+    with torch.inference_mode():
+        tokens = model.generate(**inputs, do_sample=False, max_new_tokens=1024,
+                                pad_token_id=tokenizer.eos_token_id)[0, size:]
+    text = tokenizer.decode(tokens, skip_special_tokens=True).strip()
+    return dict(text=text, input_tokens=size, output_tokens=len(tokens),
+                latency_seconds=round(time.monotonic() - start, 3), model_id=MODEL + "@" + REVISION)

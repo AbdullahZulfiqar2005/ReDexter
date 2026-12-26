@@ -1,0 +1,12 @@
+{
+  "com.ibm.icu.text.CharsetDetector": [
+    "com.sigpwned",
+    "chardet4j",
+    "75.1.0"
+  ],
+  "org.commonmark.Extension": [
+    "com.atlassian.commonmark",
+    "commonmark",
+    "0.6.0"
+  ]
+}

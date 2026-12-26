@@ -291,6 +291,35 @@ def cmd_compare_behavior(args: argparse.Namespace) -> int:
     return 0 if comp.passed else 1
 
 
+def cmd_agent(args: argparse.Namespace) -> int:
+    """Run the true multi-tool coding agent (read_file, grep, read_smali, edit_file, compile)."""
+    from redexter.colab import Colab
+    from redexter.repair.agent import run_multi_tool_agent
+
+    tc = Toolchain.discover()
+    out_dir = Path(args.artifacts_dir).resolve() if args.artifacts_dir else Path(args.project_dir).resolve().parent
+    client = Colab(sys.executable, out_dir, use_cli=True)
+    try:
+        rep = run_multi_tool_agent(
+            project_dir=Path(args.project_dir).resolve(),
+            decoded_dir=Path(args.decoded_dir).resolve(),
+            run_id=args.run_id,
+            toolchain=tc,
+            chat_fn=client.chat,
+            max_steps=args.max_steps,
+            artifacts_dir=out_dir,
+        )
+    finally:
+        client.close()
+    print(
+        f"Agent [{rep.run_id}]: clean={rep.clean_build} assembled={rep.assembled} "
+        f"steps={rep.steps_used} edits={rep.edits_applied} tokens={rep.total_tokens} ({rep.elapsed_seconds}s)"
+    )
+    if rep.apk_path:
+        print(f"Rebuilt APK: {rep.apk_path}")
+    return 0 if rep.assembled else 1
+
+
 def cmd_pipeline(args):
     from redexter.pipeline import experiment
     from redexter.colab import Colab
@@ -399,6 +428,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_cb.add_argument("--package", required=True)
     p_cb.add_argument("--out", required=True)
     p_cb.set_defaults(func=cmd_compare_behavior)
+
+    p_ag = sub.add_parser("agent", help="Run multi-tool ReDexter coding agent via --colab-cli")
+    p_ag.add_argument("--project-dir", required=True)
+    p_ag.add_argument("--decoded-dir", required=True)
+    p_ag.add_argument("--run-id", required=True)
+    p_ag.add_argument("--max-steps", type=int, default=30)
+    p_ag.add_argument("--artifacts-dir", default="")
+    p_ag.set_defaults(func=cmd_agent)
 
     return p
 
