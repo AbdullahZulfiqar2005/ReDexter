@@ -12,6 +12,7 @@ tools/
 runs/
 inputs/*.apk
 inputs/candidates/
+inputs/eval/
 
 # Android / Gradle build artifacts & machine-local SDK paths
 **/.gradle/

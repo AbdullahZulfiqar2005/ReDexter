@@ -1,0 +1,137 @@
+[
+  {
+    "app_id": "rpn",
+    "category": "calculator",
+    "package": "com.ath0.rpn",
+    "apk": "inputs/eval/rpn.apk",
+    "version_code": "18",
+    "sha256": "52e1f234710ebdf087e6760d0a0e4ff5d969f142b44ab61d1ce05ff526bd2bda",
+    "license": "GPL-3.0-or-later"
+  },
+  {
+    "app_id": "suntimeswidget",
+    "category": "calculator",
+    "package": "com.forrestguice.suntimeswidget",
+    "apk": "inputs/eval/suntimeswidget.apk",
+    "version_code": "136",
+    "sha256": "e740195eb74ff087e258660e0dab4430cb4fe5e4895c86c0c0a305e7e6073a69",
+    "license": "GPL-3.0-or-later"
+  },
+  {
+    "app_id": "gurgle",
+    "category": "calculator",
+    "package": "org.billthefarmer.gurgle",
+    "apk": "inputs/eval/gurgle.apk",
+    "version_code": "136",
+    "sha256": "2b0d402c23280b886dceace51e713ed577e1ec544ca7c2cafd72ac648158a253",
+    "license": "GPL-3.0-only"
+  },
+  {
+    "app_id": "org_solovyev_android_calculator",
+    "category": "calculator",
+    "package": "org.solovyev.android.calculator",
+    "apk": "inputs/eval/org_solovyev_android_calculator.apk",
+    "version_code": "161",
+    "sha256": "b11ac882806116f6c0628fab67bf5e47af162dde293e825b5fd0e307d281fc00",
+    "license": "Apache-2.0"
+  },
+  {
+    "app_id": "currency",
+    "category": "converter",
+    "package": "org.billthefarmer.currency",
+    "apk": "inputs/eval/currency.apk",
+    "version_code": "158",
+    "sha256": "fb2583289e09bea7f1c8c3ed742db3a118769f7dc9df312adcb88a3d198a21aa",
+    "license": "GPL-3.0-only"
+  },
+  {
+    "app_id": "diary",
+    "category": "converter",
+    "package": "org.billthefarmer.diary",
+    "apk": "inputs/eval/diary.apk",
+    "version_code": "1105",
+    "sha256": "979e8cd8702ab5c0440c2cd094de0d6bdf109632857002966e62af5e9add93ef",
+    "license": "GPL-3.0-only"
+  },
+  {
+    "app_id": "editor",
+    "category": "converter",
+    "package": "org.billthefarmer.editor",
+    "apk": "inputs/eval/editor.apk",
+    "version_code": "198",
+    "sha256": "343d17e11d0914e1a7708df2781580a0413e52501c0a41d91f7ef725d9615fe9",
+    "license": "GPL-3.0-only"
+  },
+  {
+    "app_id": "siggen",
+    "category": "converter",
+    "package": "org.billthefarmer.siggen",
+    "apk": "inputs/eval/siggen.apk",
+    "version_code": "137",
+    "sha256": "e2cad1884047d80856141432169baaf9313722188ef5881e9c2a15d78b1d3601",
+    "license": "GPL-3.0-only"
+  },
+  {
+    "app_id": "activitydiary",
+    "category": "counter",
+    "package": "de.rampro.activitydiary",
+    "apk": "inputs/eval/activitydiary.apk",
+    "version_code": "136",
+    "sha256": "9523b54582c144a97e6bcf4a446659d10c3dd5479f329dd45e314786f19e741f",
+    "license": "GPL-3.0-or-later"
+  },
+  {
+    "app_id": "privacyfriendlyintervaltimer",
+    "category": "counter",
+    "package": "org.secuso.privacyfriendlyintervaltimer",
+    "apk": "inputs/eval/privacyfriendlyintervaltimer.apk",
+    "version_code": "100",
+    "sha256": "df8b55fbf5cd2e31a2cba93d641f4f8bd7988c4ea9cd2cf7c2d0317b945da847",
+    "license": "GPL-3.0-or-later"
+  },
+  {
+    "app_id": "privacyfriendlytapemeasure",
+    "category": "counter",
+    "package": "org.secuso.privacyfriendlytapemeasure",
+    "apk": "inputs/eval/privacyfriendlytapemeasure.apk",
+    "version_code": "100",
+    "sha256": "2f7a7daa7b3c5211f84143929e5cca7d7f77ae30bf7516a9b711e62f98f73f1d",
+    "license": "GPL-3.0-or-later"
+  },
+  {
+    "app_id": "it_feio_android_omninotes_foss",
+    "category": "notes",
+    "package": "it.feio.android.omninotes.foss",
+    "apk": "inputs/eval/it_feio_android_omninotes_foss.apk",
+    "version_code": "336",
+    "sha256": "394cb0dc5ea11d5913ffab9ed39a99fb76ed1c785610d044128bc7d7b14c5cda",
+    "license": "GPL-3.0-only"
+  },
+  {
+    "app_id": "notes",
+    "category": "notes",
+    "package": "org.billthefarmer.notes",
+    "apk": "inputs/eval/notes.apk",
+    "version_code": "142",
+    "sha256": "b2846e1055b655b7d877dde8a0584c15fb45a200cb29e17bc0c22e7d188cdc53",
+    "license": "GPL-3.0-only"
+  },
+  {
+    "app_id": "privacyfriendlynotes",
+    "category": "notes",
+    "package": "org.secuso.privacyfriendlynotes",
+    "apk": "inputs/eval/privacyfriendlynotes.apk",
+    "version_code": "105",
+    "sha256": "71e874f45fa4655f14296fce13791a82f994ea9bc26699f433383f0b4d334037",
+    "license": "GPL-3.0-or-later"
+  },
+  {
+    "app_id": "vanilla",
+    "category": "timer",
+    "package": "ch.blinkenlights.android.vanilla",
+    "apk": "inputs/eval/vanilla.apk",
+    "version_code": "13200",
+    "sha256": "0150f08387032ed3d5a5952dbe13646bff2878f01c2c9267e6dc32ecb8747003",
+    "license": "GPL-3.0-only"
+  }
+]
