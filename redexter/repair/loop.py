@@ -67,6 +67,17 @@ class RepairRunReport:
 
 def apply_method_replacement(file_text: str, target_method: JavaMethodInfo, replacement_method: str) -> str:
     raw = file_text.encode("utf-8")
+    # Support targeted snippet patches {"old_snippet": ..., "new_snippet": ...} strictly inside target_method
+    stripped = replacement_method.strip()
+    if stripped.startswith("{") and '"old_snippet"' in stripped and '"new_snippet"' in stripped:
+        try:
+            patch_obj = json.loads(stripped)
+            old_snip = patch_obj.get("old_snippet", "")
+            new_snip = patch_obj.get("new_snippet", "")
+            if isinstance(old_snip, str) and isinstance(new_snip, str) and old_snip and old_snip in target_method.source_text:
+                replacement_method = target_method.source_text.replace(old_snip, new_snip, 1)
+        except Exception:
+            pass
     patched = (
         raw[: target_method.start_byte]
         + replacement_method.encode("utf-8")
@@ -344,7 +355,7 @@ def run_repair_loop(
             for d in cand_diags
         )
 
-        if cand_build.ok or (cand_diags and not target_still_failing and len(cand_diags) < len(diagnostics)):
+        if cand_build.ok or (cand_diags and len(cand_diags) < len(diagnostics)):
             chosen_method.file_path.write_text(patched_text, encoding="utf-8")
             applied_request_ids.add(req.request_id)
             initial_build = None

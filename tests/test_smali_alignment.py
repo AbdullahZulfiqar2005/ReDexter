@@ -159,3 +159,22 @@ def test_find_enclosing_method_by_line(tmp_path: Path) -> None:
     assert m is not None
     assert m.name == "add"
     assert m.param_types == ["int", "int"]
+
+
+def test_jadx_pnnn_package_prefix_alignment(tmp_path: Path) -> None:
+    """JADX renames single-letter packages (a -> p000a); aligner maps Lp000a/w; -> La/w;."""
+    jf = tmp_path / "w.java"
+    jf.write_text("package p000a;\npublic class w {\n    public void cancel() {}\n}\n", encoding="utf-8")
+    decoded = tmp_path / "decoded"
+    sdir = decoded / "smali/a"
+    sdir.mkdir(parents=True)
+    (sdir / "w.smali").write_text(
+        ".class public La/w;\n.super Ljava/lang/Object;\n.method public cancel()V\n    return-void\n.end method\n",
+        encoding="utf-8",
+    )
+    idx = SmaliIndex.from_decoded_dir(decoded)
+    m = parse_java_file(jf).methods[0]
+    res = idx.align(m)
+    assert res.status == "matched"
+    assert res.smali_block is not None
+    assert res.smali_block.full_signature == "La/w;->cancel()V"

@@ -112,6 +112,18 @@ def parse_smali_param_list(params_desc: str) -> list[str]:
     return tokens
 
 
+_JADX_PKG_PREFIX_RE = re.compile(r"^p\d{3}(?=[A-Za-z_])")
+
+
+def _strip_jadx_pkg_prefix(fqn_or_path: str) -> str:
+    """Undo JADX's pNNN package rename prefix (e.g. 'p000a.w' -> 'a.w', 'p018g/F' -> 'g/F')."""
+    sep = "/" if "/" in fqn_or_path else "."
+    parts = fqn_or_path.split(sep)
+    if parts:
+        parts[0] = _JADX_PKG_PREFIX_RE.sub("", parts[0])
+    return sep.join(parts)
+
+
 def java_type_to_smali(java_type: str, imports: list[str], package: str) -> str:
     """Convert a Java type string (e.g. 'int[]', 'String', 'Bundle') to a Smali descriptor.
 
@@ -129,12 +141,12 @@ def java_type_to_smali(java_type: str, imports: list[str], package: str) -> str:
 
     # Already fully qualified (e.g., android.os.Bundle)
     if "." in t:
-        return arr_prefix + "L" + t.replace(".", "/") + ";"
+        return arr_prefix + "L" + _strip_jadx_pkg_prefix(t.replace(".", "/")) + ";"
 
     # Check explicit imports (import foo.bar.Baz)
     for imp in imports:
         if not imp.endswith(".*") and imp.rsplit(".", 1)[-1] == t:
-            return arr_prefix + "L" + imp.replace(".", "/") + ";"
+            return arr_prefix + "L" + _strip_jadx_pkg_prefix(imp.replace(".", "/")) + ";"
 
     # Check java.lang.*
     if t in JAVA_LANG_TYPES:
@@ -236,6 +248,12 @@ class SmaliIndex:
         expected_desc = f"{java_method.name}({''.join(expected_params)}){expected_ret}"
 
         class_methods = self.by_class.get(class_desc)
+        if not class_methods:
+            # Handle JADX's pNNN renamed top-level packages (e.g. Lp000a/w; -> La/w;)
+            alt_desc = "L" + _strip_jadx_pkg_prefix(java_method.class_fqn.replace(".", "/")) + ";"
+            if alt_desc != class_desc and alt_desc in self.by_class:
+                class_desc = alt_desc
+                class_methods = self.by_class[alt_desc]
         if not class_methods:
             return AlignmentResult(
                 status="unresolved_class",

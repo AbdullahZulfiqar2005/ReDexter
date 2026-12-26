@@ -8,9 +8,10 @@ from redexter.repair.prompts import RepairResponse
 
 
 class Colab:
-    def __init__(self, python, out):
+    def __init__(self, python, out, use_cli: bool = False):
         self.python = python
         self.out = out
+        self.use_cli = use_cli
         self.proc = None
 
     def _read(self):
@@ -21,7 +22,8 @@ class Colab:
 
     def __call__(self, request):
         if self.proc is None:
-            bridge = Path(__file__).resolve().parents[1] / "notebooks/connect.py"
+            script = "notebooks/connect_cli.py" if self.use_cli else "notebooks/connect.py"
+            bridge = Path(__file__).resolve().parents[1] / script
             self.proc = subprocess.Popen([self.python, str(bridge)], stdin=subprocess.PIPE,
                                          stdout=subprocess.PIPE, text=True)
             metadata = self._read()

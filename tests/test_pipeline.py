@@ -135,3 +135,38 @@ def test_retry_includes_previous_feedback_and_oversized_prompt_does_not_abort(tm
     # D arm failed gracefully on oversized prompt without aborting C arm
     assert results["sample"]["arms"]["C_java_only"]["assembled"] is True
     assert results["sample"]["arms"]["D_java_plus_smali"]["assembled"] is False
+
+
+def test_long_method_targeted_snippet_patch(tmp_path):
+    """Long methods (>40 lines) use targeted snippet patch and apply strictly within target method."""
+    from redexter.analysis.java_parser import parse_java_file
+    from redexter.analysis.javac_parser import JavacDiagnostic
+    from redexter.repair.loop import apply_method_replacement
+    from redexter.repair.prompts import build_repair_request
+
+    body_lines = "\n".join(f"        x += {i};" for i in range(45))
+    src = (
+        "package p;\n"
+        "public class Big {\n"
+        "    public int compute() {\n"
+        "        ?? x = 0;\n"
+        f"{body_lines}\n"
+        "        return x;\n"
+        "    }\n"
+        "}\n"
+    )
+    jf = tmp_path / "Big.java"
+    jf.write_text(src, encoding="utf-8")
+    m = parse_java_file(jf).methods[0]
+    req = build_repair_request(
+        run_id="t", app_hash="h", arm="C_java_only", java_method=m,
+        file_relpath="Big.java", file_text=src,
+        diagnostics=[JavacDiagnostic("Big.java", 4, "error", "illegal start of expression", raw_block="Big.java:4: error")],
+        neighbor_signatures=[], attempt=1,
+    )
+    assert "Targeted Snippet Patch" in req.user_prompt
+    patch_json = json.dumps({"old_snippet": "?? x = 0;", "new_snippet": "int x = 0;"})
+    patched = apply_method_replacement(src, m, patch_json)
+    assert "int x = 0;" in patched
+    assert "?? x = 0;" not in patched
+    assert patched.count("\n") == src.count("\n")

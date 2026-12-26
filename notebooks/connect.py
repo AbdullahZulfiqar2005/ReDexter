@@ -31,30 +31,43 @@ async def main():
         async def run(cell):
             result = await call("run_code_cell", cellId=cell)
             lines = []
-            for output in result["outputs"]:
+            for output in result.get("outputs", []):
                 if output.get("output_type") == "error":
                     raise RuntimeError(output.get("evalue", "Colab cell failed"))
                 if output.get("name") == "stdout":
-                    lines.extend(output.get("text", []))
+                    txt = output.get("text", [])
+                    lines.extend(txt if isinstance(txt, list) else [str(txt)])
             return "".join(lines).strip()
 
-        probe = await add(0, "import torch\nprint('READY' if torch.cuda.is_available() else 'GPU required')")
+        probe = await add(0, "import torch\nprint('READY' if torch.cuda.is_available() else 'GPU required', flush=True)")
         for _ in range(40):
             if (await run(probe)).endswith("READY"):
                 break
             await asyncio.sleep(10)
         else:
             raise TimeoutError("Colab GPU not selected. No model loaded.")
-        await run(await add(1, "%pip -q install bitsandbytes accelerate"))
+        await run(await add(1, "import subprocess, sys\nsubprocess.check_call([sys.executable, '-m', 'pip', 'install', '-q', '-U', 'bitsandbytes>=0.46.1', 'accelerate'])"))
         code = Path(__file__).with_name("worker.py").read_text()
-        metadata = await run(await add(2, code))
+        worker_cell = await add(2, code)
+        metadata = await run(worker_cell)
+        if not metadata.splitlines() or not metadata.splitlines()[-1].startswith("{"):
+            meta_cell = await add(3, "import json\nprint(json.dumps(metadata) if 'metadata' in globals() else 'LOADING', flush=True)")
+            for _ in range(40):
+                out_str = await run(meta_cell)
+                last = out_str.splitlines()[-1] if out_str.splitlines() else ""
+                if last.startswith("{"):
+                    metadata = last
+                    break
+                await asyncio.sleep(10)
+        if not metadata.splitlines() or not metadata.splitlines()[-1].startswith("{"):
+            raise RuntimeError(f"Worker cell did not produce JSON metadata on Colab (got: {metadata[:200]!r}).")
         print(json.dumps(json.loads(metadata.splitlines()[-1])), flush=True)
-        cell = await add(3, "# ReDexter request")
+        cell = await add(4, "# ReDexter request")
         while line := await asyncio.to_thread(sys.stdin.readline):
             payload = base64.b64encode(zlib.compress(line.encode())).decode()
             code = ("import base64, zlib\n"
                     f"req = json.loads(zlib.decompress(base64.b64decode('{payload}')))\n"
-                    "print(json.dumps(infer(req)))")
+                    "print(json.dumps(infer(req)), flush=True)")
             await call("update_cell", cellId=cell, content=code)
             answer = await run(cell)
             print(json.dumps(json.loads(answer.splitlines()[-1])), flush=True)

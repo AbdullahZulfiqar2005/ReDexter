@@ -300,7 +300,12 @@ def cmd_pipeline(args):
     else:
         apps = [{"app_id": Path(args.apk).stem, "apk": args.apk}]
     out = Path(args.out)
-    client = Colab(args.colab_python, out) if args.colab_python else None
+    if getattr(args, "colab_cli", False):
+        client = Colab(sys.executable, out, use_cli=True)
+    elif args.colab_python:
+        client = Colab(args.colab_python, out, use_cli=False)
+    else:
+        client = None
     try:
         results, pending = experiment(apps, out, Toolchain.discover(),
             responses=Path(args.responses) if args.responses else None, infer=client,
@@ -325,6 +330,8 @@ def build_parser() -> argparse.ArgumentParser:
         source.add_argument("--apk")
         source.add_argument("--manifest", help="JSON list of pilot APKs")
         pipeline.add_argument("--out", required=True, help="Dedicated experiment directory")
+        pipeline.add_argument("--colab-cli", action="store_true",
+                              help="Zero-browser Colab GPU execution via official google-colab-cli")
         pipeline.add_argument("--colab-python", help="Interpreter with colab-mcp for automatic GPU execution")
         pipeline.add_argument("--responses", help="Import a Colab batch and resume")
         pipeline.add_argument("--verify-emulator", action="store_true",

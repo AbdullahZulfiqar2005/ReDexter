@@ -12,7 +12,34 @@ from redexter.analysis.javac_parser import JavacDiagnostic
 from redexter.analysis.smali_aligner import SmaliMethodBlock
 
 
-PROMPT_VERSION = "redexter-v2"
+PROMPT_VERSION = "redexter-v4"
+MAX_SMALI_CHARS = 12000
+LONG_METHOD_LINE_THRESHOLD = 40
+
+
+def _compact_smali_for_context(smali_body: str, max_chars: int = MAX_SMALI_CHARS) -> str:
+    """Keep all executable Dalvik instructions within a fixed character ceiling.
+
+    1. If already <= max_chars, return verbatim.
+    2. Strip non-executable debug directives (.line, .local, .end local, .restart local, .prologue).
+    3. If still > max_chars, keep head (60%) + tail (40%) with an explicit truncation marker.
+    """
+    if len(smali_body) <= max_chars:
+        return smali_body
+    debug_prefixes = (".line ", ".local ", ".end local", ".restart local", ".prologue")
+    filtered = "\n".join(
+        ln for ln in smali_body.splitlines()
+        if not ln.lstrip().startswith(debug_prefixes)
+    )
+    if len(filtered) <= max_chars:
+        return filtered
+    head_budget = int(max_chars * 0.6)
+    tail_budget = max_chars - head_budget - 80
+    return (
+        filtered[:head_budget].rstrip()
+        + "\n    # [... truncated middle Smali instructions to fit fixed context ceiling ...]\n"
+        + filtered[-tail_budget:].lstrip()
+    )
 
 
 @dataclass
@@ -48,7 +75,9 @@ SYSTEM_PROMPT = (
     "Fix ONLY the target Java method so it compiles cleanly with javac while preserving exact runtime behavior. "
     "Keep the method signature, modifiers, and surrounding class unchanged. "
     "Never stub out logic with return null, return 0, TODO, or UnsupportedOperationException. "
-    "Return a JSON object with keys 'replacement_method' (complete Java method text) and 'explanation' (short reason)."
+    "Return a JSON object with keys 'replacement_method' (complete Java method text) and 'explanation' (short reason). "
+    "If the prompt asks for a snippet patch on a long method, instead return a JSON object with keys "
+    "'old_snippet' (exact substring inside the target method to replace), 'new_snippet' (replacement code), and 'explanation'."
 )
 
 
@@ -92,9 +121,19 @@ def build_repair_request(
         fb_text = "\n".join(f"- Attempt {i + 1}: {fb}" for i, fb in enumerate(previous_feedback))
         sections.append(f"### Previous Attempt Feedback (Fix These Issues)\n{fb_text}")
     if arm == "D_java_plus_smali" and smali_block is not None:
+        compact_smali = _compact_smali_for_context(smali_block.body)
         sections.append(
             f"### Exact Aligned Smali Bytecode (Ground Truth: {smali_block.full_signature})\n"
-            f"```smali\n{smali_block.body}\n```"
+            f"```smali\n{compact_smali}\n```"
+        )
+
+    method_line_count = java_method.source_text.count("\n") + 1
+    if method_line_count > LONG_METHOD_LINE_THRESHOLD:
+        sections.append(
+            "### Output Format (Long Method — Targeted Snippet Patch)\n"
+            "Because this method is long, DO NOT rewrite the entire method. "
+            "Return ONLY a JSON object with keys `old_snippet` (exact minimal lines from the target method containing the error), "
+            "`new_snippet` (fixed replacement lines), and `explanation`."
         )
 
     user_prompt = "\n\n".join(sections)
