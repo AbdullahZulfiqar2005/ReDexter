@@ -1,0 +1,103 @@
+================================================================================
+GOOGLE COLAB SSH CONNECTION GUIDE (Linux / ReDexter Setup)
+================================================================================
+
+1. COLAB CLI LOCATION ON THIS MACHINE
+--------------------------------------------------------------------------------
+Installed binary:
+  /home/abdullah/.local/bin/colab
+
+If `colab` is not found in your terminal, add it to PATH:
+  export PATH="$HOME/.local/bin:$PATH"
+
+Check version / help:
+  colab --help
+
+
+2. AUTHENTICATION & CHECKING CCU / ACTIVE RUNTIMES
+--------------------------------------------------------------------------------
+Login (if token expired):
+  colab auth login
+
+Check remaining Colab Compute Units (CCU) and active GPU assignments:
+  colab list-assignments
+  colab get-user-info
+
+IMPORTANT: Always check active assignments when finished so you do not burn CCU
+while idle.
+
+
+3. CONNECTING TO COLAB VIA SSH
+--------------------------------------------------------------------------------
+Option A — Direct interactive SSH shell:
+  colab ssh
+
+Option B — Connect to a persistent named session (recommended):
+  colab ssh -s my-session
+
+Option C — OpenSSH ProxyCommand (for VS Code / Cursor / Antigravity Remote-SSH,
+           scp, rsync, or SSH port forwarding):
+  ssh -o ProxyCommand="colab ssh --proxy-mode -s my-session" \
+      -o StrictHostKeyChecking=no \
+      -o UserKnownHostsFile=/dev/null \
+      root@colab-runtime
+
+Option D — Run a single non-interactive command on the Colab GPU:
+  ssh -o ProxyCommand="colab ssh --proxy-mode -s my-session" \
+      -o StrictHostKeyChecking=no \
+      -o UserKnownHostsFile=/dev/null \
+      root@colab-runtime "nvidia-smi"
+
+
+4. PORT FORWARDING (E.G. OLLAMA / VLLM RUNNING ON COLAB GPU -> LOCALHOST)
+--------------------------------------------------------------------------------
+If you start Ollama (port 11434) or another server on Colab, forward it locally:
+  ssh -N -L 11434:127.0.0.1:11434 \
+      -o ProxyCommand="colab ssh --proxy-mode -s my-session" \
+      -o StrictHostKeyChecking=no \
+      -o UserKnownHostsFile=/dev/null \
+      root@colab-runtime
+
+Then locally on your laptop, test:
+  curl http://127.0.0.1:11434/api/tags
+
+
+5. COPYING FILES TO / FROM COLAB OVER SSH (SCP)
+--------------------------------------------------------------------------------
+Upload a file to Colab:
+  scp -o ProxyCommand="colab ssh --proxy-mode -s my-session" \
+      -o StrictHostKeyChecking=no \
+      -o UserKnownHostsFile=/dev/null \
+      local_file.txt root@colab-runtime:/root/
+
+Download a file from Colab:
+  scp -o ProxyCommand="colab ssh --proxy-mode -s my-session" \
+      -o StrictHostKeyChecking=no \
+      -o UserKnownHostsFile=/dev/null \
+      root@colab-runtime:/root/output.json ./
+
+
+6. OPTIONAL: ADD TO ~/.ssh/config FOR ONE-WORD SSH ACCESS
+--------------------------------------------------------------------------------
+Add these lines to ~/.ssh/config:
+
+  Host colab-runtime
+      User root
+      ProxyCommand /home/abdullah/.local/bin/colab ssh --proxy-mode -s my-session
+      StrictHostKeyChecking no
+      UserKnownHostsFile /dev/null
+
+Then you can simply run:
+  ssh colab-runtime
+
+
+7. STOPPING / TERMINATING A COLAB RUNTIME (SAVE CCU!)
+--------------------------------------------------------------------------------
+List active assignments to get the endpoint/assignment ID:
+  colab list-assignments
+
+Terminate / unassign runtime when done:
+  colab unassign <endpoint-id>
+
+Always verify `Active assignments: 0` before closing your terminal.
+================================================================================

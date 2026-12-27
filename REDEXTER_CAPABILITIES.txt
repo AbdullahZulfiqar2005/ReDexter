@@ -1,0 +1,114 @@
+================================================================================
+REDEXTER — CURRENT CAPABILITIES & HONEST STATUS
+================================================================================
+Repository: /home/abdullah/Preparation/ReDexter (GitHub: AbdullahZulfiqar2005/ReDexter)
+Python Env: .venv/bin/redexter  |  Unit Tests: 22/22 passing (.venv/bin/pytest -q)
+
+
+1. WHAT REDEXTER DOES END-TO-END
+--------------------------------------------------------------------------------
+ReDexter takes a compiled Android APK and attempts to reconstruct a buildable
+Gradle Android project (Java source + resources + build.gradle) that compiles
+with javac and assembles a signed debug APK (:app:assembleDebug), optionally
+using an LLM repair agent guided by exact Dalvik (.smali) bytecode.
+
+Pipeline stages implemented in redexter/:
+  Stage 0 — Extraction (redexter/stages/extract.py)
+    - Computes APK SHA-256 and records toolchain versions
+    - Runs `jadx --export-gradle` to recover Java sources + Gradle skeleton
+    - Runs `apktool d` to recover lossless `.smali` files + decoded resources
+    - Runs baseline raw build (Condition A)
+
+  Stage 1 — Library Pruning & Maven Resolution (pruner.py, maven_resolver.py)
+    - Detects third-party libraries via `META-INF/*.version` files AND
+      package-marker fingerprinting (even when META-INF is stripped), including:
+      androidx.*, Material, Kotlin stdlib, Gson, RxJava, Simple-XML,
+      ExifInterface, Media, ViewBinding, MPAndroidChart (JitPack), etc.
+    - Prunes decompiled third-party Java packages & colliding library resources
+      and injects real Maven / JitPack dependencies into app/build.gradle
+    - Prunes D8-synthesized `android/*` framework stubs and `j$/` desugar trees
+
+  Stage 2 — Deterministic Build Stabilization (redexter/stages/stabilizer.py)
+    Automatically resolves 14 recurring JADX / aapt2 / AGP blockers with zero LLM:
+    - Gradle/AGP normalization (AGP 8.7.3, Gradle 8.10.2, minSdk >= 21,
+      compileSdk >= 35 ignoring preview SDKs, vectorDrawables.useSupportLibrary,
+      packaging pickFirsts, androidx.core:1.15.0 pin, annotations-java5 exclude)
+    - Apktool `.9.png` nine-patch border restoration
+    - Apktool `values*/styles.xml` symbolic flag/enum sync (fixing raw hex)
+    - Locale-formatted vector XML float sanitization (e.g. `1,204.7059`)
+    - AAR-aware `<attr>` deduplication against Gradle's transformed AAR values
+    - Custom `<declare-styleable>` reconstruction from decompiled R$styleable
+    - Rule 7: `BiFunction$CC` / desugared interface static-helper ordering
+    - Rule 9: Rewrites JADX `$$ExternalSyntheticLambda` `this.f$0` (both member
+      access and bare arguments) to `<Owner>.this`
+    - Rule 10: Preserves custom `BuildConfig` fields into `buildConfigField`
+    - Rule 11: Sanitizes unescaped XML apostrophes & invalid `<color>0</color>`
+    - Rule 12: Removes dead `AnonymousClassN x = AnonymousClassN.this;` refs
+    - Rule 13: Removes bogus `{ super(...); }` inside anonymous initializers
+    - Rule 14: Rewrites Kotlin 1.9 synthetic `$default` stdlib calls to public
+      Java-callable overloads
+
+  Stage 3 — Smali-Aligned Repair Loop & Agent (redexter/alignment/, redexter/repair/)
+    - Parses Java with `tree-sitter-java` and builds a file-level dependency graph
+    - Maps failing Java methods to exact Dalvik descriptors in `.smali`
+      (e.g. `Lcom/pkg/Cls;->add(II)I`, `<init>`, arrays, `Outer$Inner`)
+    - Supports multiple LLM backends:
+        * Local / Colab GPU via Ollama (`--backend ollama`)
+        * HuggingFace / Colab CLI batch runner (`--colab-cli`)
+        * OpenAI-compatible API / Codex CLI (`--backend codex`)
+    - AST `replace_method` tool with disposable-copy compile check & auto-revert
+    - Anti-cheating validator: rejects out-of-scope edits, altered signatures,
+      emptied bodies, placeholder stubs (`return null;`, `return 0;`, `TODO`),
+      and newly introduced unconditional throws
+
+  Stage 4 — Verification & Low-CPU Safety (redexter/stages/builder.py, verify/)
+    - Runs Gradle sequentially with strict CPU/RAM caps:
+      `--no-daemon -Xmx1280m -XX:MaxMetaspaceSize=384m -Dorg.gradle.workers.max=2 -Dorg.gradle.parallel=false`
+    - Verifies rebuilt APKs via `aapt2 dump badging` (package, launchable activity,
+      DEX count) and optional Android emulator install/boot/UI checks
+
+
+2. CLI COMMANDS AVAILABLE NOW
+--------------------------------------------------------------------------------
+  .venv/bin/redexter toolchain --save
+  .venv/bin/redexter extract   --apk <path.apk> --run-dir <dir> --app-id <id>
+  .venv/bin/redexter stabilize --apk <path.apk> --run-dir <dir> --app-id <id>
+  .venv/bin/redexter align     --project-dir <work> --smali-dir <apktool>
+  .venv/bin/redexter repair    ... (LLM repair loop)
+  .venv/bin/pytest -q          (runs 22 unit tests)
+
+
+3. WHAT WORKS WELL TODAY vs. KNOWN LIMITATIONS (HONEST ASSESSMENT)
+--------------------------------------------------------------------------------
+WORKS WELL TODAY:
+  - Resource & manifest stabilization: 25 / 25 tested real-world APKs pass
+    `:app:processDebugResources` and reach `:app:compileDebugJavaWithJavac`.
+  - Unobfuscated / lightly-obfuscated Java & Kotlin APKs:
+    ReDexter's deterministic rules + targeted repair handle the vast majority
+    of standard F-Droid apps (e.g., ActivityDiary, Currency, Diary, Editor,
+    Gurgle, Notes, OmniNotes, PrivacyFriendly apps, RPN, SigGen, SuntimesWidget,
+    Vanilla, OpenCamera, Lexica, Bouncy Pinball, PF-2048, UnitConverterUltimate,
+    Counter).
+
+CURRENT LIMITATIONS (NOT YET CODIFIED INTO redexter/ ENGINE):
+  1. Heavily R8-obfuscated APKs (`defpackage/*`, obfuscated `androidx/*/{a,b}.java`):
+     - Currently, `pruner.py` still prunes `androidx/`/`material/`/`kotlin/` and
+       injects un-obfuscated Maven AARs. On R8-obfuscated APKs, this breaks
+       cross-references from `defpackage/*` into obfuscated AndroidX classes.
+     - Needed fix in `pruner.py`: **Closed-World R8 Mode** — auto-detect R8
+       obfuscation (presence of `defpackage/` or obfuscated `androidx/*/{a,b}.java`)
+       and keep the decompiled Java tree intact instead of replacing it with
+       un-obfuscated Maven AARs.
+  2. Additional JADX-on-R8 deterministic rules not yet added to `stabilizer.py`:
+     - Narrowing `notification_` resource pruning prefix so app layouts like
+       `notification_view.xml` are not pruned.
+     - Rewriting `new <Iface>(this) { ... this.f$0 = this; }` ->
+       `new <Iface>() { ... this.f$0 = <Owner>.this; }`.
+     - Initializing bare uninitialized local variables (primitive + reference)
+       and relaxing uninitialized non-static `final` fields in R8-merged classes.
+     - Auto-repairing JADX failed enum-emulation classes (`super(str, i)` +
+       `Enum.valueOf`), missing pass-through `super(...)` constructors, raw
+       `for-each` casts, duplicate `break;`, and shadowed `R.*` references.
+  3. Jetpack Compose + Kotlin R8-obfuscated APKs (e.g. `simple_flashlight`)
+     remain largely untested in end-to-end automated rebuild.
+================================================================================
