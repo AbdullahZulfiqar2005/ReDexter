@@ -73,17 +73,18 @@ def detect_installed_max_sdk(toolchain: Toolchain) -> int:
 
 
 def _fix_jadx_synthetic_lambda_f0(java_root: Path) -> tuple[int, int]:
-    """Rule 9: Rewrite JADX synthetic `this.f$0.` inside `// from class: ...$$ExternalSyntheticLambda`
-    anonymous classes to `<EnclosingClass>.this.` when the owner matches the enclosing class.
+    """Rule 9: Rewrite JADX synthetic `this.f$0` (member access or bare argument) inside
+    `// from class: ...$$ExternalSyntheticLambda` anonymous classes to `<EnclosingClass>.this`.
     """
     if not java_root.is_dir():
         return 0, 0
     header_re = re.compile(r"//\s*from class:\s*[\w.$]*\.([A-Za-z_]\w*)\$\$ExternalSyntheticLambda\d+")
+    f0_re = re.compile(r"\bthis\.f\$0\b")
     files_changed = 0
     replacements = 0
     for jf in java_root.rglob("*.java"):
         text = jf.read_text(encoding="utf-8", errors="replace")
-        if "this.f$0." not in text or "ExternalSyntheticLambda" not in text:
+        if "this.f$0" not in text or "ExternalSyntheticLambda" not in text:
             continue
         lines = text.splitlines(keepends=True)
         changed = False
@@ -95,13 +96,15 @@ def _fix_jadx_synthetic_lambda_f0(java_root: Path) -> tuple[int, int]:
                 owner = m.group(1)
                 if "$" not in owner:
                     active_owner = owner
-                    window = 10
+                    window = 12
                 continue
             if active_owner and window > 0:
-                if "this.f$0." in ln:
-                    lines[i] = ln.replace("this.f$0.", f"{active_owner}.this.")
-                    replacements += 1
-                    changed = True
+                if "this.f$0" in ln:
+                    new_ln, cnt = f0_re.subn(f"{active_owner}.this", ln)
+                    if cnt:
+                        lines[i] = new_ln
+                        replacements += cnt
+                        changed = True
                 window -= 1
                 if window == 0:
                     active_owner = None
@@ -109,6 +112,123 @@ def _fix_jadx_synthetic_lambda_f0(java_root: Path) -> tuple[int, int]:
             jf.write_text("".join(lines), encoding="utf-8")
             files_changed += 1
     return files_changed, replacements
+
+
+def _remove_dead_anonymous_class_self_refs(java_root: Path) -> tuple[int, int]:
+    """Rule 12: Remove dead JADX self-reference lines `AnonymousClassN anonymousClassM = AnonymousClassN.this;`
+    when `anonymousClassM` is never referenced anywhere else in the file.
+    """
+    if not java_root.is_dir():
+        return 0, 0
+    decl_re = re.compile(r"^\s*(AnonymousClass\d+)\s+(anonymousClass\d+)\s*=\s*\1\.this;\s*$")
+    files_changed = 0
+    removed = 0
+    for jf in java_root.rglob("*.java"):
+        text = jf.read_text(encoding="utf-8", errors="replace")
+        if "AnonymousClass" not in text or ".this;" not in text:
+            continue
+        lines = text.splitlines(keepends=True)
+        new_lines: list[str] = []
+        changed = False
+        for ln in lines:
+            m = decl_re.match(ln)
+            if m:
+                var_name = m.group(2)
+                if len(re.findall(rf"\b{re.escape(var_name)}\b", text)) == 1:
+                    removed += 1
+                    changed = True
+                    continue
+            new_lines.append(ln)
+        if changed:
+            jf.write_text("".join(new_lines), encoding="utf-8")
+            files_changed += 1
+    return files_changed, removed
+
+
+def _remove_bogus_anonymous_super_calls(java_root: Path) -> tuple[int, int]:
+    """Rule 13: Remove bogus `{ super(...); }` initializer blocks or bare `super(...);` lines
+    emitted by JADX inside anonymous subclasses immediately after
+    `/* JADX WARN: 'super' call moved to the top of the method`.
+    """
+    if not java_root.is_dir():
+        return 0, 0
+    marker = "/* JADX WARN: 'super' call moved to the top of the method"
+    block_re = re.compile(
+        r"(/\* JADX WARN: 'super' call moved to the top of the method[^\n]*\*/\s*\n)"
+        r"([ \t]*\{\s*\n[ \t]*super\([^;\n]*\);\s*\n[ \t]*\}\s*\n)"
+    )
+    inline_re = re.compile(
+        r"(/\* JADX WARN: 'super' call moved to the top of the method[^\n]*\*/\s*\n)"
+        r"([ \t]*super\([^;\n]*\);\s*\n)"
+    )
+    files_changed = 0
+    removed = 0
+    for jf in java_root.rglob("*.java"):
+        text = jf.read_text(encoding="utf-8", errors="replace")
+        if marker not in text:
+            continue
+        new_text, c1 = block_re.subn(r"\1", text)
+        new_text, c2 = inline_re.subn(r"\1", new_text)
+        total = c1 + c2
+        if total > 0:
+            jf.write_text(new_text, encoding="utf-8")
+            files_changed += 1
+            removed += total
+    return files_changed, removed
+
+
+def _rewrite_kotlin_synthetic_defaults(java_root: Path) -> tuple[int, int]:
+    """Rule 14: Rewrite Kotlin 1.9 synthetic `$default` stdlib calls (rejected by javac)
+    to their public non-synthetic Kotlin stdlib overloads.
+    """
+    if not java_root.is_dir():
+        return 0, 0
+    patterns: list[tuple[re.Pattern[str], str]] = [
+        # StringsKt.split$default((CharSequence) x, new String[]{sep}, false, 0, 6, (Object) null)
+        (
+            re.compile(
+                r"StringsKt\.split\$default\(([^;]+?),\s*(false|true),\s*(\d+),\s*6,\s*(?:\(Object\)\s*)?null\)"
+            ),
+            r"StringsKt.split(\1, \2, \3)",
+        ),
+        # StringsKt.contains$default((CharSequence) a, (CharSequence) b, false, 2, (Object) null)
+        (
+            re.compile(
+                r"StringsKt\.contains\$default\(([^;]+?),\s*(false|true),\s*2,\s*(?:\(Object\)\s*)?null\)"
+            ),
+            r"StringsKt.contains(\1, \2)",
+        ),
+        # StringsKt.replace$default(a, b, c, false, 4, (Object) null)
+        (
+            re.compile(
+                r"StringsKt\.replace\$default\(([^;]+?),\s*(false|true),\s*4,\s*(?:\(Object\)\s*)?null\)"
+            ),
+            r"StringsKt.replace(\1, \2)",
+        ),
+        # CollectionsKt.joinToString$default(a, sep, null, null, 0, null, null, 62, null)
+        (
+            re.compile(
+                r'CollectionsKt\.joinToString\$default\(([^,]+),\s*("(?:\\.|[^"\\])*"|[^,]+),\s*null,\s*null,\s*0,\s*null,\s*null,\s*62,\s*(?:\(Object\)\s*)?null\)'
+            ),
+            r'CollectionsKt.joinToString(\1, \2, "", "", -1, "...", null)',
+        ),
+    ]
+    files_changed = 0
+    rewrites = 0
+    for jf in java_root.rglob("*.java"):
+        text = jf.read_text(encoding="utf-8", errors="replace")
+        if "$default(" not in text:
+            continue
+        new_text = text
+        file_count = 0
+        for pat, repl in patterns:
+            new_text, cnt = pat.subn(repl, new_text)
+            file_count += cnt
+        if file_count > 0:
+            jf.write_text(new_text, encoding="utf-8")
+            files_changed += 1
+            rewrites += file_count
+    return files_changed, rewrites
 
 
 def _restore_desugared_jdk_libs(java_root: Path) -> tuple[int, int]:
@@ -768,10 +888,25 @@ def stabilize_project(
             path.write_text(updated)
             actions.append(f"restored decompiled names in {path.name}")
 
-    # Rule 9: Rewrite JADX `this.f$0.` inside `$$ExternalSyntheticLambda` anonymous classes
+    # Rule 9: Rewrite JADX `this.f$0` (member access or bare arg) inside `$$ExternalSyntheticLambda`
     f0_files, f0_fixes = _fix_jadx_synthetic_lambda_f0(work_dir / "app/src/main/java")
     if f0_fixes:
         actions.append(f"fixed {f0_fixes} JADX synthetic this.f$0 lambda refs across {f0_files} files (Rule 9)")
+
+    # Rule 12: Remove dead `AnonymousClassN anonymousClassM = AnonymousClassN.this;` lines
+    anon_files, anon_fixes = _remove_dead_anonymous_class_self_refs(work_dir / "app/src/main/java")
+    if anon_fixes:
+        actions.append(f"removed {anon_fixes} dead AnonymousClass self-refs across {anon_files} files (Rule 12)")
+
+    # Rule 13: Remove bogus JADX `{ super(...); }` / `super(...);` inside anonymous subclasses
+    sup_files, sup_fixes = _remove_bogus_anonymous_super_calls(work_dir / "app/src/main/java")
+    if sup_fixes:
+        actions.append(f"removed {sup_fixes} bogus JADX anonymous super() calls across {sup_files} files (Rule 13)")
+
+    # Rule 14: Rewrite Kotlin 1.9 synthetic `$default` stdlib calls to public overloads
+    kt_files, kt_fixes = _rewrite_kotlin_synthetic_defaults(work_dir / "app/src/main/java")
+    if kt_fixes:
+        actions.append(f"rewrote {kt_fixes} Kotlin synthetic $default calls across {kt_files} files (Rule 14)")
 
     # Rule 8: Reconstruct <declare-styleable> from app R.java when no Maven AARs supply styleables
     if not prune_report.injected_coordinates:

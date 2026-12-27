@@ -227,6 +227,9 @@ def _select_top_level_dependencies(detected: list[DetectedLibrary]) -> list[str]
         "androidx.core:core:",
         "androidx.activity:activity:",
         "androidx.fragment:fragment:",
+        "androidx.exifinterface:exifinterface:",
+        "androidx.media:media:",
+        "org.jetbrains.kotlin:kotlin-stdlib:",
         "com.google.code.gson:gson:",
         "io.reactivex:rxjava:",
         "io.reactivex:rxandroid:",
@@ -260,6 +263,9 @@ PACKAGE_FINGERPRINT_LIBRARIES: list[tuple[str, str, str, str]] = [
     ("rx/android/schedulers/AndroidSchedulers.java", "rx/android", "io.reactivex:rxandroid", "1.2.1"),
     ("org/simpleframework/xml/Serializer.java", "org/simpleframework/xml", "org.simpleframework:simple-xml", "2.7.1"),
     ("com/bumptech/glide/Glide.java", "com/bumptech/glide", "com.github.bumptech.glide:glide", "4.12.0"),
+    ("androidx/exifinterface/media/ExifInterface.java", "androidx/exifinterface", "androidx.exifinterface:exifinterface", "1.3.7"),
+    ("android/support/v4/media/MediaMetadataCompat.java", "android/support/v4/media", "androidx.media:media", "1.7.0"),
+    ("kotlin/jvm/internal/Intrinsics.java", "kotlin", "org.jetbrains.kotlin:kotlin-stdlib", "1.9.22"),
 ]
 
 # Transitive helper trees bundled with simple-xml (stax / dtd) that conflict on Android
