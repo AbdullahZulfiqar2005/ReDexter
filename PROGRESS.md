@@ -12,3 +12,5 @@
 ## Extended overnight work
 
 The user requested additional implementation. Earlier single-file completion only applies to the original milestone. Continue with the next unchecked item in TASKS.md. Directory projects, verify and report passed 110 RSmali tests, including duplicate descriptors, missing files, a simulated full disk and isolated undo.
+
+The integer subset now includes 46 forms. All 153 RSmali tests passed including the encoding matrix. When opening projects made by an earlier parser, source-map drift is intentionally rejected. Retain the old views and import the original into a fresh directory if a previously opaque method becomes readable.

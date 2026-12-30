@@ -39,9 +39,10 @@ The following describes generated method syntax. Each statement occupies one lin
 method      = modifiers "fn" name "(" parameters? ")" "->" "i32" "{" body "}"
 parameters  = name ":" "i32" ("," name ":" "i32")*
 body        = (label ":" | instruction ";"?)*
-instruction = name "=" (integer | name | name binary (name | integer))
+instruction = name "=" (integer | name | unary name | name binary (name | integer))
             | "if" name comparison (name | "0") "goto" label
             | "goto" label | "return" name
+unary       = "-" | "~"
 binary      = "+" | "-" | "*" | "&" | "|" | "^"
 comparison  = "==" | "!=" | "<" | "<=" | ">" | ">="
 integer     = "0" | "-"? nonzero_digit digit*
@@ -55,7 +56,10 @@ Only supported integer literals and operators can change. The available operator
 | add, sub, mul, and, or, xor with -int | 6 | Binary operator within this group |
 | add, mul, and, or, xor with -int/lit8 | 5 | Operator within this group and literal from −128 through 127 |
 | if-eq, ne, lt, le, gt, ge and corresponding zero comparisons | 12 | Comparison within the same operand shape |
-| move, goto, return | 3 | None |
+| /2addr variants of the six binary operations | 6 | Operator only. The destination must already hold an integer |
+| add, mul, and, or, xor with -int/lit16 | 5 | Operator and signed 16-bit literal |
+| neg-int and not-int | 2 | Unary minus or bitwise complement |
+| move, move/from16, move/16, goto, goto/16, goto/32, return | 7 | None |
 
 For example, `a + b` can become `a - b`. The literal form `count + 1` can become `count + -1`. Changing its plus sign to minus is rejected because that encoding has no matching subtraction in this group. Hex input is displayed as decimal. Changed hex values use lowercase hexadecimal. Unchanged tokens retain their original spelling.
 

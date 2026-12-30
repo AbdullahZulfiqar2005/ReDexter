@@ -78,7 +78,7 @@ def test_symlinks(workspace):
 def test_entry_points(capsys):
     from redexter.cli import main as installed
     assert installed(["rsmali", "coverage", str(SOURCE)]) == 0
-    assert json.loads(capsys.readouterr().out)["forms_supported"] == 29
+    assert json.loads(capsys.readouterr().out)["forms_supported"] == 46
     assert main(["demo", str(SOURCE)]) == 0
     assert "sub-int v0, p0, p1" in capsys.readouterr().out
 

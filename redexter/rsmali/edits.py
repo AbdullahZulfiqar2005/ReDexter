@@ -25,7 +25,7 @@ def _patches(row: Row, line: str, source: bytes):
             pattern += re.escape(part)
         else:
             fields.append(part)
-            pattern += r"(-?(?:0|[1-9][0-9]{0,9}))" if part.bits else r"([+*^&|<>=!-]{1,2})"
+            pattern += r"(-?(?:0|[1-9][0-9]{0,9}))" if part.bits else r"([+*^&|<>=!~-]{1,2})"
     match = re.fullmatch(pattern, line)
     if not match:
         raise Invalid("read-only text changed or invalid syntax")

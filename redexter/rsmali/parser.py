@@ -6,17 +6,8 @@ import re
 
 from .model import Document, Instruction, Invalid, Method, Span
 
-BINARY = {"add-int": "+", "sub-int": "-", "mul-int": "*",
-          "and-int": "&", "or-int": "|", "xor-int": "^"}
-LITERALS = {op + "/lit8": symbol for op, symbol in BINARY.items() if op != "sub-int"}
-CONDITIONS = {"if-eq": "==", "if-ne": "!=", "if-lt": "<",
-              "if-le": "<=", "if-gt": ">", "if-ge": ">="}
-CONSTANTS = {"const/4": 4, "const/16": 16, "const": 32}
-# Each shape is a sequence of register, literal and target operands.
-SHAPES = {**dict.fromkeys(BINARY, "rrr"), **dict.fromkeys(LITERALS, "rrn"),
-          **dict.fromkeys(CONSTANTS, "rn"), **dict.fromkeys(CONDITIONS, "rrt"),
-          **{op + "z": "rt" for op in CONDITIONS},
-          "move": "rr", "return": "r", "goto": "t"}
+from .opcodes import FORMS, JUMPS, SHAPES
+
 LABEL = r":[A-Za-z_][A-Za-z0-9_$]*"
 REG = r"[vp](?:0|[1-9][0-9]{0,2})"
 NUMBER = r"-?(?:0x[0-9a-fA-F]{1,8}|0|[1-9][0-9]{0,9})"
@@ -36,7 +27,8 @@ def _instruction(line: str, start: int, row: int, registers: dict[str, int]) -> 
     op = line.split()[0]
     if op not in SHAPES:
         raise Invalid(f"unsupported {op}")
-    shape = SHAPES[op]
+    form = FORMS[op]
+    shape = form.shape
     pattern = r"[ \t]*,[ \t]*".join(f"({PATTERNS[k]})" for k in shape)
     match = re.fullmatch(re.escape(op) + r"[ \t]+" + pattern, line)
     if not match:
@@ -46,11 +38,11 @@ def _instruction(line: str, start: int, row: int, registers: dict[str, int]) -> 
     for i, (kind, value) in enumerate(zip(shape, args), 1):
         spans.append(Span(start + match.start(i), start + match.end(i), row))
         if kind == "r":
-            limit = 16 if op in ("const/4", "move") or op in CONDITIONS else 256
+            limit = 1 << form.registers[i-1]
             if value not in registers or registers[value] >= limit:
                 raise Invalid(f"invalid register {value} for {op}")
         if kind == "n":
-            signed(int(value, 0), CONSTANTS.get(op, 8))
+            signed(int(value, 0), form.literal_bits)
     return Instruction(op, args, span, tuple(spans))
 
 
@@ -62,10 +54,9 @@ def _verify(code: list[Instruction], params: set[str]) -> None:
     # Relative branch offsets are measured in 16-bit code units.
     offsets = []
     pc = 0
-    widths = {"label": 0, "const/4": 1, "move": 1, "return": 1, "goto": 1, "const": 3}
     for ins in code:
         offsets.append(pc)
-        pc += widths.get(ins.op, 2)
+        pc += 0 if ins.op == "label" else FORMS[ins.op].width
     defined = {0: params}
     work = deque([0])
     while work:
@@ -74,18 +65,20 @@ def _verify(code: list[Instruction], params: set[str]) -> None:
             raise Invalid("missing return or fall-through")
         ins = code[i]
         op, args = ins.op, ins.args
-        edges = [] if op in ("return", "goto") else [i + 1]
-        write = op in BINARY or op in LITERALS or op in CONSTANTS or op == "move"
-        if op == "goto" or op.startswith("if-"):
+        edges = [] if op == "return" or op in JUMPS else [i + 1]
+        form = FORMS.get(op)
+        write = bool(form and form.writes)
+        if form and form.branch_bits:
             if args[-1] not in labels:
                 raise Invalid(f"missing label {args[-1]}")
             target = labels[args[-1]]
             delta = offsets[target] - offsets[i]
             if not delta:
                 raise Invalid("zero branch offset")
-            signed(delta, 8 if op == "goto" else 16)
+            signed(delta, form.branch_bits)
             edges.append(target)
-        reads = {v for v in args[int(write):] if re.fullmatch(REG, v)}
+        skip_dest = write and not form.reads_dest
+        reads = {v for v in args[int(skip_dest):] if re.fullmatch(REG, v)}
         if reads - defined[i]:
             raise Invalid(f"line {ins.span.line} reads an undefined register")
         after = defined[i] | ({args[0]} if write else set())

@@ -133,7 +133,11 @@ def test_every_supported_form(op):
                 "rr": "v0, p0", "rrt": "p0, p1, :x", "rt": "p0, :x",
                 "r": "p0", "t": ":x"}
     body = op + " " + operands[SHAPES[op]]
-    if op != "return":
+    if op.endswith("/2addr"):
+        body = body.replace("v0, p0", "p0, p1")
+    if op.endswith("/2addr"):
+        body += "\nreturn p0"
+    elif op != "return":
         body += "\n:x\nreturn p0" if body.endswith(":x") else "\nreturn v0"
     doc = sample(body)
     assert doc.methods[0].code[0].op == op

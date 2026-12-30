@@ -4,7 +4,8 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 
 from .model import Document, Instruction, Method, Span, digest
-from .parser import BINARY, LITERALS, CONDITIONS, CONSTANTS
+from .opcodes import (BINARY, CONDITIONS, CONSTANTS, JUMPS, LARGE, LITERALS,
+                      MOVES, TWO_ADDR, UNARY)
 
 
 @dataclass(frozen=True)
@@ -40,7 +41,7 @@ def _statement(method: Method, ins: Instruction, names: dict[str, str]) -> Row:
 
     if op == "label":
         return Row(method.identity, span, ("    " + args[0][1:] + ":",))
-    if op == "goto":
+    if op in JUMPS:
         parts = ("goto " + args[0][1:],)
     elif op == "return":
         parts = ("return " + names[args[0]],)
@@ -53,8 +54,14 @@ def _statement(method: Method, ins: Instruction, names: dict[str, str]) -> Row:
         dest = names[args[0]] + " = "
         if op in CONSTANTS:
             parts = (dest, literal(CONSTANTS[op]))
-        elif op == "move":
+        elif op in MOVES:
             parts = (dest + names[args[1]],)
+        elif op in TWO_ADDR:
+            parts = (dest + names[args[0]] + " ", operator(TWO_ADDR), " " + names[args[1]])
+        elif op in UNARY:
+            parts = (dest, operator(UNARY), names[args[1]])
+        elif op in LARGE:
+            parts = (dest + names[args[1]] + " ", operator(LARGE), " ", literal(16))
         elif op in BINARY:
             parts = (dest + names[args[1]] + " ", operator(BINARY), " " + names[args[2]])
         elif op in LITERALS:
