@@ -56,7 +56,7 @@ def parse_apktool_sdk_info(decoded_dir: Path, installed_max_sdk: int = 34) -> tu
         target_sdk = int(m_tgt.group(1))
     min_sdk = max(min_sdk, 21)
     compile_sdk = min(max(target_sdk, 35), installed_max_sdk)
-    target_sdk = min(target_sdk, compile_sdk)
+    # Preserve the original target even when the installed compile SDK is older.
     return min_sdk, target_sdk, compile_sdk
 
 
@@ -307,7 +307,7 @@ def _restore_nine_patch_from_apktool(work_res_dir: Path, decoded_res_dir: Path) 
         else:
             # Try stripping -v* qualifier mismatch or removing un-decodable .9.png if absent
             alt_matches = list(decoded_res_dir.rglob(nine_patch.name))
-            if alt_matches:
+            if len(alt_matches) == 1:
                 shutil.copy2(alt_matches[0], nine_patch)
                 restored += 1
     return restored
@@ -371,14 +371,14 @@ def _restore_declare_styleables_from_r_java(java_root: Path, res_dir: Path, app_
         attrs: list[str] = []
         for tok in items_raw.split(","):
             tok = tok.strip()
-            if tok.startswith("R.attr."):
+            if re.fullmatch(r"R\.attr\.\w+", tok):
                 aname = tok.removeprefix("R.attr.")
                 if not known_attrs or aname in known_attrs:
                     attrs.append(f'        <attr name="{aname}" />')
-            elif tok.startswith("android.R.attr."):
+            elif re.fullmatch(r"android\.R\.attr\.\w+", tok):
                 aname = tok.removeprefix("android.R.attr.")
                 attrs.append(f'        <attr name="android:{aname}" />')
-        if attrs:
+        if attrs and len(attrs) == len(items_raw.split(",")):
             xml_blocks.append(f'    <declare-styleable name="{sname}">\n' + "\n".join(attrs) + "\n    </declare-styleable>")
 
     if not xml_blocks:
@@ -407,12 +407,10 @@ def _preserve_custom_buildconfig_fields(java_root: Path, app_package: str, app_g
         ftype, fname, fval = m.group(1), m.group(2), m.group(3).strip()
         if fname in standard:
             continue
-        if ftype == "String":
-            # Ensure escaped quotes for Gradle Groovy string
-            inner = fval.strip('"').replace('\\', '\\\\').replace('"', '\\"')
-            entries.append(f'        buildConfigField "String", "{fname}", "\\"{inner}\\""')
-        else:
-            entries.append(f'        buildConfigField "{ftype}", "{fname}", "{fval}"')
+        if not re.fullmatch(r'"(?:[^"\\\n]|\\.)*"|true|false|-?(?:0[xX][\da-fA-F]+|\d+)[Ll]?', fval):
+            continue
+        literal = fval.replace("\\", "\\\\").replace("'", "\\'")
+        entries.append(f"        buildConfigField '{ftype}', '{fname}', '{literal}'")
     if not entries:
         return 0
     gtext = app_gradle.read_text(encoding="utf-8")
@@ -468,6 +466,8 @@ def _sync_gradle_wrapper(work_dir: Path, reference_wrapper_dir: Path | None) -> 
     if not gradlew.is_file() or not wrapper_dir.is_dir():
         return False
     shutil.copy2(gradlew, work_dir / "gradlew")
+    if (reference_wrapper_dir / "gradlew.bat").exists():
+        shutil.copy2(reference_wrapper_dir / "gradlew.bat", work_dir / "gradlew.bat")
     (work_dir / "gradlew").chmod(0o755)
     dst_wrapper = work_dir / "gradle/wrapper"
     if dst_wrapper.exists():
@@ -500,7 +500,7 @@ def _write_stabilized_gradle_files(
         "        maven { url 'https://jitpack.io' }\n"
         "    }\n"
         "}\n"
-        f'rootProject.name = "{work_dir.name}"\n'
+        'rootProject.name = "ReconstructedApp"\n'
         'include(":app")\n',
         encoding="utf-8",
     )
@@ -514,6 +514,7 @@ def _write_stabilized_gradle_files(
         "org.gradle.jvmargs=-Xmx1280m -Dfile.encoding=UTF-8\n"
         "org.gradle.workers.max=2\n"
         "org.gradle.parallel=false\n"
+        "org.gradle.caching=false\n"
         "android.nonFinalResIds=false\n"
         "android.useAndroidX=true\n"
         "android.nonTransitiveRClass=false\n"
@@ -552,8 +553,8 @@ def _write_stabilized_gradle_files(
         "}\n\n"
         "dependencies {\n"
         "    coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.0.4'\n"
-        "    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.8.22')\n"
-        "    implementation 'org.jetbrains.kotlin:kotlin-stdlib:1.8.22'\n"
+        "    implementation platform('org.jetbrains.kotlin:kotlin-bom:1.9.22')\n"
+        "    implementation 'org.jetbrains.kotlin:kotlin-stdlib:1.9.22'\n"
         "}\n\n"
         "configurations.all {\n"
         "    exclude group: 'org.jetbrains', module: 'annotations-java5'\n"
@@ -646,7 +647,8 @@ def _prune_library_resources(res_dir: Path, keep_names: set[str] | None = None) 
         "mtrl_",
         "design_",
         "tooltip_",
-        "notification_",
+        "notification_template_",
+        "notification_action_",
         "compat_",
         "androidx_",
         "ic_call_answer",
@@ -659,12 +661,12 @@ def _prune_library_resources(res_dir: Path, keep_names: set[str] | None = None) 
         "avd_hide_password",
         "_avd_show_password",
         "_avd_hide_password",
-        "test_",
+
     )
     for path in list(res_dir.rglob("*.xml")) + list(res_dir.rglob("*.png")):
         if path.parent.name.startswith("values"):
             continue
-        if path.name.startswith(lib_prefixes):
+        if path.name.startswith(lib_prefixes) and path.stem not in (keep_names or ()):
             path.unlink(missing_ok=True)
             removed += 1
 
@@ -715,6 +717,8 @@ def _prune_library_resources(res_dir: Path, keep_names: set[str] | None = None) 
         changed = False
         for child in list(root):
             name = child.attrib.get("name", "")
+            if name in (keep_names or ()):
+                continue
             # Only prune known library-prefixed resources; preserve app-owned <attr> definitions!
             if (
                 name.startswith(lib_attr_prefixes)
@@ -732,71 +736,53 @@ def _prune_library_resources(res_dir: Path, keep_names: set[str] | None = None) 
     return removed
 
 
+def _attribute_conflicts(output: str) -> set[str]:
+    """AGP can report the same AAR conflict through either of two XML paths."""
+    names = set()
+    for line in output.splitlines():
+        match = re.search(r"Duplicate value for resource 'attr/([\w.]+)' with config 'DEFAULT'", line)
+        if not match:
+            continue
+        transformed = "/transformed/" in line and "/res/values/" in line
+        merged = "/mergeDebugResources/merged.dir/values/values.xml" in line and ".app-mergeDebugResources-" in line
+        if transformed or merged:
+            names.add(match[1])
+    return names
+
+
 def _deduplicate_aar_values(res_dir: Path, build_output: str) -> int:
-    """Rule 5 (AAR-Aware Deduplication): Parse duplicate resource errors against transformed Maven AARs.
-
-    Collects exact <attr> (and other duplicate value resource) names owned by the resolved AARs
-    from both the aapt2 error lines and the referenced transformed AAR values.xml files, then
-    removes ONLY those AAR-owned entries from the app's res/values*/*.xml — preserving 100% of
-    app-owned custom <attr> definitions.
-    """
-    if not res_dir.is_dir():
+    """Remove default attr definitions, preserving references, qualifiers and unrelated values."""
+    names = _attribute_conflicts(build_output)
+    if not names:
         return 0
-
-    dup_re = re.compile(r"Duplicate value for resource '([^/']+)/([^']+)'")
-    aar_xml_re = re.compile(r"(/\S+/transformed/\S+/res/values[^:\s]*\.xml)")
-
-    # Map resource_type -> set of colliding names
-    colliding: dict[str, set[str]] = {}
-    for m in dup_re.finditer(build_output):
-        rtype, rname = m.group(1), m.group(2)
-        colliding.setdefault(rtype, set()).add(rname)
-
-    # Also harvest all <attr name="..."> from any transformed AAR values.xml cited in the error
-    aar_xml_paths = sorted(set(aar_xml_re.findall(build_output)))
-    for xp in aar_xml_paths:
-        p = Path(xp)
-        if not p.is_file():
-            continue
+    changed = 0
+    for path in sorted(res_dir.glob("values/*.xml")):
         try:
-            root = ET.parse(p).getroot()
+            tree = ET.parse(path)
         except ET.ParseError:
             continue
-        for child in root:
-            if child.tag == "attr" and "name" in child.attrib:
-                colliding.setdefault("attr", set()).add(child.attrib["name"])
-            elif child.tag == "declare-styleable":
-                for sub in child:
-                    if sub.tag == "attr" and "name" in sub.attrib and not sub.attrib["name"].startswith("android:"):
-                        colliding.setdefault("attr", set()).add(sub.attrib["name"])
-
-    if not colliding:
-        return 0
-
-    removed = 0
-    for val_file in list(res_dir.glob("values*/*.xml")):
-        try:
-            tree = ET.parse(val_file)
-            root = tree.getroot()
-        except ET.ParseError:
-            continue
+        root = tree.getroot()
         if root.tag != "resources":
             continue
-        changed = False
-        for child in list(root):
-            tag = child.tag
-            name = child.attrib.get("name", "")
-            rtype = child.attrib.get("type", tag) if tag == "item" else tag
-            if name and name in colliding.get(rtype, set()):
-                root.remove(child)
-                changed = True
-                removed += 1
-        if changed:
-            if len(root) == 0:
-                val_file.unlink()
+        before = changed
+        for elem in list(root):
+            if elem.tag == "declare-styleable":
+                for attr in elem.findall("attr"):
+                    name = attr.get("name")
+                    if name in names and (len(attr) or "format" in attr.attrib):
+                        # Keep R.styleable indexes even when the AAR supplies the definition.
+                        attr.clear()
+                        attr.set("name", name)
+                        changed += 1
+            elif (elem.tag == "attr" or (elem.tag == "item" and elem.get("type") == "attr")) and elem.get("name") in names:
+                root.remove(elem)
+                changed += 1
+        if changed > before:
+            if len(root):
+                tree.write(path, encoding="utf-8", xml_declaration=True)
             else:
-                tree.write(val_file, encoding="utf-8", xml_declaration=True)
-    return removed
+                path.unlink()
+    return changed
 
 
 def stabilize_project(
@@ -818,13 +804,15 @@ def stabilize_project(
     app_package = parse_manifest_package(manifest_path)
     if not app_package:
         app_package = parse_manifest_package(decoded_dir / "AndroidManifest.xml")
-    if not app_package:
-        app_package = "com.redexter.reconstructed"
+    if not re.fullmatch(r"[a-zA-Z_]\w*(?:\.[a-zA-Z_]\w*)+", app_package):
+        raise ValueError("Missing or invalid Android package name")
 
     installed_max_sdk = detect_installed_max_sdk(toolchain)
     min_sdk, target_sdk, compile_sdk = parse_apktool_sdk_info(decoded_dir, installed_max_sdk)
     actions.append(f"detected package={app_package}, sdk=({min_sdk}/{target_sdk}/{compile_sdk})")
 
+    if target_sdk > compile_sdk:
+        actions.append(f"target SDK {target_sdk} exceeds installed compile SDK {compile_sdk}")
     # Stabilize Gradle build files & wrapper
     _write_stabilized_gradle_files(work_dir, app_package, compile_sdk, min_sdk, target_sdk)
     raw_manifest = ET.parse(manifest_path).getroot()
@@ -841,6 +829,9 @@ def stabilize_project(
         actions.append("synced Gradle 8.10.2 wrapper")
     ensure_local_properties(work_dir, toolchain)
 
+    # Raise the diagnostic ceiling to expose progress on large projects.
+    with (work_dir / "app/build.gradle").open("a") as stream:
+        stream.write("\ntasks.withType(JavaCompile).configureEach { options.compilerArgs += ['-Xmaxerrs', '2000'] }\n")
     # Clean manifest package= attribute for AGP 8+
     if _clean_manifest_package_attr(manifest_path):
         actions.append("cleaned package/compileSdkVersion attrs from AndroidManifest.xml")
@@ -873,8 +864,8 @@ def stabilize_project(
         if stub_count:
             actions.append(f"removed {stub_count} D8 android.* framework stubs")
 
-    # Restore Kotlin component method names where JADX inferred duplicate getters.
-    for path in (work_dir / "app/src/main/java" / app_package.replace(".", "/")).rglob("*.java"):
+    # Retained libraries can have the same JADX getter aliases as app code.
+    for path in (work_dir / "app/src/main/java").rglob("*.java"):
         original = path.read_text()
         updated = re.sub(r"(renamed from: (component[0-9]+), reason: from getter \*/\s+public final [^\n(]+? )get\w+(?=\(\))",
                          r"\1\2", original)
@@ -883,7 +874,10 @@ def stabilize_project(
         if " $VALUES = $values();" in updated:
             rel = path.relative_to(work_dir / "app/src/main/java").with_suffix(".smali")
             for smali_file in decoded_dir.glob(f"smali*/{rel}"):
-                updated = restore_enum(updated, path.stem, smali_file.read_text())
+                try:
+                    updated = restore_enum(updated, path.stem, smali_file.read_text())
+                except ValueError as error:
+                    actions.append(f"left uncertain enum unchanged: {error}")
         if updated != original:
             path.write_text(updated)
             actions.append(f"restored decompiled names in {path.name}")
@@ -908,8 +902,9 @@ def stabilize_project(
     if kt_fixes:
         actions.append(f"rewrote {kt_fixes} Kotlin synthetic $default calls across {kt_files} files (Rule 14)")
 
-    # Rule 8: Reconstruct <declare-styleable> from app R.java when no Maven AARs supply styleables
-    if not prune_report.injected_coordinates:
+    # Java-only libraries cannot provide Android styleables.
+    if not any(c.startswith(("androidx.", "com.google.android.material:"))
+               for c in prune_report.injected_coordinates):
         styleables_restored = _restore_declare_styleables_from_r_java(
             work_dir / "app/src/main/java", work_dir / "app/src/main/res", app_package
         )
@@ -932,6 +927,12 @@ def stabilize_project(
             )
             gpath.write_text(gtxt, encoding="utf-8")
             actions.append("injected androidx.databinding:viewbinding:8.7.3")
+
+    from redexter.stages.recovery import restore_payload, recover_ids, repair_locals
+    actions.extend(restore_payload(work_dir, decoded_dir))
+    actions.extend(repair_locals(java_root_dir))
+    known_ids = recover_ids(java_root_dir, work_dir / "app/src/main/res", app_package, decoded_dir)
+    actions.append(f"recovered {known_ids} programmatic resource IDs")
 
     # Rule 10: Preserve custom BuildConfig fields before removing decompiled BuildConfig.java
     bc_fields = _preserve_custom_buildconfig_fields(
@@ -991,29 +992,68 @@ def stabilize_project(
     )
 
     if run_builds:
-        logs_dir = work_dir.parent / "logs_deterministic"
+        build_stabilized(report, toolchain)
+    return report
+
+
+def build_stabilized(report: StabilizationReport, toolchain: Toolchain, *, resources_only=False):
+    work_dir, actions = report.work_dir, report.actions
+    logs_dir = work_dir.parent / "logs_deterministic"
+    report.resource_build = run_gradle_task(
+        work_dir, ":app:processDebugResources", toolchain, logs_dir / "01_resources.log"
+    )
+    # AAR metadata for very new libraries can require a newer plugin than
+    # the exported wrapper supports. Retry once with bounded compatible versions.
+    failure = report.resource_build.combined_output
+    if not report.resource_build.ok and re.search(
+        r"requires Android Gradle plugin|requires libraries and applications|requires .*compileSdk", failure
+    ):
+        gradle = work_dir / "app/build.gradle"
+        original = gradle.read_text()
+        pins = ("androidx.appcompat:appcompat:1.7.0", "androidx.fragment:fragment:1.8.5",
+                "androidx.fragment:fragment-ktx:1.8.5", "com.google.android.material:material:1.12.0",
+                "androidx.lifecycle:lifecycle-runtime:2.8.7", "androidx.lifecycle:lifecycle-viewmodel:2.8.7")
+        extra = "".join(f"        force '{pin}'\n" for pin in pins)
+        gradle.write_text(original.replace("resolutionStrategy {\n", "resolutionStrategy {\n" + extra))
+        retry_build = run_gradle_task(work_dir, ":app:processDebugResources", toolchain,
+                                      logs_dir / "01_metadata.log")
+        if retry_build.ok or "Duplicate value for resource" in retry_build.combined_output:
+            actions.append("AAR compatibility retry with " + ", ".join(pins))
+            report.resource_build = retry_build
+        else:
+            gradle.write_text(original)
+            actions.append("reverted unsuccessful AAR compatibility retry")
+    # AAPT may surface previously hidden conflicts in successive batches.
+    seen = set()
+    for retry in range(1, 21):
+        result = report.resource_build
+        if result.ok or result.exit_code == 124:
+            break
+        conflicts = frozenset(_attribute_conflicts(result.combined_output))
+        if not conflicts:
+            break
+        if conflicts in seen:
+            actions.append("resource retry stopped: repeated conflict set")
+            break
+        seen.add(conflicts)
+        deduped = _deduplicate_aar_values(work_dir / "app/src/main/res", result.combined_output)
+        if not deduped:
+            actions.append("resource retry stopped: no matching local definitions")
+            break
+        actions.append(dict(rule="resource_conflicts", retry=retry, names=sorted(conflicts), changed=deduped))
         report.resource_build = run_gradle_task(
-            work_dir, ":app:processDebugResources", toolchain, logs_dir / "01_resources.log"
+            work_dir, ":app:processDebugResources", toolchain, logs_dir / f"01_retry{retry}.log"
         )
-        # Each retry can reveal a collision previously masked by a failed merge.
-        for retry in range(3):
-            output = report.resource_build.combined_output
-            if report.resource_build.ok or "Duplicate value for resource" not in output:
-                break
-            deduped = _deduplicate_aar_values(work_dir / "app/src/main/res", output)
-            if not deduped:
-                break
-            actions.append(f"deduplicated {deduped} AAR-colliding values entries")
-            report.resource_build = run_gradle_task(
-                work_dir, ":app:processDebugResources", toolchain, logs_dir / f"01_retry{retry+1}.log"
+    else:
+        if not report.resource_build.ok:
+            actions.append("resource retry limit reached")
+    if report.resource_build.ok and not resources_only:
+        report.javac_build = run_gradle_task(
+            work_dir, ":app:compileDebugJavaWithJavac", toolchain, logs_dir / "02_javac.log"
+        )
+        if report.javac_build.ok:
+            report.assemble_build = run_gradle_task(
+                work_dir, ":app:assembleDebug", toolchain, logs_dir / "03_assemble.log"
             )
-        if report.resource_build.ok:
-            report.javac_build = run_gradle_task(
-                work_dir, ":app:compileDebugJavaWithJavac", toolchain, logs_dir / "02_javac.log"
-            )
-            if report.javac_build.ok:
-                report.assemble_build = run_gradle_task(
-                    work_dir, ":app:assembleDebug", toolchain, logs_dir / "03_assemble.log"
-                )
 
     return report

@@ -86,10 +86,22 @@ def infer(request):
 
 def chat_infer(payload):
     """Multi-tool agent chat turn: takes {'messages': [...]} and returns {'text', 'input_tokens', 'output_tokens'}."""
-    messages = payload["messages"]
-    prompt = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
-    inputs = tokenizer(prompt, add_special_tokens=False, return_tensors="pt")
-    size = int(inputs.input_ids.shape[1])
+    messages = [dict(x) for x in payload["messages"]]
+    # Preserve the policy and latest compiler observation. Drop whole old turns first.
+    while True:
+        prompt = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+        inputs = tokenizer(prompt, add_special_tokens=False, return_tensors="pt")
+        size = int(inputs.input_ids.shape[1])
+        if size <= metadata["max_input"] or len(messages) < 4:
+            break
+        messages = messages[:1] + messages[3:]
+    if size > metadata["max_input"] and len(messages) >= 2:
+        tokens = tokenizer.encode(messages[-1]["content"], add_special_tokens=False)
+        messages = [messages[0], {"role": "user", "content": tokenizer.decode(tokens[:3400]) +
+                    "\n[context shortened, use read_file]\n" + tokenizer.decode(tokens[-2400:])}]
+        prompt = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+        inputs = tokenizer(prompt, add_special_tokens=False, return_tensors="pt")
+        size = int(inputs.input_ids.shape[1])
     if size > metadata["max_input"]:
         return dict(text='{"tool": "compile"}', input_tokens=size, output_tokens=0, error="prompt_exceeds_max_input")
     inputs = inputs.to("cuda:0")

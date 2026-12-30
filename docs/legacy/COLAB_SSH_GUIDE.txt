@@ -5,7 +5,7 @@ GOOGLE COLAB SSH CONNECTION GUIDE (Linux / ReDexter Setup)
 1. COLAB CLI LOCATION ON THIS MACHINE
 --------------------------------------------------------------------------------
 Installed binary:
-  /home/abdullah/.local/bin/colab
+  ~/.local/bin/colab
 
 If `colab` is not found in your terminal, add it to PATH:
   export PATH="$HOME/.local/bin:$PATH"
@@ -83,7 +83,7 @@ Add these lines to ~/.ssh/config:
 
   Host colab-runtime
       User root
-      ProxyCommand /home/abdullah/.local/bin/colab ssh --proxy-mode -s my-session
+      ProxyCommand ~/.local/bin/colab ssh --proxy-mode -s my-session
       StrictHostKeyChecking no
       UserKnownHostsFile /dev/null
 

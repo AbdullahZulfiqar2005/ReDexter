@@ -33,6 +33,7 @@ class AppRunSnapshot:
     screenshot_path: str = ""
     seconds: float = 0.0
     notes: str = ""
+    observations: dict[str, str] = field(default_factory=dict)
 
 
 @dataclass
@@ -44,9 +45,10 @@ class BehaviorComparison:
     rebuilt: AppRunSnapshot
     launch_match: bool
     zero_crashes_rebuilt: bool
-    ui_text_overlap_ratio: float
+    ui_text_overlap_ratio: float | None
     checks: dict[str, bool] = field(default_factory=dict)
     passed: bool = False
+    functional_status: str = "not_measured"
 
 
 def verify_dedicated_emulator(toolchain: Toolchain, serial: str = REQUIRED_SERIAL, expected_avd: str = REQUIRED_AVD) -> str:
@@ -76,6 +78,32 @@ def _extract_visible_texts(xml_text: str) -> list[str]:
     return texts
 
 
+def _scenario(adb, package, steps, capture):
+    """Tap by unique view ID and compare observed values on two clean installs."""
+    results = {}
+    for index, (tap, observe) in enumerate(steps):
+        def lookup(view):
+            tree = ET.fromstring(capture())
+            nodes = [n for n in tree.iter("node") if n.get("resource-id") == f"{package}:id/{view}"]
+            if len(nodes) != 1:
+                raise ValueError("missing or ambiguous control")
+            return nodes[0]
+        try:
+            if tap:
+                bounds = lookup(tap).get("bounds", "")
+                left, top, right, bottom = map(int, re.findall(r"\d+", bounds))
+                subprocess.run([*adb, "shell", "input", "tap", str((left+right)//2), str((top+bottom)//2)],
+                               timeout=15, check=True)
+                time.sleep(0.5)
+            value = lookup(observe).get("text", "")
+            if not value:
+                break
+            results[f"{index}:{observe}"] = value
+        except (ValueError, ET.ParseError, subprocess.SubprocessError):
+            break
+    return results
+
+
 def _run_single_apk(
     *,
     apk_path: Path,
@@ -85,6 +113,7 @@ def _run_single_apk(
     toolchain: Toolchain,
     serial: str = REQUIRED_SERIAL,
     post_launch_actions: list[list[str]] | None = None,
+    scenario: list[tuple[str, str]] | None = None,
 ) -> AppRunSnapshot:
     t0 = time.monotonic()
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -120,10 +149,23 @@ def _run_single_apk(
     # Dump UI hierarchy XML & screenshot
     xml_remote = f"/sdcard/redexter_{label}.xml"
     png_remote = f"/sdcard/redexter_{label}.png"
-    subprocess.run([*adb, "shell", "uiautomator", "dump", xml_remote], capture_output=True, text=True, timeout=30)
-    xml_proc = subprocess.run([*adb, "shell", "cat", xml_remote], capture_output=True, text=True, timeout=20)
+    def capture():
+        subprocess.run([*adb, "shell", "rm", "-f", xml_remote], capture_output=True, timeout=10)
+        dump = subprocess.run([*adb, "shell", "uiautomator", "dump", xml_remote],
+                              capture_output=True, text=True, timeout=30)
+        data = subprocess.run([*adb, "shell", "cat", xml_remote], capture_output=True,
+                              text=True, timeout=20)
+        return data.stdout if not dump.returncode and not data.returncode else ""
+
+    xml_text = capture()
+    try:
+        foreground = any(n.get("package") == package for n in ET.fromstring(xml_text).iter("node"))
+    except ET.ParseError:
+        foreground = False
+    launched = launched and foreground
+    observations = _scenario(adb, package, scenario or [], capture) if launched else {}
     xml_local = out_dir / f"{label}.xml"
-    xml_local.write_text(xml_proc.stdout, encoding="utf-8")
+    xml_local.write_text(xml_text, encoding="utf-8")
 
     subprocess.run([*adb, "shell", "screencap", "-p", png_remote], capture_output=True, text=True, timeout=20)
     png_local = out_dir / f"{label}.png"
@@ -145,7 +187,7 @@ def _run_single_apk(
         installed=installed,
         launched=launched,
         fatal_exceptions=fatals[:20],
-        visible_texts=_extract_visible_texts(xml_proc.stdout),
+        visible_texts=_extract_visible_texts(xml_text), observations=observations,
         ui_xml_path=str(xml_local),
         screenshot_path=str(png_local) if png_local.is_file() else "",
         seconds=round(time.monotonic() - t0, 2),
@@ -161,16 +203,19 @@ def compare_apk_behavior(
     out_dir: Path,
     toolchain: Toolchain,
     post_launch_actions: list[list[str]] | None = None,
+    scenario: list[tuple[str, str]] | None = None,
 ) -> BehaviorComparison:
     """Compare original vs rebuilt APK on dedicated redexter28 (emulator-5580)."""
     avd = verify_dedicated_emulator(toolchain)
+    if scenario is None and package == "com.redexter.counter":
+        scenario = [("", "text_count"), ("button_increment", "text_count"), ("button_reset", "text_count")]
     orig_snap = _run_single_apk(
         apk_path=original_apk,
         package=package,
         label="original",
         out_dir=out_dir,
         toolchain=toolchain,
-        post_launch_actions=post_launch_actions,
+        post_launch_actions=post_launch_actions, scenario=scenario,
     )
     reb_snap = _run_single_apk(
         apk_path=rebuilt_apk,
@@ -178,21 +223,32 @@ def compare_apk_behavior(
         label="rebuilt",
         out_dir=out_dir,
         toolchain=toolchain,
-        post_launch_actions=post_launch_actions,
+        post_launch_actions=post_launch_actions, scenario=scenario,
     )
 
     orig_set = set(orig_snap.visible_texts)
     reb_set = set(reb_snap.visible_texts)
-    overlap = (len(orig_set & reb_set) / len(orig_set)) if orig_set else (1.0 if not reb_set else 0.0)
+    overlap = len(orig_set & reb_set) / len(orig_set) if orig_set and reb_set else None
 
     launch_match = orig_snap.launched and reb_snap.launched
     zero_crashes = len(reb_snap.fatal_exceptions) == 0
     checks = {
+        "original_healthy": orig_snap.installed and not orig_snap.fatal_exceptions,
+        "ui_evidence_available": overlap is not None,
         "rebuilt_installed": reb_snap.installed,
         "rebuilt_launched": reb_snap.launched,
         "zero_fatal_exceptions": zero_crashes,
-        "ui_text_overlap_ge_80pct": overlap >= 0.8,
+        "ui_text_overlap_ge_80pct": overlap is not None and overlap >= 0.8,
     }
+    functional_status = "not_measured"
+    if scenario:
+        if len(orig_snap.observations) != len(scenario):
+            functional_status = "blocked"
+        elif orig_snap.observations != reb_snap.observations or not zero_crashes or not launch_match:
+            functional_status = "failed"
+        else:
+            functional_status = "passed"
+        checks["functional_scenario"] = functional_status == "passed"
     passed = all(checks.values()) and launch_match
 
     comp = BehaviorComparison(
@@ -203,9 +259,9 @@ def compare_apk_behavior(
         rebuilt=reb_snap,
         launch_match=launch_match,
         zero_crashes_rebuilt=zero_crashes,
-        ui_text_overlap_ratio=round(overlap, 3),
+        ui_text_overlap_ratio=round(overlap, 3) if overlap is not None else None,
         checks=checks,
-        passed=passed,
+        passed=passed, functional_status=functional_status,
     )
     (out_dir / "behavior_report.json").write_text(json.dumps(asdict(comp), indent=2) + "\n", encoding="utf-8")
     return comp

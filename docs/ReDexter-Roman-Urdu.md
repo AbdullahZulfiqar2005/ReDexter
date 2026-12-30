@@ -23,7 +23,7 @@ ReDexter Python ka program hai jo terminal se chalta hai. Yeh in tools ko order 
 ### Project ki bunyaad
 
 - [README.md](../README.md) GitHub ka pehla safha. Diagram, installation, commands aur preliminary results. Is ki example commands alag runs ki hain. Counter ka input khud banana hai aur converter ka v5 folder fresh clone mein nahi milta.
-- [PROGRESS.md](../PROGRESS.md) Experiment diary. Har phase mein kya bana aur kya atka. Neeche purane next steps bhi hain. Kisi claim ko specific run log se milao.
+- [PROGRESS.md](legacy/PROGRESS.md) Experiment diary. Har phase mein kya bana aur kya atka. Neeche purane next steps bhi hain. Kisi claim ko specific run log se milao.
 - [pyproject.toml](../pyproject.toml) Python 3.10+, Tree-sitter, Java grammar, development ke liye pytest aur package banane ki settings. Isi mein terminal ka `redexter` naam Python ke `cli.main` se jurta hai. Package description filhaal PROGRESS se aati hai.
 - [.gitignore](../.gitignore) Git ko batati hai ke local tools, APK, runs, build output, private plans aur caches chhor de. Isi liye tumhari machine aur GitHub ki files alag dikhengi.
 - [LICENSE](../LICENSE) ReDexter ka MIT license aur copyright notice. Har benchmark app ka apna license manifests mein alag likha hai.

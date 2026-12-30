@@ -6,7 +6,7 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from redexter.analysis.java_parser import JavaMethodInfo, parse_java_file
+from redexter.analysis.java_parser import JavaMethodInfo, parse_java_source
 from redexter.analysis.smali_aligner import SmaliMethodBlock
 
 
@@ -24,18 +24,27 @@ class ValidationResult:
     warnings: list[str] = field(default_factory=list)
 
 
-def _extract_method_body(method_source: str) -> str:
-    start = method_source.find("{")
-    end = method_source.rfind("}")
-    if start == -1 or end == -1 or end <= start:
-        return ""
-    return method_source[start + 1 : end].strip()
+# A comment-looking sequence in an annotation string is part of the signature.
+_JAVA_LITERAL_OR_COMMENT = re.compile(
+    r'"""[\s\S]*?"""|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|//[^\n]*|/\*[\s\S]*?\*/'
+)
 
 
-def _strip_comments(code: str) -> str:
-    code = re.sub(r"/\*.*?\*/", "", code, flags=re.S)
-    code = re.sub(r"//.*", "", code)
-    return code.strip()
+def _method_parts(source: str) -> tuple[list[str], str]:
+    # Preserve spaces and punctuation in literals. Array-valued annotations can
+    # contain braces before the actual method body.
+    code = _JAVA_LITERAL_OR_COMMENT.sub(
+        lambda m: " " if m[0].startswith("/") else m[0], source)
+    tokens = re.compile(_JAVA_LITERAL_OR_COMMENT.pattern + r"|[\w$]+|[^\s\w]")
+    header = []
+    depth = 0
+    for m in tokens.finditer(code):
+        token = m[0]
+        if token == "{" and depth == 0:
+            return header, code[m.end():code.rfind("}")].strip()
+        depth += (token == "(") - (token == ")")
+        header.append(token)
+    return header, ""
 
 
 def _smali_invoked_method_names(smali_block: SmaliMethodBlock) -> set[str]:
@@ -90,27 +99,27 @@ def validate_candidate_patch(
         return ValidationResult(accepted=False, reasons=reasons, warnings=warnings)
 
     # 2. Parse patched file with Tree-sitter to confirm method still exists with same signature
-    if tmp_path is not None:
-        tmp_path.write_text(patched_file_text, encoding="utf-8")
-        patched_summary = parse_java_file(tmp_path)
-        matching = [
-            m
-            for m in patched_summary.methods
-            if m.class_fqn == target_method.class_fqn
-            and m.name == target_method.name
-            and m.param_types == target_method.param_types
-            and m.return_type == target_method.return_type
-        ]
-        if not matching:
-            reasons.append("signature_changed_or_removed: target method signature no longer matches")
-            return ValidationResult(accepted=False, reasons=reasons, warnings=warnings)
-        patched_method = matching[0]
-        patched_invocations = set(patched_method.invoked_methods)
-    else:
-        patched_invocations = set(re.findall(r"\b([A-Za-z_]\w*)\s*\(", new_method_src))
+    patched_summary = parse_java_source(patched_bytes, target_method.file_path)
+    matching = [m for m in patched_summary.methods
+                if m.start_byte == target_method.start_byte
+                and m.end_byte == len(patched_bytes) - len(suffix)
+                and m.class_fqn == target_method.class_fqn
+                and m.name == target_method.name
+                and m.param_types == target_method.param_types
+                and m.return_type == target_method.return_type]
+    old_header, orig_body = _method_parts(target_method.source_text)
+    new_header, new_body = _method_parts(new_method_src)
+    if not matching or old_header != new_header:
+        return ValidationResult(False, ["signature_changed_or_removed"])
+    patched_invocations = set(matching[0].invoked_methods)
 
-    orig_body = _strip_comments(_extract_method_body(target_method.source_text))
-    new_body = _strip_comments(_extract_method_body(new_method_src))
+    # An empty replacement can leave an otherwise valid method with a hollow
+    # API-level branch. Comments and braces in literals are not Java statements.
+    def empty_blocks(body):
+        stripped = _JAVA_LITERAL_OR_COMMENT.sub("literal", body)
+        return len(re.findall(r"\{\s*\}", stripped))
+    if empty_blocks(new_body) > empty_blocks(orig_body):
+        reasons.append("new_empty_block")
 
     # 3. Reject emptied method body if original had statements
     if orig_body and not new_body:
@@ -119,6 +128,10 @@ def validate_candidate_patch(
     # 4. Reject placeholder / stub returns when original body wasn't already that trivial stub
     new_stmts = [s.strip() for s in new_body.split(";") if s.strip()]
     orig_stmts = [s.strip() for s in orig_body.split(";") if s.strip()]
+    if new_body != orig_body and re.fullmatch(
+        r'return\s+(?:true|false|null|[-+]?\d+(?:\.\d+)?[fFdDlL]?|"(?:[^"\\]|\\.)*")\s*;', new_body
+    ):
+        reasons.append("placeholder_stub: constant replacement")
     if len(new_stmts) == 1 and len(orig_stmts) > 1:
         for pat in _PLACEHOLDER_PATTERNS:
             if pat.search(new_body):

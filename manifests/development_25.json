@@ -1,0 +1,127 @@
+[
+  {
+    "app_id": "opencalculator",
+    "apk": "inputs/opencalculator.apk",
+    "sha256": "2642613868a8a80f0ce963a4863bc153e7281b97b3bbdf36ca92a99dded7134a"
+  },
+  {
+    "app_id": "unitconverterultimate",
+    "apk": "inputs/unitconverterultimate.apk",
+    "sha256": "2569924fcb71d96699f48cbc06620bb5708b88b36624df72c4badb7a2c6ebbcb"
+  },
+  {
+    "app_id": "tsukanov_counter",
+    "apk": "inputs/tsukanov_counter.apk",
+    "sha256": "50f28e97d046a5567a2f42fd2e46d387217ddc7f99c91ff21fbb5413cc23e779"
+  },
+  {
+    "app_id": "notepad",
+    "apk": "inputs/notepad.apk",
+    "sha256": "0d79884020f2a09e0787282e345d7e8808826e0fb09135f620007015b30630b0"
+  },
+  {
+    "app_id": "deskclock",
+    "apk": "inputs/deskclock.apk",
+    "sha256": "77ff5df28f7ac038df3b47adfe5a1ef2305f4a7c3d4b8ddb4ddf134c514abfab"
+  },
+  {
+    "app_id": "rpn",
+    "apk": "inputs/eval/rpn.apk",
+    "sha256": "52e1f234710ebdf087e6760d0a0e4ff5d969f142b44ab61d1ce05ff526bd2bda"
+  },
+  {
+    "app_id": "suntimeswidget",
+    "apk": "inputs/eval/suntimeswidget.apk",
+    "sha256": "e740195eb74ff087e258660e0dab4430cb4fe5e4895c86c0c0a305e7e6073a69"
+  },
+  {
+    "app_id": "gurgle",
+    "apk": "inputs/eval/gurgle.apk",
+    "sha256": "2b0d402c23280b886dceace51e713ed577e1ec544ca7c2cafd72ac648158a253"
+  },
+  {
+    "app_id": "org_solovyev_android_calculator",
+    "apk": "inputs/eval/org_solovyev_android_calculator.apk",
+    "sha256": "b11ac882806116f6c0628fab67bf5e47af162dde293e825b5fd0e307d281fc00"
+  },
+  {
+    "app_id": "currency",
+    "apk": "inputs/eval/currency.apk",
+    "sha256": "fb2583289e09bea7f1c8c3ed742db3a118769f7dc9df312adcb88a3d198a21aa"
+  },
+  {
+    "app_id": "diary",
+    "apk": "inputs/eval/diary.apk",
+    "sha256": "979e8cd8702ab5c0440c2cd094de0d6bdf109632857002966e62af5e9add93ef"
+  },
+  {
+    "app_id": "editor",
+    "apk": "inputs/eval/editor.apk",
+    "sha256": "343d17e11d0914e1a7708df2781580a0413e52501c0a41d91f7ef725d9615fe9"
+  },
+  {
+    "app_id": "siggen",
+    "apk": "inputs/eval/siggen.apk",
+    "sha256": "e2cad1884047d80856141432169baaf9313722188ef5881e9c2a15d78b1d3601"
+  },
+  {
+    "app_id": "activitydiary",
+    "apk": "inputs/eval/activitydiary.apk",
+    "sha256": "9523b54582c144a97e6bcf4a446659d10c3dd5479f329dd45e314786f19e741f"
+  },
+  {
+    "app_id": "privacyfriendlyintervaltimer",
+    "apk": "inputs/eval/privacyfriendlyintervaltimer.apk",
+    "sha256": "df8b55fbf5cd2e31a2cba93d641f4f8bd7988c4ea9cd2cf7c2d0317b945da847"
+  },
+  {
+    "app_id": "privacyfriendlytapemeasure",
+    "apk": "inputs/eval/privacyfriendlytapemeasure.apk",
+    "sha256": "2f7a7daa7b3c5211f84143929e5cca7d7f77ae30bf7516a9b711e62f98f73f1d"
+  },
+  {
+    "app_id": "it_feio_android_omninotes_foss",
+    "apk": "inputs/eval/it_feio_android_omninotes_foss.apk",
+    "sha256": "394cb0dc5ea11d5913ffab9ed39a99fb76ed1c785610d044128bc7d7b14c5cda"
+  },
+  {
+    "app_id": "notes",
+    "apk": "inputs/eval/notes.apk",
+    "sha256": "b2846e1055b655b7d877dde8a0584c15fb45a200cb29e17bc0c22e7d188cdc53"
+  },
+  {
+    "app_id": "privacyfriendlynotes",
+    "apk": "inputs/eval/privacyfriendlynotes.apk",
+    "sha256": "71e874f45fa4655f14296fce13791a82f994ea9bc26699f433383f0b4d334037"
+  },
+  {
+    "app_id": "vanilla",
+    "apk": "inputs/eval/vanilla.apk",
+    "sha256": "0150f08387032ed3d5a5952dbe13646bff2878f01c2c9267e6dc32ecb8747003"
+  },
+  {
+    "app_id": "bouncy_pinball",
+    "apk": "inputs/realworld_unseen/bouncy_pinball.apk",
+    "sha256": "ffda0d9cb0b1b2aa58be9559dda891c4fa24391bc481d297a8e3d96c31f62721"
+  },
+  {
+    "app_id": "lexica",
+    "apk": "inputs/realworld_unseen/lexica.apk",
+    "sha256": "255d26352ab1247c42736402af15e3ad4ec33951ac385817666a67dcc5c0f858"
+  },
+  {
+    "app_id": "opencamera",
+    "apk": "inputs/realworld_unseen/opencamera.apk",
+    "sha256": "4a9c6d8c98d536e8858bb15c15aa405124e4190a23fe641e6e53cbeb35a930d9"
+  },
+  {
+    "app_id": "pf_2048",
+    "apk": "inputs/realworld_unseen/pf_2048.apk",
+    "sha256": "02c799d3d582669daf2acf920093c68d2933f60aa937bb72fa2a805557233fe8"
+  },
+  {
+    "app_id": "simple_flashlight",
+    "apk": "inputs/realworld_unseen/simple_flashlight.apk",
+    "sha256": "b4cd07c40a3d5711461670a2f460a1447acf3836c0e90471b7ba5c8b4c2f9bb3"
+  }
+]

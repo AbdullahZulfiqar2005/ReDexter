@@ -2,7 +2,7 @@
 name = "redexter"
 version = "0.1.0"
 description = "Smali-Guided Agentic Reconstruction of Buildable Android Applications"
-readme = "PROGRESS.md"
+readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
     "tree-sitter>=0.23.0",

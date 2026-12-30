@@ -69,6 +69,10 @@ class RepairRunReport:
 _SYNTAX_ERROR_MARKERS = (
     "illegal start of expression",
     "illegal start of type",
+    "enum constant expected here",
+    "case, default, or '}' expected",
+    "'{' expected",
+    "';' expected",
     "; expected",
     ": expected",
     "<identifier> expected",
@@ -92,11 +96,15 @@ def _fuzzy_replace_snippet(haystack: str, old_snip: str, new_snip: str) -> str |
     """Replace old_snip in haystack with exact match first, then indentation-tolerant line match."""
     if not old_snip:
         return None
+    if haystack.count(old_snip) > 1:
+        return None
     if old_snip in haystack:
         return haystack.replace(old_snip, new_snip, 1)
 
     cleaned_old = _strip_line_num_prefix(old_snip)
     cleaned_new = _strip_line_num_prefix(new_snip)
+    if not cleaned_old or haystack.count(cleaned_old) > 1:
+        return None
     if cleaned_old in haystack:
         return haystack.replace(cleaned_old, cleaned_new, 1)
 
@@ -107,6 +115,7 @@ def _fuzzy_replace_snippet(haystack: str, old_snip: str, new_snip: str) -> str |
     hay_lines = haystack.splitlines(keepends=True)
     n = len(hay_lines)
     m = len(old_lines)
+    candidate = None
     for i in range(n):
         if hay_lines[i].strip() != old_lines[0]:
             continue
@@ -131,8 +140,10 @@ def _fuzzy_replace_snippet(haystack: str, old_snip: str, new_snip: str) -> str |
             reindented = "\n".join((indent + ln.lstrip()) if ln.strip() else "" for ln in new_lines)
             if hay_lines[matched_indices[-1]].endswith("\n"):
                 reindented += "\n"
-            return "".join(hay_lines[:i]) + reindented + "".join(hay_lines[matched_indices[-1] + 1 :])
-    return None
+            if candidate is not None:
+                return None
+            candidate = "".join(hay_lines[:i]) + reindented + "".join(hay_lines[matched_indices[-1] + 1 :])
+    return candidate
 
 
 def apply_file_snippet_patch(file_text: str, replacement_text: str) -> str | None:
@@ -532,7 +543,7 @@ def run_repair_loop(
         after_syntax = _count_syntax_errors(cand_diags)
         syntax_phase_progress = (before_syntax > 0 and after_syntax < before_syntax)
 
-        if cand_build.ok or syntax_phase_progress or (cand_diags and len(cand_diags) < len(diagnostics)):
+        if cand_build.ok or (cand_build.exit_code != 124 and cand_diags and (syntax_phase_progress or len(cand_diags) < len(diagnostics))):
             target_file.write_text(patched_text, encoding="utf-8")
             applied_request_ids.add(req.request_id)
             initial_build = None

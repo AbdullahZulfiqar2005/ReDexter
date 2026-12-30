@@ -1,7 +1,7 @@
 ================================================================================
 REDEXTER — CURRENT CAPABILITIES & HONEST STATUS
 ================================================================================
-Repository: /home/abdullah/Preparation/ReDexter (GitHub: AbdullahZulfiqar2005/ReDexter)
+Repository: ReDexter (GitHub: AbdullahZulfiqar2005/ReDexter)
 Python Env: .venv/bin/redexter  |  Unit Tests: 22/22 passing (.venv/bin/pytest -q)
 
 

@@ -30,3 +30,24 @@ ANTIGRAVITY_HANDOFF.md
 .DS_Store
 Thumbs.db
 *.swp
+
+# Local Android inputs, credentials and private research exports
+/inputs/
+*.apk
+*.aab
+*.apks
+*.xapk
+*.jks
+*.keystore
+*.p12
+*.pem
+.env
+.env.*
+!.env.example
+/.aws/
+/.agents/
+/.codex/
+/reports*.zip
+/docs/research/MORNING_REPORT.*
+/docs/research/evidence.csv
+/docs/research/render.py

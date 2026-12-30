@@ -1,0 +1,85 @@
+{
+  "index_sha256": "d896c49a891aa577feb841726953685be9ec413efe494d29ff19ae8ecf1522d9",
+  "seed": "redexter-transfer-1/",
+  "excluded_prefixes": [
+    "ch.blinkenlights",
+    "com.apps",
+    "com.ath0",
+    "com.best",
+    "com.better",
+    "com.darkempire78",
+    "com.dozingcatsoftware",
+    "com.farmerbb",
+    "com.ferrarid",
+    "com.forrestguice",
+    "com.minar",
+    "com.nononsenseapps",
+    "com.physphil",
+    "com.redexter",
+    "com.serwylo",
+    "com.simplemobiletools",
+    "com.wbrawner",
+    "de.baumann",
+    "de.rampro",
+    "dudeofx.eval",
+    "it.feio",
+    "me.tsukanov",
+    "net.gsantner",
+    "net.sourceforge",
+    "org.billthefarmer",
+    "org.fossify",
+    "org.isoron",
+    "org.secuso",
+    "org.solovyev"
+  ],
+  "apps": [
+    {
+      "package": "com.chmouel.noisetimer",
+      "version_code": 3,
+      "sha256": "15183b0836b05c226610759250ecd4c578c0884babdc9f41d904d63b6dc4df7f",
+      "bytes": 1369045,
+      "license": "MIT",
+      "source": "https://github.com/chmouel/noise-timer"
+    },
+    {
+      "package": "me.gloeckl.fallasleep",
+      "version_code": 1,
+      "sha256": "e4aa67411164af8e07923af40c7eb7d0a58dcf2405a8b7f50c5bd410139e5647",
+      "bytes": 1872178,
+      "license": "MIT",
+      "source": "https://github.com/moritzgloeckl/FallASleep"
+    },
+    {
+      "package": "com.supernova.launcher",
+      "version_code": 35,
+      "sha256": "9ff8e214c64027452e9d59188b6afc68861c4cb32ae24233a4296a26c119bc0d",
+      "bytes": 5555537,
+      "license": "AGPL-3.0-or-later",
+      "source": "https://github.com/tanujnotes/Supernova"
+    },
+    {
+      "package": "indi.dmzz_yyhyy.lightnovelreader",
+      "version_code": 10200040,
+      "sha256": "f6c47c52a88a457b7112ededbe3f33a33096953866cb7371a2f386389e4f8ebd",
+      "bytes": 5593796,
+      "license": "Apache-2.0",
+      "source": "https://github.com/dmzz-yyhyy/LightNovelReader"
+    },
+    {
+      "package": "com.jerameeldelosreyes.bacon",
+      "version_code": 13,
+      "sha256": "3590f8b2ae4aa9d0f225387ef2234715c0ad518c5923ed0321e218689292e1ba",
+      "bytes": 30110407,
+      "license": "MIT",
+      "source": "https://github.com/jerameel/bacon"
+    },
+    {
+      "package": "com.siddharthagolu.fastlog",
+      "version_code": 10,
+      "sha256": "176910ac2c4b08d23584401b7a3e39cc119f40a5b05cfadfcfd82b9d4fab4d25",
+      "bytes": 8586714,
+      "license": "AGPL-3.0-or-later",
+      "source": "https://codeberg.org/siddharthagolu/fastlog"
+    }
+  ]
+}

@@ -57,12 +57,16 @@ def extract_apk(
             [toolchain.jadx_bin, "--export-gradle", "-d", str(raw_dir), str(apk_path)],
             capture_output=True,
             text=True,
-            env=toolchain.build_env(),
+            env=toolchain.build_env(), timeout=1200, errors="replace",
         )
         jadx_log.write_text(
             f"# EXIT_CODE: {proc.returncode}\n=== STDOUT ===\n{proc.stdout}\n=== STDERR ===\n{proc.stderr}\n",
             encoding="utf-8",
         )
+
+        # JADX can return a partial but usable export on method-level failures.
+        if not (raw_dir / "app/src/main/AndroidManifest.xml").is_file():
+            raise RuntimeError(f"JADX did not export an Android project. See {jadx_log}")
 
     if force and decoded_dir.exists():
         shutil.rmtree(decoded_dir)
@@ -74,7 +78,7 @@ def extract_apk(
             [toolchain.apktool_bin, "d", str(apk_path), "-o", str(decoded_dir)],
             capture_output=True,
             text=True,
-            env=toolchain.build_env(),
+            env=toolchain.build_env(), timeout=1200, errors="replace",
         )
         apktool_log.write_text(
             f"# EXIT_CODE: {proc.returncode}\n=== STDOUT ===\n{proc.stdout}\n=== STDERR ===\n{proc.stderr}\n",

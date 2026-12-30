@@ -12,6 +12,15 @@ from pathlib import Path
 # Mapping from META-INF/<artifact>.version filenames (or prefixes) to Maven group:artifact
 # and the decompiled Java package prefixes that belong to them.
 KNOWN_LIBRARIES: dict[str, tuple[str, list[str]]] = {
+    # APK metadata stems are internal Gradle module names, not Maven artifact IDs.
+    "androidx.databinding_baseAdapters": (
+        "androidx.databinding:databinding-adapters", ["androidx/databinding/adapters"]),
+    "androidx.databinding_library": (
+        "androidx.databinding:databinding-runtime", ["androidx/databinding"]),
+    "androidx.databinding_databindingKtx": (
+        "androidx.databinding:databinding-ktx", ["androidx/databinding/ktx"]),
+    "androidx.databinding_viewbinding": (
+        "androidx.databinding:viewbinding", ["androidx/viewbinding"]),
     "androidx.appcompat_appcompat": (
         "androidx.appcompat:appcompat",
         ["androidx/appcompat"],
@@ -132,7 +141,6 @@ PRUNABLE_SUPPORT_PREFIXES = [
     "androidx/",
     "android/support/",
     "kotlin/",
-    "kotlinx/",
     "org/intellij/lang/annotations/",
     "org/jetbrains/annotations/",
 ]
@@ -172,7 +180,7 @@ def fingerprint_apk_libraries(apk_path: Path) -> tuple[list[DetectedLibrary], li
                 continue
             stem = Path(name).stem  # e.g., androidx.appcompat_appcompat
             raw_ver = zf.read(name).decode("utf-8", errors="replace").strip()
-            if not raw_ver:
+            if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", raw_ver) or not re.fullmatch(r"[A-Za-z0-9_.-]+", stem):
                 unresolved.append(stem)
                 continue
             if stem in KNOWN_LIBRARIES:
@@ -188,7 +196,9 @@ def fingerprint_apk_libraries(apk_path: Path) -> tuple[list[DetectedLibrary], li
                             package_prefixes=prefixes,
                         )
                     )
-            elif "_" in stem and "." in stem:
+            elif stem.startswith("androidx.databinding_"):
+                unresolved.append(f"{stem}={raw_ver}")
+            elif "_" in stem and stem.startswith("androidx."):
                 # Generic AndroidX/Maven META-INF pattern: <group>_<artifact>.version
                 group, artifact = stem.rsplit("_", 1)
                 ga = f"{group}:{artifact}"
@@ -227,7 +237,11 @@ def _select_top_level_dependencies(detected: list[DetectedLibrary]) -> list[str]
         "androidx.core:core:",
         "androidx.activity:activity:",
         "androidx.fragment:fragment:",
-        "androidx.exifinterface:exifinterface:",
+        "androidx.work:work-runtime:", "androidx.sqlite:sqlite-framework:",
+        "androidx.room:room-runtime:", "androidx.room:room-ktx:", "androidx.viewpager2:viewpager2:",
+        "androidx.cardview:cardview:", "androidx.core:core-ktx:", "androidx.fragment:fragment-ktx:",
+        "androidx.activity:activity-ktx:", "androidx.preference:preference-ktx:",
+        "androidx.databinding:", "androidx.exifinterface:exifinterface:",
         "androidx.media:media:",
         "org.jetbrains.kotlin:kotlin-stdlib:",
         "com.google.code.gson:gson:",
@@ -240,7 +254,7 @@ def _select_top_level_dependencies(detected: list[DetectedLibrary]) -> list[str]
     selected: list[str] = []
     for lib in detected:
         coord = lib.coordinate
-        if any(coord.startswith(p) for p in priority_prefixes) or lib.meta_name.startswith("maven:"):
+        if any(coord.startswith(p) for p in priority_prefixes) or lib.meta_name.startswith(("maven:", "pkg:")):
             if coord not in selected:
                 selected.append(coord)
     # If none of the priority ones matched, include all detected coords
@@ -252,6 +266,36 @@ def _select_top_level_dependencies(detected: list[DetectedLibrary]) -> list[str]
 # Well-known pure-Java third-party libraries that do not always ship META-INF/*.version
 # Tuple: (marker_relative_file, package_prefix, maven_group_artifact, default_version)
 PACKAGE_FINGERPRINT_LIBRARIES: list[tuple[str, str, str, str]] = [
+    ("androidx/room/RoomDatabase.java", "androidx/room", "androidx.room:room-runtime", "2.6.1"),
+    ("androidx/viewpager2/widget/ViewPager2.java", "androidx/viewpager2", "androidx.viewpager2:viewpager2", "1.1.0"),
+    ("androidx/preference/Preference.java", "androidx/preference", "androidx.preference:preference", "1.2.1"),
+    ("androidx/cardview/widget/CardView.java", "androidx/cardview", "androidx.cardview:cardview", "1.0.0"),
+    ("androidx/core/os/BundleKt.java", "androidx/core", "androidx.core:core-ktx", "1.15.0"),
+    ("androidx/activity/ActivityViewModelLazyKt.java", "androidx/activity", "androidx.activity:activity-ktx", "1.9.3"),
+    ("androidx/fragment/app/FragmentViewModelLazyKt.java", "androidx/fragment", "androidx.fragment:fragment-ktx", "1.6.2"),
+    ("androidx/viewbinding/ViewBinding.java", "androidx/viewbinding", "androidx.databinding:viewbinding", "8.7.3"),
+    ("kotlinx/android/extensions/CacheImplementation.java", "kotlinx/android/extensions",
+     "org.jetbrains.kotlin:kotlin-android-extensions-runtime", "1.9.22"),
+    ("kotlinx/android/parcel/Parcelize.java", "kotlinx/android/parcel",
+     "org.jetbrains.kotlin:kotlin-android-extensions-runtime", "1.9.22"),
+    ("kotlinx/parcelize/Parcelize.java", "kotlinx/parcelize", "org.jetbrains.kotlin:kotlin-parcelize-runtime", "1.9.22"),
+    ("kotlinx/coroutines/Job.java", "kotlinx/coroutines", "org.jetbrains.kotlinx:kotlinx-coroutines-android", "1.7.3"),
+    ("com/google/zxing/BarcodeFormat.java", "com/google/zxing", "com.google.zxing:core", "3.4.1"),
+    ("org/jspecify/annotations/Nullable.java", "org/jspecify", "org.jspecify:jspecify", "1.0.0"),
+    ("com/google/errorprone/annotations/CanIgnoreReturnValue.java", "com/google/errorprone/annotations", "com.google.errorprone:error_prone_annotations", "2.23.0"),
+    ("com/ibm/icu/text/CharsetDetector.java", "com/ibm/icu", "com.ibm.icu:icu4j", "75.1"),
+    ("org/commonmark/Extension.java", "org/commonmark", "org.commonmark:commonmark", "0.24.0"),
+    ("org/nibor/autolink/LinkExtractor.java", "org/nibor/autolink", "org.nibor.autolink:autolink", "0.11.0"),
+    ("com/github/mikephil/charting/charts/Chart.java", "com/github/mikephil/charting", "com.github.PhilJay:MPAndroidChart", "v3.1.0"),
+    ("androidx/work/Worker.java", "androidx/work", "androidx.work:work-runtime", "2.9.1"),
+    ("androidx/sqlite/db/framework/FrameworkSQLiteDatabase.java", "androidx/sqlite", "androidx.sqlite:sqlite-framework", "2.4.0"),
+    ("androidx/databinding/ViewDataBinding.java", "androidx/databinding", "androidx.databinding:databinding-runtime", "8.7.3"),
+    ("androidx/databinding/adapters/TextViewBindingAdapter.java", "androidx/databinding/adapters", "androidx.databinding:databinding-adapters", "8.7.3"),
+    ("androidx/appcompat/app/AppCompatActivity.java", "androidx/appcompat", "androidx.appcompat:appcompat", "1.7.0"),
+    ("androidx/core/content/ContextCompat.java", "androidx/core", "androidx.core:core", "1.15.0"),
+    ("com/google/android/material/button/MaterialButton.java", "com/google/android/material", "com.google.android.material:material", "1.12.0"),
+    ("androidx/recyclerview/widget/RecyclerView.java", "androidx/recyclerview", "androidx.recyclerview:recyclerview", "1.3.2"),
+    ("androidx/constraintlayout/widget/ConstraintLayout.java", "androidx/constraintlayout", "androidx.constraintlayout:constraintlayout", "2.2.0"),
     ("okhttp3/OkHttpClient.java", "okhttp3", "com.squareup.okhttp3:okhttp", "3.8.0"),
     ("okio/Buffer.java", "okio", "com.squareup.okio:okio", "1.13.0"),
     ("retrofit2/Retrofit.java", "retrofit2", "com.squareup.retrofit2:retrofit", "2.3.0"),
@@ -270,6 +314,7 @@ PACKAGE_FINGERPRINT_LIBRARIES: list[tuple[str, str, str, str]] = [
 
 # Transitive helper trees bundled with simple-xml (stax / dtd) that conflict on Android
 EXTRA_PRUNE_WHEN_PRESENT: dict[str, list[str]] = {
+    "org.jetbrains.kotlin:kotlin-android-extensions-runtime": ["kotlinx/android/extensions", "kotlinx/android/parcel"],
     "org.simpleframework:simple-xml": ["com/bea/xml", "com/wutka/dtd", "javax/xml/stream"],
 }
 
@@ -278,7 +323,7 @@ def prune_third_party_libraries(
     project_dir: Path,
     apk_path: Path,
     app_package: str,
-    enable_maven_search: bool = True,
+    enable_maven_search: bool = False,
 ) -> PruneReport:
     """Prune verified third-party decompiled library trees and inject Maven coords."""
     java_root = project_dir / "app/src/main/java"
@@ -300,39 +345,96 @@ def prune_third_party_libraries(
                     )
                 )
 
-    # Auto Maven Central Resolver for any remaining unpruned non-app third-party packages
+    gdx = java_root / "com/badlogic/gdx"
+    version_java = gdx / "Version.java"
+    if version_java.is_file():
+        version = re.search(r'\bString VERSION = "(\d+\.\d+\.\d+)";', version_java.read_text())
+        if version and not (gdx / "backends").exists():
+            detected.append(DetectedLibrary("pkg:gdx", "com.badlogicgames.gdx:gdx", version[1], ["com/badlogic/gdx"]))
+            if (gdx / "physics/box2d/World.java").is_file():
+                detected.append(DetectedLibrary("pkg:box2d", "com.badlogicgames.gdx:gdx-box2d", version[1],
+                                                ["com/badlogic/gdx/physics/box2d"]))
+    # Resolve extensions separately. A class from the base jar does not prove
+    # that all subpackages are provided by that artifact.
+    if "org.commonmark:commonmark" in seen_ga:
+        for suffix in ("autolink", "gfm-strikethrough", "gfm-tables",
+                       "heading-anchor", "ins", "task-list-items", "yaml-front-matter"):
+            sub = suffix.removeprefix("yaml-").replace("-", "/")
+            if (java_root / "org/commonmark/ext" / sub).is_dir():
+                detected.append(DetectedLibrary("pkg:commonmark-ext", "org.commonmark:commonmark-ext-" + suffix,
+                                                "0.24.0", ["org/commonmark/ext/" + sub]))
+    # Prefer the runtime version found in the APK when recovering Room's
+    # Kotlin extension methods. This module is distinct from room-runtime.
+    room = next((lib for lib in detected if lib.group_artifact == "androidx.room:room-runtime"), None)
+    if room and "androidx.room:room-ktx" not in seen_ga and (java_root / "androidx/room/CoroutinesRoom.java").is_file():
+        detected.append(DetectedLibrary("pkg:room-ktx", "androidx.room:room-ktx", room.version, ["androidx/room"]))
+    # Search matches can be shaded jars. Keep discoveries advisory until verified.
     if enable_maven_search and java_root.is_dir():
         from redexter.stages.maven_resolver import resolve_unpruned_libraries
-        cache_path = Path(__file__).resolve().parents[2] / "manifests/maven_cache.json"
-        for mc in resolve_unpruned_libraries(java_root, app_package, cache_path=cache_path):
-            ga = f"{mc.group_id}:{mc.artifact_id}"
-            if ga not in seen_ga:
-                seen_ga.add(ga)
-                detected.append(
-                    DetectedLibrary(
-                        meta_name=f"maven:{mc.package_prefix}",
-                        group_artifact=ga,
-                        version=mc.version,
-                        package_prefixes=[mc.package_prefix],
-                    )
-                )
+        for mc in resolve_unpruned_libraries(java_root, app_package):
+            unresolved.append(f"candidate {mc.package_prefix} {mc.coordinate}")
 
     app_pkg_prefix = app_package.replace(".", "/").strip("/")
+    def overlaps(prefix):
+        return (app_pkg_prefix == prefix or app_pkg_prefix.startswith(prefix + "/")
+                or prefix.startswith(app_pkg_prefix + "/"))
+    detected = [lib for lib in detected if not any(overlaps(prefix) for prefix in lib.package_prefixes)]
+    injected = _select_top_level_dependencies(detected)
+    # Some optional AndroidX modules have version markers, but aren't pulled in
+    # by appcompat. Require both the APK's version and a surviving source import.
+    optional = {"androidx.documentfile:documentfile", "androidx.tracing:tracing",
+                "androidx.localbroadcastmanager:localbroadcastmanager",
+                "androidx.swiperefreshlayout:swiperefreshlayout", "androidx.transition:transition",
+                "androidx.drawerlayout:drawerlayout", "androidx.coordinatorlayout:coordinatorlayout",
+                "androidx.emoji2:emoji2", "androidx.viewpager:viewpager", "androidx.loader:loader"}
+    missing = {lib.group_artifact.split(":")[0]: lib.coordinate for lib in detected
+               if lib.group_artifact in optional and lib.coordinate not in injected}
+    if missing:
+        for source in java_root.rglob("*.java"):
+            if source.relative_to(java_root).parts[0] == "androidx":
+                continue
+            for namespace in re.findall(r"(?m)^import (?:static )?(androidx\.\w+)\.", source.read_text()):
+                if namespace in missing:
+                    injected.append(missing.pop(namespace))
+            if not missing:
+                break
+        injected.sort()
     pruned_dirs: list[str] = []
 
     if detected and java_root.is_dir():
         candidate_prefixes: set[str] = set()
         for lib in detected:
+            if lib.coordinate not in injected:
+                continue
             for p in lib.package_prefixes:
                 candidate_prefixes.add(p.strip("/"))
             for extra in EXTRA_PRUNE_WHEN_PRESENT.get(lib.group_artifact, []):
                 candidate_prefixes.add(extra.strip("/"))
         # If androidx is detected, prune bundled androidx/kotlin support trees
-        if any(lib.group_artifact.startswith("androidx.") for lib in detected):
+        if any(c.startswith("androidx.") for c in injected):
             for p in PRUNABLE_SUPPORT_PREFIXES:
                 candidate_prefixes.add(p.strip("/"))
 
+        # These sources are generated by the app or supplied separately from
+        # the pinned runtime. They can sit inside a package otherwise replaced.
+        protected = ("androidx/databinding/DataBindingComponent.java", "android/support/iosched",
+                     "com/google/zxing/client/android", "com/google/zxing/integration/android")
+
+        def prune_children(directory):
+            for entry in directory.iterdir():
+                rel = entry.relative_to(java_root).as_posix()
+                if rel in protected or overlaps(rel):
+                    continue
+                if entry.is_dir() and any(p.startswith(rel + "/") for p in protected):
+                    prune_children(entry)
+                elif entry.is_dir():
+                    shutil.rmtree(entry)
+                else:
+                    entry.unlink()
+
         for rel_prefix in sorted(candidate_prefixes):
+            if any(rel_prefix == p or rel_prefix.startswith(p + "/") for p in protected):
+                continue
             # Never prune the app's own package tree!
             if app_pkg_prefix and (
                 app_pkg_prefix == rel_prefix
@@ -342,11 +444,23 @@ def prune_third_party_libraries(
                 continue
             target = java_root / rel_prefix
             if target.is_dir():
+                kept = [p for p in protected if p.startswith(rel_prefix + "/") and (java_root / p).exists()]
+                if kept:
+                    prune_children(target)
+                    pruned_dirs.append(rel_prefix + " (kept " + ", ".join(kept) + ")")
+                    continue
+                if rel_prefix == "org/commonmark":
+                    for entry in target.iterdir():
+                        if entry.name != "ext":
+                            if entry.is_dir():
+                                shutil.rmtree(entry)
+                            else:
+                                entry.unlink()
+                    pruned_dirs.append("org/commonmark (except ext)")
+                    continue
                 shutil.rmtree(target)
                 pruned_dirs.append(rel_prefix)
 
-    # Also remove decompiled R.java / BuildConfig.java in third-party trees if any remain
-    injected = _select_top_level_dependencies(detected)
     build_gradle = project_dir / "app/build.gradle"
     if injected and build_gradle.is_file():
         text = build_gradle.read_text(encoding="utf-8")

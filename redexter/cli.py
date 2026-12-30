@@ -283,9 +283,10 @@ def cmd_compare_behavior(args: argparse.Namespace) -> int:
         out_dir=Path(args.out).resolve(),
         toolchain=tc,
     )
+    overlap = "unmeasured" if comp.ui_text_overlap_ratio is None else f"{comp.ui_text_overlap_ratio:.1%}"
     print(
         f"Behavior [{comp.package}] avd={comp.avd_name} launch_match={comp.launch_match} "
-        f"zero_crashes={comp.zero_crashes_rebuilt} ui_overlap={comp.ui_text_overlap_ratio:.1%} "
+        f"zero_crashes={comp.zero_crashes_rebuilt} ui_overlap={overlap} "
         f"passed={comp.passed}"
     )
     return 0 if comp.passed else 1

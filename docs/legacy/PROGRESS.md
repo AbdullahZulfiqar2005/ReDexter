@@ -1,7 +1,7 @@
 # ReDexter — Implementation Progress & Verified 5-Pilot Report
 
-**Project:** ReDexter — Smali-Guided Agentic Reconstruction of Buildable Android Applications  
-**Goal:** Publishable research paper + reproducible high-impact open-source GitHub repository  
+**Project:** ReDexter — Smali-Guided Agentic Reconstruction of Buildable Android Applications
+**Goal:** Publishable research paper + reproducible high-impact open-source GitHub repository
 **Last Updated:** 2026-12-26
 
 ---
@@ -10,16 +10,16 @@
 
 | Phase | Scope | Status | Evidence / Artifacts |
 | :--- | :--- | :--- | :--- |
-| **Phase 0** | Toolchain & Workspace Setup (`JDK 21`, `JADX 1.5.7`, `Apktool 3.0.3`, `Android SDK`, `redexter28` AVD) | **Done** | [manifests/toolchain.json](file:///home/abdullah/Preparation/ReDexter/manifests/toolchain.json) |
+| **Phase 0** | Toolchain & Workspace Setup (`JDK 21`, `JADX 1.5.7`, `Apktool 3.0.3`, `Android SDK`, `redexter28` AVD) | **Done** | [manifests/toolchain.json](../../manifests/toolchain.json) |
 | **Phase 1** | Controlled Fixture (`fixtures/Counter`) Full Round Trip + Emulator Verification | **Done** | `inputs/counter.apk` → `runs/counter/repaired_d/.../app-debug.apk` (**100% UI match, 0 crashes** on `redexter28`) |
-| **Phase 2** | Deterministic Reconstruction Engine (Stages 0–2, Rules 1–6) | **Done** | [pruner.py](file:///home/abdullah/Preparation/ReDexter/redexter/stages/pruner.py), [stabilizer.py](file:///home/abdullah/Preparation/ReDexter/redexter/stages/stabilizer.py), [enums.py](file:///home/abdullah/Preparation/ReDexter/redexter/stages/enums.py) |
-| **Phase 3** | Smali-Guided Repair Loop, Anti-Cheating Validator, Retry Feedback & Oversized Prompt Handling | **Done** | [loop.py](file:///home/abdullah/Preparation/ReDexter/redexter/repair/loop.py), [prompts.py](file:///home/abdullah/Preparation/ReDexter/redexter/repair/prompts.py), [validator.py](file:///home/abdullah/Preparation/ReDexter/redexter/repair/validator.py) |
-| **Phase 4** | Automated Colab MCP GPU Bridge (`--colab-python`) & Resumable Batch Notebook (`notebooks/gpu.ipynb`) | **Done** | [redexter/colab.py](file:///home/abdullah/Preparation/ReDexter/redexter/colab.py), [notebooks/connect.py](file:///home/abdullah/Preparation/ReDexter/notebooks/connect.py), [notebooks/worker.py](file:///home/abdullah/Preparation/ReDexter/notebooks/worker.py), [notebooks/gpu.ipynb](file:///home/abdullah/Preparation/ReDexter/notebooks/gpu.ipynb) |
-| **Phase 5** | Automated Stage 4 Emulator Behavior Comparison (`redexter28` / `emulator-5580`) | **Done** | [redexter/verify/behavior.py](file:///home/abdullah/Preparation/ReDexter/redexter/verify/behavior.py), [redexter/pipeline.py](file:///home/abdullah/Preparation/ReDexter/redexter/pipeline.py) |
-| **Phase 6** | **Complete 5-App F-Droid Pilot Experiment (A vs. B vs. C vs. D + Emulator Verification)** | **Done** | [results/paired_pilot/comparison.json](file:///home/abdullah/Preparation/ReDexter/results/paired_pilot/comparison.json), [results/paired_pilot/summary.json](file:///home/abdullah/Preparation/ReDexter/results/paired_pilot/summary.json), [results/paired_pilot/runtime.json](file:///home/abdullah/Preparation/ReDexter/results/paired_pilot/runtime.json) |
-| **Phase 7** | **Zero-Browser `--colab-cli` Bridge + Targeted Snippet Patch + Smali Compacting + `pNNN` Alignment + Rule 7 (`j$/`)** | **Done** | [notebooks/connect_cli.py](file:///home/abdullah/Preparation/ReDexter/notebooks/connect_cli.py), [prompts.py](file:///home/abdullah/Preparation/ReDexter/redexter/repair/prompts.py), [smali_aligner.py](file:///home/abdullah/Preparation/ReDexter/redexter/analysis/smali_aligner.py), [stabilizer.py](file:///home/abdullah/Preparation/ReDexter/redexter/stages/stabilizer.py) |
-| **Phase 8** | **Frozen 15-App Held-Out Evaluation (`v0.1-eval-freeze`, 165 GPU calls, `1.68 CCU`)** | **Done** | [results/eval_15/EVAL_15_REPORT.md](file:///home/abdullah/Preparation/ReDexter/results/eval_15/EVAL_15_REPORT.md), [results/eval_15/comparison.json](file:///home/abdullah/Preparation/ReDexter/results/eval_15/comparison.json), [results/eval_15/summary.json](file:///home/abdullah/Preparation/ReDexter/results/eval_15/summary.json) |
-| **Tests** | Automated Unit & Pipeline Tests | **15/15 PASS** | [tests/test_smali_alignment.py](file:///home/abdullah/Preparation/ReDexter/tests/test_smali_alignment.py), [tests/test_repair_loop.py](file:///home/abdullah/Preparation/ReDexter/tests/test_repair_loop.py), [tests/test_pipeline.py](file:///home/abdullah/Preparation/ReDexter/tests/test_pipeline.py) |
+| **Phase 2** | Deterministic Reconstruction Engine (Stages 0–2, Rules 1–6) | **Done** | [pruner.py](../../redexter/stages/pruner.py), [stabilizer.py](../../redexter/stages/stabilizer.py), [enums.py](../../redexter/stages/enums.py) |
+| **Phase 3** | Smali-Guided Repair Loop, Anti-Cheating Validator, Retry Feedback & Oversized Prompt Handling | **Done** | [loop.py](../../redexter/repair/loop.py), [prompts.py](../../redexter/repair/prompts.py), [validator.py](../../redexter/repair/validator.py) |
+| **Phase 4** | Automated Colab MCP GPU Bridge (`--colab-python`) & Resumable Batch Notebook (`notebooks/gpu.ipynb`) | **Done** | [redexter/colab.py](../../redexter/colab.py), [notebooks/connect.py](../../notebooks/connect.py), [notebooks/worker.py](../../notebooks/worker.py), [notebooks/gpu.ipynb](../../notebooks/gpu.ipynb) |
+| **Phase 5** | Automated Stage 4 Emulator Behavior Comparison (`redexter28` / `emulator-5580`) | **Done** | [redexter/verify/behavior.py](../../redexter/verify/behavior.py), [redexter/pipeline.py](../../redexter/pipeline.py) |
+| **Phase 6** | **Complete 5-App F-Droid Pilot Experiment (A vs. B vs. C vs. D + Emulator Verification)** | **Done** | [results/paired_pilot/comparison.json](../../results/paired_pilot/comparison.json), [results/paired_pilot/summary.json](../../results/paired_pilot/summary.json), [results/paired_pilot/runtime.json](../../results/paired_pilot/runtime.json) |
+| **Phase 7** | **Zero-Browser `--colab-cli` Bridge + Targeted Snippet Patch + Smali Compacting + `pNNN` Alignment + Rule 7 (`j$/`)** | **Done** | [notebooks/connect_cli.py](../../notebooks/connect_cli.py), [prompts.py](../../redexter/repair/prompts.py), [smali_aligner.py](../../redexter/analysis/smali_aligner.py), [stabilizer.py](../../redexter/stages/stabilizer.py) |
+| **Phase 8** | **Frozen 15-App Held-Out Evaluation (`v0.1-eval-freeze`, 165 GPU calls, `1.68 CCU`)** | **Done** | [results/eval_15/EVAL_15_REPORT.md](../../results/eval_15/EVAL_15_REPORT.md), [results/eval_15/comparison.json](../../results/eval_15/comparison.json), [results/eval_15/summary.json](../../results/eval_15/summary.json) |
+| **Tests** | Automated Unit & Pipeline Tests | **15/15 PASS** | [tests/test_smali_alignment.py](../../tests/test_smali_alignment.py), [tests/test_repair_loop.py](../../tests/test_repair_loop.py), [tests/test_pipeline.py](../../tests/test_pipeline.py) |
 
 ---
 
@@ -62,14 +62,14 @@
 .venv/bin/redexter compare \
   --manifest manifests/pilots.json \
   --out runs/paired \
-  --colab-python /home/abdullah/.cache/uv/archive-v0/FytNjkHqZ-FYBJ4g/bin/python \
+  --colab-python python3 \
   --verify-emulator
 
 # Single-APK reconstruction (Condition D)
 .venv/bin/redexter reconstruct \
   --apk inputs/unitconverterultimate.apk \
   --out runs/single-new \
-  --colab-python /home/abdullah/.cache/uv/archive-v0/FytNjkHqZ-FYBJ4g/bin/python \
+  --colab-python python3 \
   --verify-emulator
 
 # Replay a downloaded Colab batch without live MCP

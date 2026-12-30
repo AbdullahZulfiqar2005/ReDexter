@@ -1,0 +1,42 @@
+# ReDexter research notes
+
+## Question and method
+
+Can compiler feedback and method-aligned Smali help recover buildable, behaviorally faithful Java projects from authorized Android APKs? JADX exports Java and Gradle files. Apktool decodes resources and Smali. ReDexter reconstructs dependencies, manifests, resources and Java, matches methods by owner and descriptor, then compiles candidate repairs with validation and rollback. Colab runs the builds and records per-input hashes, logs, patches and artifacts.
+
+The primary development outcome is a fresh assembly from an exported source ZIP with a verified APK. Resource processing, accepted edits and behavioral equivalence are separate outcomes. The 90% engineering target requires **23 of 25** clean builds.
+
+## Evidence to date
+
+| Experiment | Main finding |
+|---|---|
+| [Counter fixture and assisted demo](../legacy/README.md) | Counter aligned 9/9 methods and rebuilt. The separate assisted Expression Evaluator demo matched nine UI checks. |
+| [Five-app paired pilot](../../results/paired_pilot/comparison.json) | Both Java-only and Java-plus-Smali repair assembled Unit Converter Ultimate and passed its emulator checks. Each arm assembled 1/5. |
+| [Frozen 15-app study](../../results/eval_15/EVAL_15_REPORT.md) | Raw JADX, deterministic, Java-only and Java-plus-Smali arms each assembled 0/15. Stabilization brought 8/15 to javac. Java-only accepted 18/78 proposals using 82,852 tokens. Adding Smali accepted 17/87 using 207,024 tokens. No demonstrated whole-app advantage. |
+| Development 1 | Qwen-assisted repair rebuilt SigGen, 1/25 (4%). Fourteen resource collisions, three Data Binding failures and seven repair stalls accounted for the rest. |
+| Development 2 | Improved XML and dependency recovery cleared all 17 preflight cases. Antigravity-assisted repair rebuilt 2/12 completed apps. Quota interrupted the batch. Searches consumed 110/140 calls. |
+| Development 3 | All 25 passed resources. Eight rebuilt (32%). On the same 12 completed in iteration 2, successes rose from 2 to 6 and calls fell from 140 to 70. |
+
+Iteration 3 added Smali-guided cleanup and branch recovery, type and getter repairs, grouped rollback, search limits and resumable batches. RPN, Diary and Editor rebuilt without model calls. Currency, Unit Converter Ultimate, SigGen, Notes and Gurgle also rebuilt. Gurgle consumed 54 of 113 agent calls. An incorrect replacement field silently removed code in three apps, including a color-filter operation in Gurgle. Its build counts, but fidelity is compromised.
+
+## Development 4
+
+Tool validation, batch edits, bounded rollback, library recovery and an alternate JADX pass yielded **9/25 clean builds (36%)**, including all eight prior successes plus Bouncy Pinball. The 18 priority cases produced two builds and the seven regression checks all passed. Resources passed 25/25. Agent calls fell from 113 to 74, though seven blocked apps received no edit attempt. The second JADX pass ran ten times without a logged candidate compilation.
+
+Gurgle’s exported source restored the API 29+ color filter. Three builds were flagged for removed calls, including explicit cleanup replaced with try-with-resources. No device verification ran. Five apps cleared the shared Kotlin enum diagnostic but remained blocked, four with the same worker override conflict. The cohort needs 14 more clean builds to reach 23/25.
+
+## Interpretation and next experiment
+
+Six of nine clean builds share the `org.billthefarmer` prefix (6/6 versus 3/19 elsewhere). Only 3/25 rebuilt without model calls. The prefix is a proxy for related apps, and the difference is descriptive. The [offline diagnostic analysis](../../scripts/diagnostic_overlap.py) found 182 distinct Java file and line locations with `??` and an illegal-expression diagnostic in 10/16 blocked apps after deterministic repair. Several errors can share one cause. Fixing syntax can also expose more errors.
+
+The [25 apps](../../manifests/development_25.json) informed development. Multiple factors changed together, the model variant was unrecorded and no behavioral scenarios ran. Use this cohort for regression checks only.
+
+After iteration 4, a synthetic Java case exposed a parser failure when several unknown types occupied the same block. ReDexter now parses those declarations together and infers each independently. Ambiguous assignments remain unresolved. The pilot includes this change. Its effect on real APK builds is unknown.
+
+## Six-app transfer pilot
+
+The [frozen sample](../../manifests/transfer_6.json) uses suggested F-Droid versions with source links, license metadata, standard APK filenames and SHA-256 hashes. Within each size band (0–2, 2–8, 8–30 MiB, upper bounds excluded), take the first two eligible packages ordered by SHA-256 of seed plus package name. Exclude known or repeated first two package segments, case insensitive. This does not guarantee unrelated developers or libraries.
+
+**0/6 clean builds without a model.** All six attempts completed. LightNovelReader failed resource processing. Five apps failed Java compilation. In four of those, 479/542 final diagnostics pointed to 165 distinct lines containing `??`. In Bacon, React Native and SVG library paths accounted for 358/499 diagnostics. No behavior tests ran. The pilot used a different implementation and sample from development 4. It cannot isolate overfitting or estimate agent-assisted performance. Treat these cases as development data once they guide repairs.
+
+Reserve a separate untouched sample for the paper. Freeze the implementation, budgets and model before running all four arms. Report paired clean builds, functional checks against original APKs, failures, calls, time and token costs. Do not pool overlapping samples or infer a model effect from development runs. Full run archives and the notebook remain private local artifacts under `runs/`.

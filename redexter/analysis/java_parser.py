@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -28,6 +29,8 @@ class JavaMethodInfo:
     source_text: str
     imports: list[str] = field(default_factory=list)
     invoked_methods: list[str] = field(default_factory=list)
+    original_owner: str = ""
+    original_name: str = ""
 
 
 @dataclass
@@ -69,7 +72,7 @@ def _extract_param_types(params_node: Node | None, src: bytes) -> list[str]:
     for child in params_node.children:
         if child.type == "formal_parameter":
             type_node = child.child_by_field_name("type")
-            dims = sum(1 for c in child.children if c.type == "dimensions")
+            dims = sum(_node_text(c, src).count("[") for c in child.children if c.type == "dimensions")
             if type_node is not None:
                 t = _strip_generics(_node_text(type_node, src)) + ("[]" * dims)
                 result.append(t)
@@ -101,7 +104,10 @@ def _extract_invocations(method_node: Node, src: bytes) -> list[str]:
 
 def parse_java_file(file_path: Path) -> JavaFileSummary:
     """Parse a Java file and return its package, imports, classes, methods, and type refs."""
-    src = file_path.read_bytes()
+    return parse_java_source(file_path.read_bytes(), file_path)
+
+
+def parse_java_source(src: bytes, file_path: Path) -> JavaFileSummary:
     parser = _make_parser()
     tree = parser.parse(src)
     root = tree.root_node
@@ -122,6 +128,16 @@ def parse_java_file(file_path: Path) -> JavaFileSummary:
             raw = raw.removeprefix("import ").removeprefix("static ").rstrip(";").strip()
             imports.append(raw)
 
+    def renamed(node):
+        # Only adjacent JADX metadata, never arbitrary text inside the declaration.
+        previous = node.prev_named_sibling
+        while previous and previous.type in ("block_comment", "line_comment"):
+            match = re.match(r"/\* JADX INFO: renamed from: ([\w$-]+(?:\.[\w$-]+)*), reason:", _node_text(previous, src))
+            if match:
+                return match[1]
+            previous = previous.prev_named_sibling
+        return ""
+
     def walk_type(node: Node, enclosing_fqn: str) -> None:
         name_node = node.child_by_field_name("name")
         if name_node is None:
@@ -134,6 +150,9 @@ def parse_java_file(file_path: Path) -> JavaFileSummary:
         else:
             fqn = simple_name
         classes.append(fqn)
+        owner = renamed(node) if not enclosing_fqn else ""
+        if owner and "." not in owner and package and package != "defpackage":
+            owner = package + "." + owner
 
         body = node.child_by_field_name("body")
         if body is None:
@@ -166,6 +185,8 @@ def parse_java_file(file_path: Path) -> JavaFileSummary:
                         source_text=_node_text(member, src),
                         imports=list(imports),
                         invoked_methods=_extract_invocations(member, src),
+                        original_owner=owner,
+                        original_name=renamed(member) if member.type == "method_declaration" else "",
                     )
                 )
             elif member.type == "constructor_declaration":
@@ -187,6 +208,8 @@ def parse_java_file(file_path: Path) -> JavaFileSummary:
                         source_text=_node_text(member, src),
                         imports=list(imports),
                         invoked_methods=_extract_invocations(member, src),
+                        original_owner=owner,
+                        original_name=renamed(member) if member.type == "method_declaration" else "",
                     )
                 )
 

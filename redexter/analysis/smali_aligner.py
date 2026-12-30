@@ -118,7 +118,7 @@ _JADX_PKG_PREFIX_RE = re.compile(r"^p\d{3}(?=[A-Za-z_])")
 def _strip_jadx_pkg_prefix(fqn_or_path: str) -> str:
     """Undo JADX's pNNN package rename prefix (e.g. 'p000a.w' -> 'a.w', 'p018g/F' -> 'g/F')."""
     sep = "/" if "/" in fqn_or_path else "."
-    parts = fqn_or_path.split(sep)
+    parts = fqn_or_path.removeprefix("defpackage" + sep).split(sep)
     if parts:
         parts[0] = _JADX_PKG_PREFIX_RE.sub("", parts[0])
     return sep.join(parts)
@@ -139,14 +139,23 @@ def java_type_to_smali(java_type: str, imports: list[str], package: str) -> str:
     if t in PRIMITIVE_TO_SMALI:
         return arr_prefix + PRIMITIVE_TO_SMALI[t]
 
-    # Already fully qualified (e.g., android.os.Bundle)
+    # Java uses Map.Entry where a class descriptor uses Map$Entry.
+    def class_path(value):
+        parts = value.split(".")
+        first = next((i for i, part in enumerate(parts) if part[:1].isupper()), len(parts)-1)
+        return _strip_jadx_pkg_prefix("/".join(parts[:first] + ["$".join(parts[first:])]))
+
     if "." in t:
-        return arr_prefix + "L" + _strip_jadx_pkg_prefix(t.replace(".", "/")) + ";"
+        owner, _, nested = t.partition(".")
+        if owner[:1].isupper():
+            outer = next((i for i in imports if i.endswith("." + owner)), None)
+            t = (outer or ".".join(filter(None, [package, owner]))) + "." + nested
+        return arr_prefix + "L" + class_path(t) + ";"
 
     # Check explicit imports (import foo.bar.Baz)
     for imp in imports:
         if not imp.endswith(".*") and imp.rsplit(".", 1)[-1] == t:
-            return arr_prefix + "L" + _strip_jadx_pkg_prefix(imp.replace(".", "/")) + ";"
+            return arr_prefix + "L" + class_path(imp) + ";"
 
     # Check java.lang.*
     if t in JAVA_LANG_TYPES:
@@ -241,18 +250,20 @@ class SmaliIndex:
         parameter count, parameter descriptors, and return descriptor.
         Marks ambiguous or missing matches as unresolved.
         """
-        class_desc = "L" + java_method.class_fqn.replace(".", "/") + ";"
+        owner = java_method.original_owner or java_method.class_fqn
+        name = java_method.original_name or java_method.name
+        class_desc = "L" + owner.replace(".", "/") + ";"
         expected_params = [
             java_type_to_smali(pt, java_method.imports, java_method.package)
             for pt in java_method.param_types
         ]
         expected_ret = java_type_to_smali(java_method.return_type, java_method.imports, java_method.package)
-        expected_desc = f"{java_method.name}({''.join(expected_params)}){expected_ret}"
+        expected_desc = f"{name}({''.join(expected_params)}){expected_ret}"
 
         class_methods = self.by_class.get(class_desc)
         if not class_methods:
             # Handle JADX's pNNN renamed top-level packages (e.g. Lp000a/w; -> La/w;)
-            alt_desc = "L" + _strip_jadx_pkg_prefix(java_method.class_fqn.replace(".", "/")) + ";"
+            alt_desc = "L" + _strip_jadx_pkg_prefix(owner.replace(".", "/")) + ";"
             if alt_desc != class_desc and alt_desc in self.by_class:
                 class_desc = alt_desc
                 class_methods = self.by_class[alt_desc]
@@ -267,6 +278,10 @@ class SmaliIndex:
         # Exact match first
         exact_sig = f"{class_desc}->{expected_desc}"
         if exact_sig in self.by_full_sig:
+            exact = [b for b in class_methods if b.full_signature == exact_sig]
+            if len(exact) > 1:
+                return AlignmentResult("ambiguous", java_method, exact_sig, candidates=exact,
+                                       reason=f"Duplicate Smali signature {exact_sig}")
             return AlignmentResult(
                 status="matched",
                 java_method=java_method,
@@ -278,7 +293,7 @@ class SmaliIndex:
         pkg_prefix = "L" + java_method.package.replace(".", "/") + "/" if java_method.package else "L"
         matches: list[SmaliMethodBlock] = []
         for blk in class_methods:
-            if blk.name != java_method.name:
+            if blk.name != name:
                 continue
             actual_params = parse_smali_param_list(blk.params_desc)
             if len(actual_params) != len(expected_params):
