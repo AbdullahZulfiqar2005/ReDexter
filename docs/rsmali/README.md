@@ -67,4 +67,22 @@ For example, `a + b` can become `a - b`. The literal form `count + 1` can become
 4. `edits.py` matches each line against the original template, checks ranges and operator choices, splices disjoint byte ranges and reparses the output. The rendered result must match the requested normalized view.
 5. `project.py` saves project.json, original/, view/ and maps/source.json. DEX identity is null for standalone files. Each reopen reconstructs the manifest and map and checks exact stored bytes. Hashes detect accidental drift. They cannot authenticate a workspace rewritten by another party. Keep workspaces private. Export verifies a temporary tree before renaming it to a fresh path.
 
-This is a constrained editor for well-formed inputs. It does not implement the full Smali grammar, Android verification, DEX assembly, arbitrary register allocation, type inference, multi-file projects or execution. A successful parse cannot establish that an app will run.
+This is a constrained editor for well-formed inputs. It does not implement the full Smali grammar, Android verification, DEX assembly, arbitrary register allocation, type inference or execution. A successful parse cannot establish that an app will run.
+
+## Directory projects · schema 2
+
+Point open at an owned fixture directory. Use a separate destination outside the input. Projects preserve every regular file and empty folder, including binary resources. Do not include private data. Avoid simultaneous edits during export. Links, special files and Git metadata are rejected. Permissions, timestamps and other filesystem metadata are outside the byte comparison.
+
+```sh
+python3 -m redexter.rsmali open fixtures/rsmali --out runs/tree
+python3 -m redexter.rsmali check runs/tree
+python3 -m redexter.rsmali preview runs/tree --file Score.smali --out runs/score.html
+python3 -m redexter.rsmali report runs/tree
+python3 -m redexter.rsmali export runs/tree --out runs/tree-out
+python3 -m redexter.rsmali verify runs/tree runs/tree-out
+python3 -m redexter.rsmali undo runs/tree --file Score.smali
+```
+
+With top-level smali/ or smali_classesN/ directories (N ≥ 2), only those directories supply classes. Files elsewhere are preserved as resources. Otherwise the whole tree is a single partition. An owner may recur across partitions. Two copies within one partition stop import. This preserves input identities without claiming Android would load duplicate classes.
+
+The project records file hashes, owners and partition-relative identities. Edit view/ files using the original paths with .rsm extensions. For preview and undo, --file takes the original relative .smali path. Undo backs up the selected view at the project root. A missing or additional view blocks validation. Export stages files before publishing the complete tree. Verification compares every path, empty directory and output byte against the current project, including unchanged resources. Report emits JSON per class with hashes, coverage and token spans. Assembly and device stages remain unmeasured.

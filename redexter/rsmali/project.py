@@ -54,6 +54,8 @@ def _validate_name(name):
 
 
 def create(source: Path, out: Path):
+    if source.is_symlink() or not source.is_file():
+        raise Invalid("expected ordinary file")
     name = source.name
     _validate_name(name)
     doc = parse(source.read_bytes())
@@ -92,12 +94,12 @@ class Project:
         _write_tree(out, {self.name: result})
         return patches
 
-    def undo(self):
+    def undo(self, backup_dir=None):
         previous = self.view.read_bytes()
         baseline = render(self.doc)
         if previous == baseline:
             return None
-        with NamedTemporaryFile(dir=self.view.parent, prefix="undo-", delete=False) as backup:
+        with NamedTemporaryFile(dir=backup_dir or self.view.parent, prefix="undo-", delete=False) as backup:
             backup.write(previous)
         with TemporaryDirectory(dir=self.view.parent) as tmp:
             new = Path(tmp) / self.view.name

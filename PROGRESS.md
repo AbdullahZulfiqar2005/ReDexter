@@ -8,3 +8,7 @@
 - The local ignored runs/rsmali-demo/ directory contains the project, noop/ and edited/ exports and counter.html. The repository contains reproducible inputs and instructions.
 - [Morning report](docs/rsmali/MORNING.md) covers scope and limitations. Single-file only. No Android builds, device observations or real-app coverage figures.
 - Next task for a separate milestone is partition-aware directory handling. See [TASKS.md](TASKS.md).
+
+## Extended overnight work
+
+The user requested additional implementation. Earlier single-file completion only applies to the original milestone. Continue with the next unchecked item in TASKS.md. Directory projects, verify and report passed 110 RSmali tests, including duplicate descriptors, missing files, a simulated full disk and isolated undo.

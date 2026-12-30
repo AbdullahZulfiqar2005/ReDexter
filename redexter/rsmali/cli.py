@@ -7,10 +7,11 @@ from pathlib import Path
 import sys
 
 from .edits import compile_view
-from .model import Invalid
+from .model import Invalid, digest
 from .parser import parse, SHAPES
 from .preview import comparison
-from .project import Project, create
+from .project import Project, create, _file
+from .tree import Tree, create_tree, inventory
 from .view import render
 
 
@@ -29,12 +30,81 @@ def _diff(doc, result, name):
                                        "original/" + name, "export/" + name, n=1))
 
 
+def _summary(project, result, patches):
+    source = project.doc.source
+    return {"source_sha256": digest(source), "export_sha256": digest(result),
+            "owner": project.doc.owner, "coverage": coverage(project.doc),
+            "changes": [{"start": p.span.start, "end": p.span.end, "line": p.span.line,
+                         "before": source[p.span.start:p.span.end].decode(),
+                         "after": p.replacement.decode()} for p in patches]}
+
+
+def workspace(args):
+    root = args.path
+    if root.is_symlink():
+        raise Invalid("unexpected project symlink")
+    info = json.loads(_file(root, "project.json").read_bytes())
+    tree = Tree(root) if isinstance(info, dict) and info.get("schema") == 2 else None
+    action = args.action
+    if action in ("undo", "preview"):
+        if not tree and args.file:
+            raise Invalid("--file only applies to tree projects")
+        project = tree.select(args.file) if tree else Project.load(root)
+        if action == "undo":
+            backup = project.undo(root if tree else None)
+            print(f"View restored. Backup at {backup}" if backup else "Already at baseline")
+        else:
+            page = comparison(project.doc, parse(project.compile()[0]))
+            if args.out.resolve().is_relative_to(root.resolve()):
+                raise Invalid("save preview outside the project")
+            with args.out.open("x", encoding="utf-8") as output:
+                output.write(page)
+            print(args.out)
+        return
+
+    single = None if tree else Project.load(root)
+    if action == "export":
+        if args.out.resolve().is_relative_to(root.resolve()):
+            raise Invalid("export outside the project")
+        count = tree.write(args.out) if tree else len(single.export(args.out))
+        print(f"Exported {args.out} with {count} token edits")
+        return
+    if action == "verify":
+        if tree:
+            tree.verify(args.export)
+        elif (inventory(args.export) != ([], [single.name])
+              or (args.export / single.name).read_bytes() != single.compile()[0]):
+            raise Invalid("export differs from expected file")
+        print("Export inventory and bytes match the current project")
+        return
+
+    entries = tree.compiled() if tree else [(single, *single.compile())]
+    count = methods = readable = 0
+    report = {}
+    for project, result, patches in entries:
+        count += len(patches)
+        methods += len(project.doc.methods)
+        readable += sum(not m.reason for m in project.doc.methods)
+        if action == "diff" and patches:
+            _diff(project.doc, result, project.name)
+        if action == "report":
+            row = _summary(project, result, patches)
+            row["partition"] = tree.classes[project.name]["partition"] if tree else None
+            report[project.name] = row
+    if action == "check":
+        print(f"Valid view, {count} token edits, {readable}/{methods} readable methods")
+    if action == "report":
+        print(json.dumps({"schema": 1, "stage": "text", "token_edits": count,
+                          "assembly": "not_run", "device": "not_run", "files": report},
+                         indent=2, sort_keys=True))
+
+
 def run(args):
     action = args.action
     path = args.path
     try:
         if action == "open":
-            print(create(path, args.out))
+            print(create_tree(path, args.out) if path.is_dir() else create(path, args.out))
         elif action in ("coverage", "demo"):
             doc = parse(path.read_bytes())
             if action == "coverage":
@@ -51,26 +121,7 @@ def run(args):
                 print("Byte-identical no-op. Two edits reparsed. In-memory demo only.")
                 _diff(doc, result, path.name)
         else:
-            project = Project.load(path)
-            if action == "undo":
-                backup = project.undo()
-                print(f"View restored. Backup at {backup}" if backup else "Already at baseline")
-            elif action == "export":
-                patches = project.export(args.out)
-                print(f"Exported {args.out / project.name} with {len(patches)} token edits")
-            else:
-                result, patches = project.compile()
-                if action == "preview":
-                    page = comparison(project.doc, parse(result))
-                    with args.out.open("x", encoding="utf-8") as output:
-                        output.write(page)
-                    print(args.out)
-                elif action == "diff":
-                    _diff(project.doc, result, project.name)
-                else:
-                    report = coverage(project.doc)
-                    print(f"Valid view, {len(patches)} token edits, "
-                          f"{report['readable']}/{report['methods']} readable methods")
+            workspace(args)
         return 0
     except (OSError, ValueError) as exc:
         print(f"rsmali error: {exc}", file=sys.stderr)
@@ -79,16 +130,20 @@ def run(args):
 
 def configure(parser):
     sub = parser.add_subparsers(dest="action", required=True)
-    for action in ("open", "check", "diff", "preview", "export", "undo", "coverage", "demo"):
+    for action in ("open", "check", "diff", "preview", "export", "undo", "report", "verify", "coverage", "demo"):
         command = sub.add_parser(action)
         if action == "demo":
             command.add_argument("path", nargs="?", type=Path,
                                  default=Path("fixtures/rsmali/Counter.smali"))
         else:
             command.add_argument("path", type=Path, metavar=(
-                "SOURCE.smali" if action in ("open", "coverage") else "PROJECT"))
+                "SOURCE" if action in ("open", "coverage") else "PROJECT"))
         if action in ("open", "export", "preview"):
             command.add_argument("--out", type=Path, required=True)
+        if action in ("preview", "undo"):
+            command.add_argument("--file", help="relative .smali path in a directory project")
+        if action == "verify":
+            command.add_argument("export", type=Path)
         command.set_defaults(func=run)
 
 
