@@ -6,6 +6,8 @@ ReDexter is an Android research project for understanding and editing applicatio
 
 **Next milestone** — RSmali, a readable editing layer over Smali. The goal is to preserve instructions outside the user's edit and assemble the result without requiring a language model. The RSmali editor is still in design.
 
+**[Start here — project goals, RSmali design, development phases and agent handoff](PROJECT.md)**
+
 ## Where to start
 
 - [Existing Java pipeline and setup](docs/legacy/README.md)
