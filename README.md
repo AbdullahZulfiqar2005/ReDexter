@@ -11,6 +11,8 @@ Try the offline demo from the repository root with Python 3.10 or later.
 ```sh
 python3 -m redexter.rsmali demo
 python3 -m redexter.rsmali experiment fixtures/rsmali --plan examples/rsmali/counter.json --out runs/paired-example
+python3 -m redexter.rsmali observe-counter runs/paired-example
+python3 -m redexter.rsmali editor runs/paired-example/project --out runs/example-editor.html
 ```
 
 **[Start here — project goals, RSmali design, development phases and agent handoff](PROJECT.md)**

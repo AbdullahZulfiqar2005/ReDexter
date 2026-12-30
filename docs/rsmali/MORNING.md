@@ -2,6 +2,20 @@
 
 **Seedhi baat** — ReDexter ab ek Smali file ko aasaan code mein dikha sakta hai. Aap allowed number ya operator badlein, to sirf wohi token original file ki copy mein badalta hai. Jis method ko tool samajh nahin sakta, usay read-only rakhta hai. Abhi APK bana kar phone par chalana baqi hai.
 
+## Latest results
+
+| Measured item | Result |
+|---|---|
+| Lightweight regression tests | 264 passed including 172 RSmali tests, four excluded |
+| Recognized instruction forms | 46 |
+| Paired example in the independent Python model | 36 of 36 observations matched |
+| Wrong increment of 3 | Text checks passed, five behavior checks failed |
+| Android assembly and real device results | Unmeasured |
+
+**Why this matters** — 3 add karne wali file text checks pass kar gayi. Lekin do taps ka result 4 ki jagah 6 tha. Alag Python check ne ghalti pakar li. Phone par chalne ka proof abhi baqi hai.
+
+[Offline editor instructions](README.md#offline-browser-editor) · [Run the paired experiment](README.md#one-command-experiment) · [Check the numbers](README.md#counter-behavior-checks-in-python)
+
 ## See the change
 
 From the repository root, run `python3 -m redexter.rsmali demo`. It uses the owned [Counter](../../fixtures/rsmali/Counter.smali) example and writes no files. [Saved output](demo.txt) · [Readable version](../../fixtures/rsmali/Counter.rsm)
@@ -30,7 +44,7 @@ These are small, intentionally chosen fixtures. **Real APK success remains unmea
 
 [Next task and Antigravity prompt](../../TASKS.md) · [Compiler and CLI guide](README.md) · [Full roadmap](../../PROJECT.md)
 
-Directory support comes first because a single app can contain multiple classes and DEX partitions. Then measure an unedited control and an intentional edit independently on isolated Android infrastructure. The static preview is a read-only comparison page. A full interactive editor remains future work.
+Directory support comes first because a single app can contain multiple classes and DEX partitions. Then measure an unedited control and an intentional edit independently on isolated Android infrastructure. The static comparison page remains available alongside the offline plan editor.
 
 ## Extended session
 

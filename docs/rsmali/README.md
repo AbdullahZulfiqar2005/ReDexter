@@ -118,3 +118,13 @@ python3 -m redexter.rsmali experiment runs/paired-example/project/original --pla
 ```
 
 The browser never writes directly to a project. The Python compiler checks the plan and produces a separate project and exports. Use a new output directory and the actual downloaded filename for subsequent experiments. The page embeds all classes in memory, so start with small fixtures.
+
+## Counter behavior checks in Python
+
+```sh
+python3 -m redexter.rsmali observe-counter runs/paired-example
+```
+
+This command expects the paired Counter and Score example with the exact intended behavior of examples/rsmali/counter.json. It reads the two exported Smali trees independently of the compiler parser and evaluates only the small set of operations used in these fixtures. It checks two sequential taps per version, signed comparisons, integer wraparound, a loop, a reset and arithmetic. Each evaluation has a 2,048-step limit.
+
+Exit 0 means the observations matched. Exit 1 means at least one expectation failed. Exit 2 indicates input or evaluation errors. The output is JSON. This is a limited Python model, so keep the separate export verification, assembly and Android behavior checks.

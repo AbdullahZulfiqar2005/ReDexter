@@ -10,6 +10,7 @@ from .edits import compile_view
 from .editor import editor
 from .experiment import run_experiment
 from .model import Invalid, digest
+from .observations import observe
 from .parser import parse, SHAPES
 from .preview import comparison
 from .project import Project, create, _file
@@ -114,6 +115,10 @@ def run(args):
     action = args.action
     path = args.path
     try:
+        if action == "observe-counter":
+            observations = observe(path)
+            print(json.dumps(observations, indent=2))
+            return 0 if observations["passed"] else 1
         if action == "experiment":
             report = run_experiment(path, args.plan, args.out)
             print(f"Control byte-identical. Verified {len(report['changes'])} token edits. "
@@ -145,6 +150,9 @@ def run(args):
 
 def configure(parser):
     sub = parser.add_subparsers(dest="action", required=True)
+    oracle = sub.add_parser("observe-counter", help="Evaluate a paired Counter fixture in Python")
+    oracle.add_argument("path", type=Path, metavar="EXPERIMENT")
+    oracle.set_defaults(func=run)
     experiment = sub.add_parser("experiment", help="Run paired offline controls and edits")
     experiment.add_argument("path", type=Path, metavar="SOURCE_DIRECTORY")
     experiment.add_argument("--plan", type=Path, required=True)
