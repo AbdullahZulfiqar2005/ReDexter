@@ -7,6 +7,7 @@ from pathlib import Path
 import sys
 
 from .edits import compile_view
+from .experiment import run_experiment
 from .model import Invalid, digest
 from .parser import parse, SHAPES
 from .preview import comparison
@@ -103,7 +104,11 @@ def run(args):
     action = args.action
     path = args.path
     try:
-        if action == "open":
+        if action == "experiment":
+            report = run_experiment(path, args.plan, args.out)
+            print(f"Control byte-identical. Verified {len(report['changes'])} token edits. "
+                  f"Offline evidence at {args.out / 'evidence.json'}")
+        elif action == "open":
             print(create_tree(path, args.out) if path.is_dir() else create(path, args.out))
         elif action in ("coverage", "demo"):
             doc = parse(path.read_bytes())
@@ -130,6 +135,11 @@ def run(args):
 
 def configure(parser):
     sub = parser.add_subparsers(dest="action", required=True)
+    experiment = sub.add_parser("experiment", help="Run paired offline controls and edits")
+    experiment.add_argument("path", type=Path, metavar="SOURCE_DIRECTORY")
+    experiment.add_argument("--plan", type=Path, required=True)
+    experiment.add_argument("--out", type=Path, required=True)
+    experiment.set_defaults(func=run)
     for action in ("open", "check", "diff", "preview", "export", "undo", "report", "verify", "coverage", "demo"):
         command = sub.add_parser(action)
         if action == "demo":

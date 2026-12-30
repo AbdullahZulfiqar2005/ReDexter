@@ -90,3 +90,13 @@ python3 -m redexter.rsmali undo runs/tree --file Score.smali
 With top-level smali/ or smali_classesN/ directories (N ≥ 2), only those directories supply classes. Files elsewhere are preserved as resources. Otherwise the whole tree is a single partition. An owner may recur across partitions. Two copies within one partition stop import. This preserves input identities without claiming Android would load duplicate classes.
 
 The project records file hashes, owners and partition-relative identities. Edit view/ files using the original paths with .rsm extensions. For preview and undo, --file takes the original relative .smali path. Undo backs up the selected view at the project root. A missing or additional view blocks validation. Export stages files before publishing the complete tree. Verification compares every path, empty directory and output byte against the current project, including unchanged resources. Report emits JSON per class with hashes, coverage and token spans. Assembly and device stages remain unmeasured.
+
+## One-command experiment
+
+```sh
+python3 -m redexter.rsmali experiment fixtures/rsmali --plan examples/rsmali/counter.json --out runs/paired-example
+```
+
+Run from the repository root with a new destination. The [checked plan](../../examples/rsmali/counter.json) identifies each file, original file SHA-256, full method descriptor, one-based view line, exact prior text and replacement text. Each line can appear once. The compiler validates every proposed change. An invalid request fails without publishing the experiment directory.
+
+The result includes a reusable project/, byte-identical control/, intentional edited/, comparison pages under preview/, canonical plan.json, changes.diff and evidence.json. Each run checks all original paths and bytes and the exact set of changed files. Hashes in evidence.json refer to the original input and edited export. The control and edited output contain copies of all source resources, so keep results private. No APK tools run.

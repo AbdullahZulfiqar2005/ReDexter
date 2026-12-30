@@ -31,3 +31,7 @@ These are small, intentionally chosen fixtures. **Real APK success remains unmea
 [Next task and Antigravity prompt](../../TASKS.md) · [Compiler and CLI guide](README.md) · [Full roadmap](../../PROJECT.md)
 
 Directory support comes first because a single app can contain multiple classes and DEX partitions. Then measure an unedited control and an intentional edit independently on isolated Android infrastructure. The static preview is a read-only comparison page. A full interactive editor remains future work.
+
+## Extended session
+
+The single-file baseline above was followed by directory support in c0c2376 and 46 integer instruction forms in 3c044ec. Partitioned trees keep resources and empty folders. The new [one-command experiment](README.md#one-command-experiment) passed two byte-identical runs. A local example is in runs/paired-counter/. The combined suite passed 259 tests with four exclusions at this checkpoint. These results still measure text only.

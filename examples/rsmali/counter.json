@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "edits": [
+    {
+      "file": "Counter.smali",
+      "source_sha256": "512fb4e1b9bb7c24e54a5d509d162403e4c8dce01c8057f6917070e76251622a",
+      "method": "Ldemo/Counter;->next(I)I",
+      "line": 4,
+      "before": "    result = count + 1",
+      "after": "    result = count + 2"
+    },
+    {
+      "file": "Counter.smali",
+      "source_sha256": "512fb4e1b9bb7c24e54a5d509d162403e4c8dce01c8057f6917070e76251622a",
+      "method": "Ldemo/Counter;->calculate(II)I",
+      "line": 9,
+      "before": "    result = a + b",
+      "after": "    result = a - b"
+    }
+  ]
+}
