@@ -1,0 +1,13 @@
+Byte-identical no-op. Two edits reparsed. In-memory demo only.
+--- original/Counter.smali
++++ export/Counter.smali
+@@ -6,3 +6,3 @@
+     .locals 1
+-    add-int/lit8 v0, p0, 0x1  # preserve this comment
++    add-int/lit8 v0, p0, 0x2  # preserve this comment
+     return v0
+@@ -12,3 +12,3 @@
+     .locals 1
+-    add-int v0, p0, p1
++    sub-int v0, p0, p1
+     return v0

@@ -1,0 +1,10 @@
+# RSmali checkpoint · 31 December 2026
+
+**Overnight milestone complete.** Implementation commit `8889c6f` passed clean-clone verification. The 04:30 recovery check should skip completed work when the documentation and implementation are on origin/main.
+
+- Added redexter/rsmali/, the shared CLI entry, fixtures/rsmali/, tests/rsmali/ and the [compiler guide](docs/rsmali/README.md).
+- Run `python3 -m redexter.rsmali demo`. The clean-clone output matched [the transcript](docs/rsmali/demo.txt). The saved project workflow also passed a byte comparison and a two-token diff check.
+- [AGENTS.md](AGENTS.md) contains the offline commands. RSmali passed 89 tests. The combined lightweight suite passed 181 with four Java-related exclusions and zero failures.
+- The local ignored runs/rsmali-demo/ directory contains the project, noop/ and edited/ exports and counter.html. The repository contains reproducible inputs and instructions.
+- [Morning report](docs/rsmali/MORNING.md) covers scope and limitations. Single-file only. No Android builds, device observations or real-app coverage figures.
+- Next task for a separate milestone is partition-aware directory handling. See [TASKS.md](TASKS.md).

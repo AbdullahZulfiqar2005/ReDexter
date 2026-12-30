@@ -1,0 +1,33 @@
+# Morning report · 31 December 2026
+
+**Seedhi baat** — ReDexter ab ek Smali file ko aasaan code mein dikha sakta hai. Aap allowed number ya operator badlein, to sirf wohi token original file ki copy mein badalta hai. Jis method ko tool samajh nahin sakta, usay read-only rakhta hai. Abhi APK bana kar phone par chalana baqi hai.
+
+## See the change
+
+From the repository root, run `python3 -m redexter.rsmali demo`. It uses the owned [Counter](../../fixtures/rsmali/Counter.smali) example and writes no files. [Saved output](demo.txt) · [Readable version](../../fixtures/rsmali/Counter.rsm)
+
+| Requested edit | Actual exported token | Independent arithmetic check |
+|---|---|---|
+| count + 1 → count + 2 | 0x1 → 0x2 | Two increments from zero give 4 instead of 2 |
+| a + b → a − b | add-int → sub-int | Inputs 9 and 4 give 5 instead of 13 |
+
+The test reads the two instruction patterns from the exported text and calculates the result in Python. This checks two expressions only. It does not execute Dalvik bytecode. The CLI also exported a separate byte-identical control. A literal of 200 was rejected for the signed 8-bit instruction. Undo restored the view and backed up the invalid edit.
+
+## What the numbers mean
+
+Implementation commit `8889c6f` passed the demo transcript comparison and 181 lightweight tests in a fresh local clone. This includes 89 new RSmali tests and 92 existing tests. Four Java-related tests were excluded. No local Android build, model inference, paid compute or emulator was used.
+
+| Owned fixture | Readable methods | Recognized instructions in readable methods | Distinct forms used |
+|---|---:|---:|---:|
+| Counter | 4 of 5 | 12 | 8 |
+| Score | 2 of 2 | 8 | 7 |
+
+The Counter string method stays read-only. Score exercises an instance receiver, a loop and a debug line. Separate generated test cases cover all 29 recognized instruction forms at least once for a no-op. Only selected operators and integer literals are editable. Counts exclude labels and instructions inside opaque methods.
+
+These are small, intentionally chosen fixtures. **Real APK success remains unmeasured.** The earlier Java reconstruction results belong to a different pipeline. There is no evidence yet for a 90% success claim.
+
+## What comes next
+
+[Next task and Antigravity prompt](../../TASKS.md) · [Compiler and CLI guide](README.md) · [Full roadmap](../../PROJECT.md)
+
+Directory support comes first because a single app can contain multiple classes and DEX partitions. Then measure an unedited control and an intentional edit independently on isolated Android infrastructure. The static preview is a read-only comparison page. A full interactive editor remains future work.

@@ -4,7 +4,7 @@
 
 **Seedha maqsad** — User Smali ki jagah aasaan code parhay, change kare aur dobara APK banaye. Jahan translation reliable nahi hai, original instructions mehfooz rahein aur editor wajah bataye. App ka chalna aur sahi result dena alag se test hoga.
 
-**Status on 30 December 2026** — Design and implementation handoff. The Java reconstruction pipeline exists. The RSmali parser, language, editor and reversible build route are planned. No RSmali performance numbers exist. The working product target is **28 February 2027**. The dates below are estimates and the acceptance checks determine completion.
+**Status on 31 December 2026** — The [offline RSmali prototype](docs/rsmali/README.md) supports one Smali file, a restricted integer language and a static comparison page. APK assembly and device behavior remain untested for this route. The existing Java pipeline remains separate. The working product target is **28 February 2027**. The dates below are estimates and the acceptance checks determine completion.
 
 | Start here | Purpose |
 |---|---|
@@ -33,7 +33,7 @@ This demonstration separates a faithful round trip from an intentional change. R
 
 ## Language contract
 
-**RSmali** is a proposed readable, reversible view of Android instructions. The initial file extension is `.rsm`. The user should not have to learn raw registers for common tasks. Internally every editable value stays attached to an original instruction and operand. A model is unnecessary at runtime.
+**RSmali** is a readable, reversible view of Android instructions. The initial file extension is `.rsm`. The user should not have to learn raw registers for common tasks. Internally every editable value stays attached to an original instruction and operand. A model is unnecessary at runtime.
 
 ### Example and edit boundary
 
@@ -47,7 +47,7 @@ Illustrative original method from an owned class named `demo.Counter`
 .end method
 ```
 
-The editor would display the following code.
+The prototype displays the following code.
 
 ```text
 public static fn next(count: i32) -> i32 {
@@ -56,7 +56,7 @@ public static fn next(count: i32) -> i32 {
 }
 ```
 
-The project stores `Ldemo/Counter;->next(I)I`, the original file and method hashes, the containing DEX, and the mapping from `count` to `p0` and `result` to `v0`. The example names are display aliases. In a static method, the first parameter starts at `p0`. In an instance method, `p0` holds the receiver. The editor must never silently change that distinction.
+The target APK project will store `Ldemo/Counter;->next(I)I`, the original file and method hashes, the containing DEX, and the mapping from `count` to `p0` and `result` to `v0`. The example names are display aliases. In a static method, the first parameter starts at `p0`. In an instance method, `p0` holds the receiver. The editor must never silently change that distinction.
 
 Changing only the displayed `1` to `2` should replace only the original literal token with `0x2`. Changing it to `200` exceeds a signed 8-bit literal. Reject it in the first release. Choosing a wider encoding requires separate register and instruction validation. Preserve alternate spellings and comments on no-op saves. Reject changes to names, signatures and types unless an operation is explicitly supported.
 
@@ -140,7 +140,7 @@ outputs/            isolated baseline and edited exports
 evidence/           inventory, diffs, logs, comparison results and device observations
 ~~~
 
-These CLI examples are **proposed and not implemented yet**.
+These single-file commands are implemented. See the [compiler guide](docs/rsmali/README.md) for the current schema and grammar.
 
 ~~~sh
 redexter rsmali open fixtures/rsmali/Counter.smali --out runs/counter-project
@@ -179,7 +179,7 @@ If time runs out on day 4, finish the verified edit and leave the viewer for lat
 
 ### Phase 0 — Preserve the baseline and define the contract
 
-**Status** — Repository organization and the design guide are in place. Acceptance fixtures remain pending.
+**Status** — Repository organization and the design guide are in place. Owned acceptance fixtures are in fixtures/rsmali/.
 
 Keep the historical Java pipeline runnable. Inventory existing dependencies, agree on the initial instruction subset and define strict source, RSmali, hybrid and inspection-only result labels. Save a reproducible test command and baseline evidence. Exit when a new contributor can explain exactly what a pass means.
 
@@ -283,7 +283,6 @@ The baseline at the pivot is 92 passing lightweight tests and four deliberately 
 
 | Field | Value |
 |---|---|
-| Last verified baseline | Java pipeline and repository cleanup at `f53c98f`. The roadmap is a separate documentation change. |
-| RSmali milestone | Design recorded. No RSmali implementation claimed. |
-| First task | Add the owned Counter Smali fixture and no-op, one-token edit and rejection tests. |
-| Next handoff | Update this table with the revision, passing and failing tests, cloud evidence if any, and next incomplete gate. |
+| Last verified baseline | See [PROGRESS.md](PROGRESS.md) and the [morning report](docs/rsmali/MORNING.md). |
+| RSmali milestone | Single-file editor, exact diff, undo and static preview available. |
+| Next handoff | [Directory and partition support](TASKS.md). |

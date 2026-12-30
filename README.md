@@ -4,7 +4,13 @@ ReDexter is an Android research project for understanding and editing applicatio
 
 **Current implementation** — A Python pipeline reconstructs Java projects from Android packages using JADX, Apktool, compiler feedback and optional model assistance. It records build evidence and includes a separate emulator comparison tool.
 
-**Next milestone** — RSmali, a readable editing layer over Smali. The goal is to preserve instructions outside the user's edit and assemble the result without requiring a language model. The RSmali editor is still in design.
+**RSmali prototype** — Edit selected integer expressions in a single Smali file and export only the changed tokens. [Morning report](docs/rsmali/MORNING.md) · [Compiler guide](docs/rsmali/README.md) · [Next task](TASKS.md)
+
+Try the offline demo from the repository root with Python 3.10 or later.
+
+```sh
+python3 -m redexter.rsmali demo
+```
 
 **[Start here — project goals, RSmali design, development phases and agent handoff](PROJECT.md)**
 

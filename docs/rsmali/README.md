@@ -1,0 +1,70 @@
+# RSmali 1 · Offline compiler guide
+
+Run from the repository root with Python 3.10 or later. No Android SDK, model, network or installation is needed for the standalone command.
+
+```sh
+python3 -m redexter.rsmali demo
+```
+
+[Expected terminal output](demo.txt) · [Smali input](../../fixtures/rsmali/Counter.smali) · [Readable view](../../fixtures/rsmali/Counter.rsm)
+
+## Try the saved-project workflow
+
+The commands below create new paths. Choose a different output directory on subsequent runs. The installed `redexter rsmali` command accepts the same arguments.
+
+```sh
+python3 -m redexter.rsmali open fixtures/rsmali/Counter.smali --out runs/example
+python3 -m redexter.rsmali export runs/example --out runs/control
+cmp fixtures/rsmali/Counter.smali runs/control/Counter.smali
+```
+
+In `runs/example/view/Counter.rsm`, change `result = count + 1` to `result = count + 2` and `result = a + b` to `result = a - b`. The one-command demo makes those changes in memory. The commands below read the saved view.
+
+```sh
+python3 -m redexter.rsmali check runs/example
+python3 -m redexter.rsmali diff runs/example
+python3 -m redexter.rsmali preview runs/example --out runs/comparison.html
+python3 -m redexter.rsmali export runs/example --out runs/changed
+python3 -m redexter.rsmali undo runs/example
+python3 -m redexter.rsmali coverage fixtures/rsmali/Counter.smali
+```
+
+The HTML page is a static snapshot with linked line numbers and highlighted editable tokens. Open it locally. Regenerate after changes. Undo restores the entire baseline view and keeps a sibling backup, including invalid edits. The original input and previous exports remain untouched. Errors return exit code 2. A successful check means the view is consistent with the stored source. A completely opaque file can still pass with zero readable methods.
+
+## Language
+
+The following describes generated method syntax. Each statement occupies one line. Preserve line order, indentation, spaces, names and labels. A single trailing semicolon is optional on instructions. The syntax represents the original instruction sequence. It cannot express arbitrary new methods.
+
+```text
+method      = modifiers "fn" name "(" parameters? ")" "->" "i32" "{" body "}"
+parameters  = name ":" "i32" ("," name ":" "i32")*
+body        = (label ":" | instruction ";"?)*
+instruction = name "=" (integer | name | name binary (name | integer))
+            | "if" name comparison (name | "0") "goto" label
+            | "goto" label | "return" name
+binary      = "+" | "-" | "*" | "&" | "|" | "^"
+comparison  = "==" | "!=" | "<" | "<=" | ">" | ">="
+integer     = "0" | "-"? nonzero_digit digit*
+```
+
+Only supported integer literals and operators can change. The available operators depend on the original encoding. Changing behavior, including loop termination, is possible. Check behavior separately before relying on an edit.
+
+| Forms | Count | Writable tokens |
+|---|---:|---|
+| const/4, const/16, const | 3 | Signed 4, 16 or 32-bit decimal literal |
+| add, sub, mul, and, or, xor with -int | 6 | Binary operator within this group |
+| add, mul, and, or, xor with -int/lit8 | 5 | Operator within this group and literal from −128 through 127 |
+| if-eq, ne, lt, le, gt, ge and corresponding zero comparisons | 12 | Comparison within the same operand shape |
+| move, goto, return | 3 | None |
+
+For example, `a + b` can become `a - b`. The literal form `count + 1` can become `count + -1`. Changing its plus sign to minus is rejected because that encoding has no matching subtraction in this group. Hex input is displayed as decimal. Changed hex values use lowercase hexadecimal. Unchanged tokens retain their original spelling.
+
+## How it works
+
+1. `parser.py` reads UTF-8 LF or CRLF bytes. The owner and full descriptor identify each method within a single file. Broken boundaries or duplicate identities stop import. Unknown signatures, directives and instructions inside a method make the whole method read-only. Class-level material stays in the source copy.
+2. `model.py` stores immutable source spans with one-based line numbers and zero-based half-open byte offsets. The parser checks narrow integer signatures, frame limits, register encodings, branch offsets, labels, reachability and register definitions at joins. It accepts .locals or .registers, named p parameters and v locals. Instance p0 is reserved. A single argument is called count even when its meaning is unknown. Aliases are mechanical.
+3. `view.py` renders display rows and maps each editable field to an opcode or literal span. Opaque methods appear inside read-only raw smali blocks. The source copy retains exact bytes. The view adds prefixes and normalizes line endings.
+4. `edits.py` matches each line against the original template, checks ranges and operator choices, splices disjoint byte ranges and reparses the output. The rendered result must match the requested normalized view.
+5. `project.py` saves project.json, original/, view/ and maps/source.json. DEX identity is null for standalone files. Each reopen reconstructs the manifest and map and checks exact stored bytes. Hashes detect accidental drift. They cannot authenticate a workspace rewritten by another party. Keep workspaces private. Export verifies a temporary tree before renaming it to a fresh path.
+
+This is a constrained editor for well-formed inputs. It does not implement the full Smali grammar, Android verification, DEX assembly, arbitrary register allocation, type inference, multi-file projects or execution. A successful parse cannot establish that an app will run.
