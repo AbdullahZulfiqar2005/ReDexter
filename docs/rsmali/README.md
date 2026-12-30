@@ -100,3 +100,21 @@ python3 -m redexter.rsmali experiment fixtures/rsmali --plan examples/rsmali/cou
 Run from the repository root with a new destination. The [checked plan](../../examples/rsmali/counter.json) identifies each file, original file SHA-256, full method descriptor, one-based view line, exact prior text and replacement text. Each line can appear once. The compiler validates every proposed change. An invalid request fails without publishing the experiment directory.
 
 The result includes a reusable project/, byte-identical control/, intentional edited/, comparison pages under preview/, canonical plan.json, changes.diff and evidence.json. Each run checks all original paths and bytes and the exact set of changed files. Hashes in evidence.json refer to the original input and edited export. The control and edited output contain copies of all source resources, so keep results private. No APK tools run.
+
+## Offline browser editor
+
+Generate a standalone HTML file from a validated project. The page contains a copy of mapped source lines. Keep it private. No server, connection, browser extension or model is required.
+
+```sh
+python3 -m redexter.rsmali editor runs/paired-example/project --out runs/editor.html
+```
+
+Open runs/editor.html locally in a JavaScript-enabled browser. Select a file, filter methods and edit green fields. Existing edits in the project appear immediately. Restore original file clears every edit in that file, including hidden rows. Undo reverses the latest action across all files. Closing or reloading loses unsaved changes.
+
+Download edit plan creates redexter-plan.json. This file contains all changes against the original, including any already present when the page was generated. Run the compiler against the original source directory. For example, on Linux with the default downloads directory, use the following command.
+
+```sh
+python3 -m redexter.rsmali experiment runs/paired-example/project/original --plan "$HOME/Downloads/redexter-plan.json" --out runs/browser-result
+```
+
+The browser never writes directly to a project. The Python compiler checks the plan and produces a separate project and exports. Use a new output directory and the actual downloaded filename for subsequent experiments. The page embeds all classes in memory, so start with small fixtures.

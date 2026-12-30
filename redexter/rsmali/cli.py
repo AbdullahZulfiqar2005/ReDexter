@@ -7,6 +7,7 @@ from pathlib import Path
 import sys
 
 from .edits import compile_view
+from .editor import editor
 from .experiment import run_experiment
 from .model import Invalid, digest
 from .parser import parse, SHAPES
@@ -47,6 +48,15 @@ def workspace(args):
     info = json.loads(_file(root, "project.json").read_bytes())
     tree = Tree(root) if isinstance(info, dict) and info.get("schema") == 2 else None
     action = args.action
+    if action == "editor":
+        if args.out.resolve().is_relative_to(root.resolve()):
+            raise Invalid("save the editor outside the project")
+        projects = (tree.select(n) for n in tree.classes) if tree else [Project.load(root)]
+        page = editor(projects)
+        with args.out.open("x", encoding="utf-8") as output:
+            output.write(page)
+        print(args.out)
+        return
     if action in ("undo", "preview"):
         if not tree and args.file:
             raise Invalid("--file only applies to tree projects")
@@ -140,7 +150,7 @@ def configure(parser):
     experiment.add_argument("--plan", type=Path, required=True)
     experiment.add_argument("--out", type=Path, required=True)
     experiment.set_defaults(func=run)
-    for action in ("open", "check", "diff", "preview", "export", "undo", "report", "verify", "coverage", "demo"):
+    for action in ("open", "check", "diff", "preview", "editor", "export", "undo", "report", "verify", "coverage", "demo"):
         command = sub.add_parser(action)
         if action == "demo":
             command.add_argument("path", nargs="?", type=Path,
@@ -148,7 +158,7 @@ def configure(parser):
         else:
             command.add_argument("path", type=Path, metavar=(
                 "SOURCE" if action in ("open", "coverage") else "PROJECT"))
-        if action in ("open", "export", "preview"):
+        if action in ("open", "export", "preview", "editor"):
             command.add_argument("--out", type=Path, required=True)
         if action in ("preview", "undo"):
             command.add_argument("--file", help="relative .smali path in a directory project")

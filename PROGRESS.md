@@ -16,3 +16,7 @@ The user requested additional implementation. Earlier single-file completion onl
 The integer subset now includes 46 forms. All 153 RSmali tests passed including the encoding matrix. When opening projects made by an earlier parser, source-map drift is intentionally rejected. Retain the old views and import the original into a fresh directory if a previously opaque method becomes readable.
 
 The one-command experiment is implemented. Two complete output bundles compared byte for byte. Combined lightweight suite passed 259 tests with four excluded. See docs/rsmali/README.md for the command. Local evidence is under runs/paired-counter/.
+
+## Offline editor checkpoint
+
+The local runs/paired-counter/editor.html opens the two-file example with the two checked edits. Regenerate it using the compiler guide. The 261-test offline suite passed with four exclusions. A simulated JavaScript DOM checked reset, undo, validation and file switching. The actual browser download was not exercised. Python tests replayed the embedded edit data through the compiler with identical evidence. Keep the remaining queued tasks scoped to owned offline fixtures.

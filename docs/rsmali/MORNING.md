@@ -35,3 +35,5 @@ Directory support comes first because a single app can contain multiple classes 
 ## Extended session
 
 The single-file baseline above was followed by directory support in c0c2376 and 46 integer instruction forms in 3c044ec. Partitioned trees keep resources and empty folders. The new [one-command experiment](README.md#one-command-experiment) passed two byte-identical runs. A local example is in runs/paired-counter/. The combined suite passed 259 tests with four exclusions at this checkpoint. These results still measure text only.
+
+An [offline browser editor](README.md#offline-browser-editor) now lets you select a class, filter methods, edit allowed values and download a plan. The Python compiler still performs export validation. Simulated browser checks covered editing and undo. A real browser download remains untested.
