@@ -366,8 +366,11 @@ def cmd_pipeline(args):
 
 
 def build_parser() -> argparse.ArgumentParser:
+    from redexter.rsmali.cli import configure
+
     p = argparse.ArgumentParser(prog="redexter", description="ReDexter Android APK Reconstruction Engine")
     sub = p.add_subparsers(dest="command", required=True)
+    configure(sub.add_parser("rsmali", help="Edit a supported subset of Smali offline"))
 
     for name in ("reconstruct", "compare"):
         pipeline = sub.add_parser(name, help="Run a single reconstruction or paired Java vs Smali study")

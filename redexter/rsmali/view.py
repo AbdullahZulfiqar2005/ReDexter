@@ -1,0 +1,106 @@
+"""Readable lines with explicitly enumerated writable tokens."""
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass
+
+from .model import Document, Instruction, Method, Span, digest
+from .parser import BINARY, LITERALS, CONDITIONS, CONSTANTS
+
+
+@dataclass(frozen=True)
+class Field:
+    text: str
+    span: Span
+    bits: int = 0
+    choices: tuple[tuple[str, str], ...] = ()
+
+
+@dataclass(frozen=True)
+class Row:
+    method: str
+    span: Span | None
+    parts: tuple[str | Field, ...]
+    statement: bool = False
+
+    @property
+    def text(self):
+        return "".join(p if isinstance(p, str) else p.text for p in self.parts)
+
+
+def _statement(method: Method, ins: Instruction, names: dict[str, str]) -> Row:
+    op, args, span = ins.op, ins.args, ins.span
+    opcode = Span(span.start, span.start + len(op), span.line)
+
+    def operator(table, suffix=""):
+        return Field(table[op.removesuffix(suffix)], opcode,
+                     choices=tuple((symbol, key + suffix) for key, symbol in table.items()))
+
+    def literal(bits):
+        return Field(str(int(args[-1], 0)), ins.operands[-1], bits)
+
+    if op == "label":
+        return Row(method.identity, span, ("    " + args[0][1:] + ":",))
+    if op == "goto":
+        parts = ("goto " + args[0][1:],)
+    elif op == "return":
+        parts = ("return " + names[args[0]],)
+    elif op.startswith("if-"):
+        zero = op.endswith("z")
+        rhs = "0" if zero else names[args[1]]
+        parts = ("if " + names[args[0]] + " ", operator(CONDITIONS, "z" if zero else ""),
+                 " " + rhs + " goto " + args[-1][1:])
+    else:
+        dest = names[args[0]] + " = "
+        if op in CONSTANTS:
+            parts = (dest, literal(CONSTANTS[op]))
+        elif op == "move":
+            parts = (dest + names[args[1]],)
+        elif op in BINARY:
+            parts = (dest + names[args[1]] + " ", operator(BINARY), " " + names[args[2]])
+        elif op in LITERALS:
+            parts = (dest + names[args[1]] + " ", operator(LITERALS), " ", literal(8))
+        else:
+            raise AssertionError(op)
+    return Row(method.identity, span, ("    ", *parts), True)
+
+
+def rows(doc: Document):
+    yield Row("", None, ("// RSmali 1 · " + doc.owner,))
+    for m in doc.methods:
+        key = m.identity
+        yield Row(key, None, ("",))
+        if m.reason:
+            yield Row(key, m.span, ("raw smali { // read-only · " + m.reason,))
+            start = m.span.start
+            for i, line in enumerate(doc.source[start:m.span.end].splitlines(keepends=True)):
+                span = Span(start, start + len(line), m.span.line + i)
+                yield Row(key, span, ("    | " + line.rstrip(b"\r\n").decode(),))
+                start = span.end
+        else:
+            name = key.split("->", 1)[1].split("(")[0]
+            params = ", ".join(v + ": i32" for k, v in m.aliases if k.startswith("p"))
+            header = " ".join((*m.flags, "fn", name)) + f"({params}) -> i32 {{"
+            yield Row(key, m.span, (header,))
+            names = dict(m.aliases)
+            for ins in m.code:
+                yield _statement(m, ins, names)
+        end = m.span.end
+        last = doc.source.rfind(b"\n", m.span.start, end - 1) + 1
+        row_number = m.span.line + doc.source.count(b"\n", m.span.start, last)
+        yield Row(key, Span(last, end, row_number), ("}",))
+
+
+def render(doc: Document) -> bytes:
+    return "".join(row.text + "\n" for row in rows(doc)).encode()
+
+
+def mapping(doc: Document) -> dict:
+    methods = {m.identity: {"sha256": digest(doc.source[m.span.start:m.span.end]),
+                            "aliases": dict(m.aliases), "blocked": m.reason,
+                            "span": asdict(m.span)} for m in doc.methods}
+    lines = []
+    for i, row in enumerate(rows(doc), 1):
+        if row.span:
+            lines.append({"line": i, "method": row.method, "source": asdict(row.span),
+                          "fields": [asdict(p) for p in row.parts if isinstance(p, Field)]})
+    return {"sha256": digest(doc.source), "methods": methods, "lines": lines}

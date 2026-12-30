@@ -1,0 +1,35 @@
+// RSmali 1 · Ldemo/Counter;
+
+public static fn next(count: i32) -> i32 {
+    result = count + 1
+    return result
+}
+
+public static fn calculate(a: i32, b: i32) -> i32 {
+    result = a + b
+    return result
+}
+
+public static fn distance(a: i32, b: i32) -> i32 {
+    if a <= b goto reverse
+    result = a - b
+    goto done
+    reverse:
+    result = b - a
+    done:
+    return result
+}
+
+public static fn reset() -> i32 {
+    result = 0
+    temp1 = result
+    return temp1
+}
+
+raw smali { // read-only · unsupported signature or modifiers
+    | .method public static title()Ljava/lang/String;
+    |     .locals 1
+    |     const-string v0, "Counter #1"
+    |     return-object v0
+    | .end method
+}
