@@ -7,7 +7,7 @@ ReDexter ab Smali ko RSmali mein dikhata hai. Kuch numbers, strings aur operator
 - [Field Trip](rsmali/FIELD_TRIP.md) mein teen tabdeeliyon ke baad Android par 7 ki jagah 15 aaya.
 - [River Ferry](../benchmarks/RESULTS.md) mein 9 mein se sirf 1 method readable tha. Baghair edit ke saare 9 methods mehfooz rahe. Ticket ki qeemat badal gayi, lekin 64-bit fee ko edit karna mumkin nahin tha.
 - Ghalat qeemat wali app bhi khul gayi thi. Do taps aur restart ke baad totals check karne se ghalti pakri gayi.
-- [Agla qadam](../benchmarks/NEXT.md) paanch alag apps par pehle se tay shuda tests chalana hai. Abhi har APK ki kamyabi ki guarantee nahin hai.
+- [Phase 2](../benchmarks/phase2/RESULTS.md) mein paanch asli apps ka Smali bilkul waisa hi wapas mila. Dobara build karke chaar apps ka Smali match hua. Clean Timer mein seedha Smali build karne par bhi wohi farq aaya. Paanch mein se koi maangi hui edit build nahin hui. Colab mein emulator nahin chala, is liye apps ka behavior abhi check karna baqi hai.
 
 ## Purani Java pipeline ka record
 

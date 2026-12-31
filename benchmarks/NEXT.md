@@ -1,8 +1,8 @@
-# Next evaluation · proposed external pilot
+# Evaluation plan after the first external build trial
 
-**Status** — [Colab infrastructure](colab/README.md) is implemented. Its first hosted smoke test is pending. No external apps have been enrolled or scored. The suggested first milestone is five unrelated authorized apps. Expand to 25–50 only after the harness works on the pilot. The sample sizes are planning choices.
+**Status** — [Five-app pilot results](phase2/RESULTS.md) · [Frozen protocol](phase2/protocol.json). The build trial is complete. The runtime lacked usable virtualization. Complete the device protocols and demonstrate a safe edit on owned examples before expanding. The following rules remain in effect for future cohorts.
 
-## 1. Freeze a pilot before tuning
+## 1. Freeze each cohort before tuning
 
 Select five independent projects with permission to analyze, rebuild and test. Prefer standalone APKs that work offline without personal accounts. Include different code shapes such as Java, Kotlin, resource-backed screens, persistence and multiple DEX partitions. Record excluded categories and reasons. Keep Field Trip, River Ferry, Counter and prior repair cohorts outside the new evaluation set.
 

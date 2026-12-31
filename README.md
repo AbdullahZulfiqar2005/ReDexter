@@ -1,6 +1,6 @@
 # ReDexter
 
-**Phase 1** — [Private Colab runner](benchmarks/colab/README.md) · [Antigravity prompt](benchmarks/colab/ANTIGRAVITY.md). The two-app smoke test awaits Colab execution.
+**Phase 2** — [Five-app pilot](benchmarks/phase2/README.md) · [Results](benchmarks/phase2/RESULTS.md). All five no-op exports preserved the Smali bytes. Four passed re-disassembly. All five requested edits were blocked. Android behavior remains untested for these APKs.
 
 ReDexter lets you read and edit selected Android instructions in applications you own or have permission to study. Its **RSmali** editor maps readable statements back to the original Smali bytes. Unsupported methods remain read-only when their boundaries can be identified. No model is required for this workflow.
 
@@ -16,7 +16,7 @@ The offline CLI accepts a Smali file or directory. It supports 63 instruction fo
 | [River Ferry](benchmarks/RESULTS.md) | All nine methods survived the no-op. One had a readable view. The ticket edit passed two taps and restart. The 64-bit fee edit was blocked. |
 | [Assembly replay](benchmarks/RESULTS.md#what-the-dex-mismatch-means) | Twelve assemblies of identical source produced two DEX hashes and identical disassemblies. |
 
-These are two owned examples. They do not establish a real-world success rate. The [next evaluation plan](benchmarks/NEXT.md) separates preservation, readability, edit success and behavior.
+The table covers two owned examples. The external pilot is reported separately above. They do not establish a real-world success rate. The [next evaluation plan](benchmarks/NEXT.md) separates preservation, readability, edit success and behavior.
 
 ## Try it offline
 

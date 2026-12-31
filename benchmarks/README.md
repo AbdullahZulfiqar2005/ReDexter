@@ -1,6 +1,6 @@
 # Independent RSmali benchmark
 
-**Phase 1** — [Private Colab runner](colab/README.md) · [Antigravity prompt](colab/ANTIGRAVITY.md). The two-app smoke test awaits Colab execution.
+**Phase 2** — [Five-app pilot](phase2/README.md) · [Results](phase2/RESULTS.md). All five no-op exports preserved the Smali bytes. Four passed re-disassembly. All five requested edits were blocked. Android behavior remains untested for these APKs.
 
 [Measured results](RESULTS.md) · [JSON evidence](river-ferry-results.json) · [Next evaluation](NEXT.md)
 

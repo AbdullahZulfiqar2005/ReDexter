@@ -1,12 +1,12 @@
 # ReDexter project guide
 
-**Phase 1** — [Private Colab runner](benchmarks/colab/README.md) · [Antigravity prompt](benchmarks/colab/ANTIGRAVITY.md). The two-app smoke test awaits Colab execution.
+**Phase 2** — [Five-app pilot](benchmarks/phase2/README.md) · [Results](benchmarks/phase2/RESULTS.md). All five no-op exports preserved the Smali bytes. Four passed re-disassembly. All five requested edits were blocked. Android behavior remains untested for these APKs.
 
 **Goal** — Make small, understandable changes to authorized Android apps while preserving unrelated instructions and checking the result on Android.
 
 **Seedha maqsad** — Smali ko aasaan alfaaz mein dekho, chhoti tabdeeli karo, phir check karo ke app sahi chalti hai.
 
-**Current scope** — The offline compiler works on Smali files and directories. Two hosted workflows package owned examples. The product target remains 28 February 2027. The next milestone is a [five-app external pilot](benchmarks/NEXT.md). That evaluation has not started.
+**Current scope** — The offline compiler works on Smali files and directories. Two hosted workflows package owned examples. The product target remains 28 February 2027. The [external pilot](benchmarks/phase2/RESULTS.md) reached the build checkpoint. Next, test narrowly scoped edits inside otherwise unsupported methods on owned fixtures.
 
 [Language](#language-contract) · [Architecture](#architecture) · [Delivery phases](#delivery-phases) · [Evaluation](#evaluation) · [Agent handoff](#agent-handoff)
 
@@ -112,7 +112,7 @@ The hosted runner uses separate build and device records. APK signatures, compil
 | 3 · APK round trip | Two owned workflows have passed Android checks. General input handling and resource reconstruction remain open. |
 | 4 · Control flow | Integer branches, loops and a single trailing switch table are supported. Mixed reference flow and handlers remain read-only. |
 | 5 · Editor | The offline page exports checked plans. Full browser interaction and a general one-action APK interface remain open. |
-| 6 · Independent validation | River Ferry has predeclared outcomes, a restart and a negative control. The external pilot is next. |
+| 6 · Independent validation | River Ferry has predeclared outcomes, a restart and a negative control. Five external apps completed build trials. Device evaluation is pending. |
 | 7 · Release | Freeze a new evaluation cohort, publish failures alongside successful outcomes and document reproducibility. |
 
 The [work queue](TASKS.md) orders the remaining tasks. The platform expansions below are future directions.
@@ -175,8 +175,8 @@ Do not set a universal 90% claim from a small development set. A file copied unc
 python3 -m pytest -q -k 'not multi_tool_agent_reads and not correct_repair and not compile_clean_change and not stage_3b'
 ~~~
 
-The current checkpoint has 314 passing lightweight tests and four deliberate exclusions. The original Java baseline had 92 passing tests. Confirm future tests do not start Android, Java, external model or network processes before including them in this local command.
+The current checkpoint has 340 passing lightweight tests and four deliberate exclusions. The original Java baseline had 92 passing tests. Confirm future tests do not start Android, Java, external model or network processes before including them in this local command.
 
 ### Current checkpoint
 
-Read [PROGRESS.md](PROGRESS.md) and follow the [agent handoff](TASKS.md#agent-handoff). The next work is pilot enrollment and a configurable benchmark runner. The [original River Ferry protocol](benchmarks/fare/PROTOCOL.md) and compiler baseline are frozen. Register follow-up experiments separately.
+Read [PROGRESS.md](PROGRESS.md) and follow the [agent handoff](TASKS.md#agent-handoff). Keep the first pilot results frozen. Register a separate experiment for checked string edits in partially understood methods. The [original River Ferry protocol](benchmarks/fare/PROTOCOL.md) and compiler baseline are frozen. Register follow-up experiments separately.

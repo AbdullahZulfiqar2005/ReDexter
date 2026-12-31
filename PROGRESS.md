@@ -1,12 +1,27 @@
 # RSmali checkpoint · 31 December 2026
 
+## Phase 2 · External pilot build checkpoint
+
+[First results](benchmarks/phase2/RESULTS.md) · [Reproduction](benchmarks/phase2/README.md) · [Research notes](docs/research/RESEARCH_NOTES.md)
+
+The frozen pilot ran on private Colab CPU. All 26 rows were retained. Five exact Smali exports produced five signed no-op APKs. Four passed strict re-disassembly. All five matched direct assembly at the DEX level. Clean Timer failed both strict comparisons. All five requested edits and the wrong edit blocked before assembly. No device observations were made.
+
+The private receipt in `runs/phase2/private.zip` holds five originals, fifteen rebuilds and the report. Local Python checks matched the manifest, app versions, SDK levels, artifact hashes, DEX and package payloads, CSV statuses and counts. The offline suite passed 340 tests with four exclusions. The compiler and Java pipeline were unchanged.
+
 ## Phase 1 · Colab handoff
 
-Runner revision 78598d1. The private notebook is at runs/ReDexter-Phase1.ipynb in the shared workspace. Its cell compiles as Python, the embedded modules import without third-party dependencies, and both APK hashes match the manifest. The [Colab guide](benchmarks/colab/README.md) describes assumptions and report fields. Next run the [Antigravity prompt](benchmarks/colab/ANTIGRAVITY.md).
+The first private Colab run used revision `78598d1`. The archive passed integrity checks. All 13 CSV rows matched the JSON status records, the aggregate counts recomputed correctly, and the manifest and original APK hashes matched local copies. The archive contains reports only. The rebuilt APKs were not independently inspected locally.
 
-The offline regression suite passed 333 tests with four exclusions. Replaying stored fixture disassemblies yielded exact no-op bytes, four separate one-token exports including the negative control, and a blocked long fee. The new runner has not been executed in Colab. Its installation, build and emulator results are unmeasured. No external apps have been enrolled.
+| App | Readable | Editable | Exact no-op Smali | Requested edit builds |
+|---|---:|---:|---|---|
+| Field Trip | 5/8 | 4/8 | Passed | Title and points passed separately |
+| River Ferry | 1/9 | 1/9 | Passed | Ticket passed. Long fee blocked at edit |
 
-## River Ferry · latest verified checkpoint
+The reports show ten rebuilt variants passing signature and payload checks. Eight reassembled variants also passed disassembly comparison. Both no-op DEX hashes matched direct assembly. Only Field Trip matched its original DEX bytes. The wrong-price control built separately from the four requested edits.
+
+**Behavior remains unmeasured in Colab.** No usable /dev/kvm was available. The earlier hosted observations below do not establish behavior of these builds. Next preserve the exact rebuilt APKs and their hashes for isolated device testing. The [Colab guide](benchmarks/colab/README.md) describes the runner. The offline baseline is 333 passing tests with four exclusions.
+
+## River Ferry · earlier hosted checkpoint
 
 | Reference | Evidence |
 |---|---|

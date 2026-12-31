@@ -2,20 +2,26 @@
 
 [Current evidence](PROGRESS.md) · [Evaluation plan](benchmarks/NEXT.md) · [Technical guide](docs/rsmali/README.md)
 
-## Active milestone · Colab infrastructure
+## Active engineering task · checked literal edits
+
+- [ ] Register an owned regression experiment for one unique string in a method containing an unsupported cast or signature. Preserve all other bytes, register operands and instructions. Reject duplicate literals, changed source, invalid escapes, missing targets and unproven boundaries. Keep the rest read-only. Test an unrelated new app after freezing the change.
+- [ ] Track compiler support separately from missing source identities. Never auto-select a replacement method. Keep the Clean Timer strict comparison failure visible alongside any later analysis.
+
+## Phase 1 · Colab infrastructure
 
 - [x] Implement manifest-driven intake, per-partition disassembly, method coverage, exact no-op checks, isolated edits, assembly, signing, re-disassembly, conditional emulator observations and checkpointed reports.
 - [x] Generate a private one-cell notebook from the two verified owned inputs. Validate its contents and runner imports offline.
-- [ ] Run the [Antigravity handoff](benchmarks/colab/ANTIGRAVITY.md) in Colab. Review all 13 rows and distinguish device blockers from build or edit failures.
-- [ ] Resolve setup or benchmark defects with separate recorded retries before enrolling external apps.
+- [x] Review all 13 Colab rows. Both no-op builds passed. The 64-bit edit was blocked. Device tests were unavailable.
+- [ ] Preserve the original and rebuilt variants privately with hashes, then verify the exact builds on a disposable emulator. Include the wrong-price control. Colab lacked usable /dev/kvm.
 
-## Next milestone · external pilot
+## Phase 2 · [External pilot](benchmarks/phase2/RESULTS.md)
 
-1. [ ] Prepare a private manifest for five unrelated authorized apps. Freeze versions, permissions, hashes, one edit per app and expected behavior before compiler tuning. Document exclusions.
-2. [ ] Validate the frozen pilot manifest and tool versions with the Colab runner. Keep one assembler worker and confirm the evidence schema.
-3. [ ] Run the original, packaging-only, direct assembly, no-op and edited variants on isolated infrastructure. Include a deliberately wrong edit. Keep blocked and failed attempts in the report.
-4. [ ] Rank failures by affected apps. Select the next compiler or packaging improvement from those results. Candidate compiler work includes wide register pairs and typed control-flow joins.
-5. [ ] Freeze the revised implementation and evaluate a separate cohort of 25–50 unrelated authorized apps if the pilot supports expansion.
+1. [x] Freeze public protocol metadata and prepare a private execution manifest for five unrelated authorized apps. Freeze versions, permissions, hashes, one edit per app and expected behavior before compiler tuning. Document exclusions.
+2. [x] Validate the frozen pilot manifest and tool versions with the Colab runner. Keep one assembler worker and confirm the evidence schema.
+3. [x] Run the original, packaging-only, direct assembly, no-op and edited variants on isolated infrastructure. Include a deliberately wrong edit. Keep blocked and failed attempts in the report.
+4. [x] Rank failures by affected apps. Select the next compiler or packaging improvement from those results. Candidate compiler work includes wide register pairs and typed control-flow joins.
+5. [ ] Complete UI adapters for long press, typing, menu and keypad actions. Verify two clock displays independently. Replay the exact available variants on an authorized isolated device when available. Label missing builds as blocked.
+6. [ ] Freeze the revised implementation and evaluate a separate cohort of 25–50 unrelated authorized apps if the pilot supports expansion.
 
 ## Completed milestones
 
@@ -27,4 +33,4 @@
 
 ## Agent handoff
 
-> Read AGENTS.md, PROJECT.md, PROGRESS.md and benchmarks/NEXT.md. Start with the first unchecked milestone. Check what authorized inputs are available before reporting enrollment. Prepare the manifest format and offline validation with owned examples if inputs are unavailable. Preserve the frozen River Ferry protocol and baseline. Keep compiler changes separate from benchmark infrastructure. Run lightweight Python checks locally, record exact evidence and leave Android builds and device work on authorized hosted infrastructure.
+> Read AGENTS.md, PROJECT.md, PROGRESS.md and benchmarks/NEXT.md. Start with the first unchecked milestone. Read benchmarks/phase2/RESULTS.md. Preserve the five-app first run. Treat follow-ups on those apps as development evidence. Preserve the frozen River Ferry protocol and baseline. Keep compiler changes separate from benchmark infrastructure. Run lightweight Python checks locally, record exact evidence and leave Android builds and device work on authorized hosted infrastructure.

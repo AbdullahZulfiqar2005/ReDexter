@@ -6,7 +6,17 @@ The primary question is how often a predefined change can be expressed, exported
 
 [Field Trip](../rsmali/FIELD_TRIP.md) demonstrated a controlled edit. [River Ferry](../../benchmarks/RESULTS.md) separated package, assembler and editor effects. Its blocked 64-bit target illustrates that high preservation can coexist with low edit coverage. A wrong-but-running APK establishes the need for task-specific checks. The [replay](../../benchmarks/river-ferry-results.json) also shows that a different DEX hash warrants investigation before assigning a semantic failure.
 
-The two fixtures were authored for development. No general success rate, causal effect of AI or user productivity advantage has been established. The [external evaluation plan](../../benchmarks/NEXT.md) proposes a five-app pilot and a separate frozen cohort. Record provenance, enrollment and every failure before making comparative claims.
+## 31 December 2026 · Colab trials
+
+**Phase 1, owned controls.** [Two fixtures](../../PROGRESS.md) produced two exact no-op exports and three builds from four requested edits. A 64-bit fee edit was blocked. A separate wrong-price control built. Earlier device observations belong to different runs.
+
+**Phase 2, external pilot.** We committed [five source-derived string tasks](../../benchmarks/phase2/protocol.json) at `da9c5a9` before running the unchanged compiler. [First results](../../benchmarks/phase2/RESULTS.md) cover 26 records. All five no-op exports were exact. All signed no-op DEX files matched direct assembly. Four passed strict re-disassembly. None matched the original DEX bytes. Clean Timer lost 14 explicit field defaults through both paths. All five requested edits and the one negative were blocked. Neither Colab run had usable virtualization. Runtime behavior is unknown.
+
+**Interpretation.** The first obstacles were an absent compiled method name in one target, unsupported signatures in two and unsupported casts in two. One cast case also had three identical literals. A blocked result can reflect source identity, language coverage or ambiguity. Counting signed APKs alone hides these distinctions.
+
+**Next research question.** Does a checked single-literal edit inside a partially understood method improve task completion over the frozen whole-method requirement without changing unrelated bytes? Predeclare unique and ambiguous sites, missing targets and wrong-but-valid controls. Measure successful exports, strict builds and observed task outcomes separately. Retain direct assembly as a control and preserve first failures. Use the pilot for development only.
+
+**Limits.** Five deliberately selected single-DEX projects and only string tasks cannot establish a general success rate. The largest app dominates method totals. The owned and external tasks differ, so the counts do not estimate a causal effect. No model comparison or user study was performed. Follow the [next evaluation plan](../../benchmarks/NEXT.md) for an untouched cohort.
 
 ## Historical Java reconstruction study
 

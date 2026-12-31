@@ -1,8 +1,8 @@
 # Phase 1 · private Colab benchmark
 
-**Status** — Implemented and tested offline. A real Colab run is pending. The two original fixture APKs have known hashes and earlier Android observations. Those prior observations cannot be counted as results of this runner.
+**Status** — The [first Colab build run](../../PROGRESS.md) finished with two exact no-op exports, three successful requested edit builds and one blocked edit. The runtime lacked usable /dev/kvm. The two original fixture APKs have known hashes and earlier Android observations. Those prior observations cannot be counted as results of this runner.
 
-[Antigravity instructions](ANTIGRAVITY.md) · [Owned manifest](owned.json) · [Pilot plan](../NEXT.md)
+[Antigravity instructions](ANTIGRAVITY.md) · [Owned manifest](owned.json) · [External pilot and launcher](../phase2/README.md) · [Pilot results](../phase2/RESULTS.md)
 
 ## Start with the owned smoke test
 
