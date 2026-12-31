@@ -1,5 +1,13 @@
 # RSmali checkpoint · 31 December 2026
 
+## Phase 4 · Read-only target discovery
+
+[Results](benchmarks/phase4/README.md) · [CLI and review workflow](docs/rsmali/README.md#find-a-string-when-a-method-name-has-changed)
+
+Revision 04ecf10 scanned four pinned originals in private Colab. Seven exact locations across 97 classes included one candidate each for Heading Calculator and Signboard. The Chess Clock control matched. PhoneFoneFun remained blocked. Private context is saved at `runs/phase4/private.json`. There were no app edits, builds or device runs in this trial.
+
+On the owned Label fixture, explicit selection generated the expected plan. The paired export preserved the untouched tree and changed one token. The audit checked ten files. The lightweight suite passed 385 tests with four exclusions.
+
 ## Phase 3 · Partial string edits
 
 [Results](benchmarks/phase3/RESULTS.md) · [Preview](benchmarks/phase3/preview.html) · [Protocol and commands](benchmarks/phase3/README.md)

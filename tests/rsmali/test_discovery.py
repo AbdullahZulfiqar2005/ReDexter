@@ -101,3 +101,35 @@ def test_untrusted_tree(source):
     (source / "alias").symlink_to(source / "smali")
     with pytest.raises(Invalid):
         discover(source, "Ready")
+
+
+def test_collision_and_invalid_escapes(source):
+    path = source / "smali/Label.smali"
+    path.write_bytes(DATA.replace(b"    check-cast", b'    const-string v0, "Next"\n    check-cast'))
+    candidate, = discover(source, "Ready")["candidates"]
+    with pytest.raises(Invalid):
+        reviewed_plan(source, "Ready", candidate["id"], "Next")
+    path.write_bytes(DATA.replace(b"Ready", b"\\q"))
+    assert discover(source, r"\q")["total"] == 0
+
+
+def test_multilingual_context_crlf_and_quote(source):
+    path = source / "smali/Label.smali"
+    path.write_bytes(DATA.replace(b"Ready", 'چائے #1'.encode()).replace(
+        b'    const-string', b'    .line 15\n    # comment\n    const-string').replace(b'\n', b'\r\n'))
+    report = discover(source, 'چائے #1')
+    site, = report["candidates"]
+    assert site["source_line"] == 9
+    assert any("check-cast" in c["text"] for c in site["context"])
+    plan = reviewed_plan(source, 'چائے #1', site["id"], 'New "label"')
+    assert r'New \"label\"' in plan["edits"][0]["after"]
+
+
+def test_minimum_limit_does_not_hide_duplicates(source):
+    path = source / "smali/Label.smali"
+    path.write_bytes(DATA.replace(b"    check-cast", b'    const-string v0, "Ready"\n    check-cast'))
+    report = discover(source, "Ready", limit=1)
+    site, = report["candidates"]
+    assert report["truncated"] and report["total"] == site["occurrences"] == 2
+    with pytest.raises(Invalid):
+        reviewed_plan(source, "Ready", site["id"], "Go")

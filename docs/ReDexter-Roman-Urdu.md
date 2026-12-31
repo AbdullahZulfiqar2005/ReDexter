@@ -11,6 +11,8 @@ ReDexter ab Smali ko RSmali mein dikhata hai. Kuch numbers, strings aur operator
 
 - [Phase 3](../benchmarks/phase3/RESULTS.md) mein paanch purani apps mein se teen ki string badal kar APK ban gayi. Chess Clock aur Page ne sakht check pass kiya. Clean Timer mein pehle wala farq raha. Nayi app Signboard mein method ka naam nahin mila. Android par chalana abhi baqi hai.
 
+- [Phase 4](../benchmarks/phase4/README.md) mein ab purana method naam na milay to exact string aur us ke aas paas ka code dekh sakte hain. Heading Calculator aur Signboard mein aik aik mumkin jagah mili. PhoneFoneFun mein aik jaisi teen strings thin, is liye edit rok di. Is baar kisi APK ko badla nahin gaya.
+
 ## Purani Java pipeline ka record
 
 Neeche wali guide pehle wale Java experiment ki hai. Naye editor ke liye [RSmali guide](rsmali/README.md) dekhein.

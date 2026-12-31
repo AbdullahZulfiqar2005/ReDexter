@@ -1,0 +1,46 @@
+{
+  "revision": "04ecf1039e0f6a8348fb5e1aa3606c23e51b8a4f",
+  "apps": {
+    "heading": {
+      "classes": 23,
+      "matches": 1,
+      "scopes": {
+        "same_class": 1
+      },
+      "eligible": 1,
+      "requested_method_present": false,
+      "eligible_in_requested_method": 0
+    },
+    "chess": {
+      "classes": 22,
+      "matches": 1,
+      "scopes": {
+        "exact_method": 1
+      },
+      "eligible": 1,
+      "requested_method_present": true,
+      "eligible_in_requested_method": 1
+    },
+    "toy": {
+      "classes": 17,
+      "matches": 4,
+      "scopes": {
+        "exact_method": 3,
+        "same_class": 1
+      },
+      "eligible": 0,
+      "requested_method_present": true,
+      "eligible_in_requested_method": 0
+    },
+    "signboard": {
+      "classes": 35,
+      "matches": 1,
+      "scopes": {
+        "other_class": 1
+      },
+      "eligible": 1,
+      "requested_method_present": false,
+      "eligible_in_requested_method": 0
+    }
+  }
+}

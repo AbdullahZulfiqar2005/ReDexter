@@ -1,6 +1,6 @@
 # Independent RSmali benchmark
 
-**Phase 3** — [Partial string editing](phase3/README.md) · [Results](phase3/RESULTS.md). Three of five repeat requests produced signed edits. Two passed strict verification. The new Signboard task was blocked. Android behavior remains unmeasured.
+**Phase 4** — [Read-only target discovery](phase4/README.md) found review candidates for both missing method names. Duplicate literals stayed blocked. The [Phase 3 build results](phase3/RESULTS.md) stand unchanged.
 
 [Measured results](RESULTS.md) · [JSON evidence](river-ferry-results.json) · [Next evaluation](NEXT.md)
 

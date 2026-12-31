@@ -1,6 +1,6 @@
 # ReDexter
 
-**Phase 3** — [Partial string editing](benchmarks/phase3/README.md) · [Results](benchmarks/phase3/RESULTS.md). Three of five repeat requests produced signed edits. Two passed strict verification. The new Signboard task was blocked. Android behavior remains unmeasured.
+**Phase 4** — [Read-only target discovery](benchmarks/phase4/README.md) found review candidates for both missing method names. Duplicate literals stayed blocked. The [Phase 3 build results](benchmarks/phase3/RESULTS.md) stand unchanged.
 
 ReDexter lets you read and edit selected Android instructions in applications you own or have permission to study. Its **RSmali** editor maps readable statements back to the original Smali bytes. Some otherwise unsupported methods now expose individual [unique string operands](benchmarks/phase3/README.md). Their other instructions stay read-only. No model is required for this workflow.
 

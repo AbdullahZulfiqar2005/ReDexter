@@ -19,6 +19,30 @@ python3 -m redexter.rsmali demo
 
 A method can be fully readable, partially editable or read-only. Unclear boundaries can block file import. Check `coverage` on a source file or `report` on a project before assuming a particular target can be changed. The standalone CLI operates on Smali. It does not decode arbitrary APKs.
 
+## Find a string when a method name has changed
+
+Use the original disassembled source directory. The [Phase 4 trial](../../benchmarks/phase4/README.md) covers renamed and moved targets. The following example searches an owned fixture with an intentionally outdated name.
+
+```sh
+mkdir -p runs/label-search/smali
+cp benchmarks/phase3/Label.smali runs/label-search/smali/Label.smali
+python3 -m redexter.rsmali discover runs/label-search --literal Ready --method 'Lsample/Label;->old(Ljava/lang/Object;)Z' --partition smali
+```
+
+**Review the context.** Matches use exact decoded text in supported const-string and jumbo syntax, including empty strings. The scanner skips resource strings, dynamically constructed text and unsupported escape forms. It ranks the original method before other methods of the same class, then other classes. The optional partition breaks ties. No hint restricts the scan. Output includes the file, partition, method, original line, view line, nearby instructions, number of matches within that method, and any blocking reason. A null blocking reason means the field is eligible for a plan. It does not certify what the field does.
+
+The default output lists up to 50 locations. Use `--limit` from 1 to 1000. The total and duplicate checks always cover the full scan. A truncated report omits some locations. Keep these reports private.
+
+**Prepare a separate plan.** Only after reviewing the context, set SITE to the full candidate ID you chose. The next command rescans the source and prints a plan. It never chooses the first candidate. A different snapshot or an ambiguous operand blocks planning. The ID identifies a site and is not a signature or a record of human consent. Use fresh output paths outside the input tree.
+
+```sh
+python3 -m redexter.rsmali plan-string runs/label-search --literal Ready --reviewed "$SITE" --to Go > runs/label-plan.json
+python3 -m redexter.rsmali experiment runs/label-search --plan runs/label-plan.json --out runs/label-evidence
+python3 -m redexter.rsmali audit runs/label-evidence --source runs/label-search --plan runs/label-plan.json
+```
+
+Only the experiment produces a separate edited tree. The plan binds the chosen file hash, method and line. Discovery never rewrites the original request, an existing plan or the source.
+
 ## Try the saved-project workflow
 
 The commands below create new paths. Choose a different output directory on subsequent runs. The installed `redexter rsmali` command accepts the same arguments.

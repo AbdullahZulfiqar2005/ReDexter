@@ -6,6 +6,12 @@ The primary question is how often a predefined change can be expressed, exported
 
 [Field Trip](../rsmali/FIELD_TRIP.md) demonstrated a controlled edit. [River Ferry](../../benchmarks/RESULTS.md) separated package, assembler and editor effects. Its blocked 64-bit target illustrates that high preservation can coexist with low edit coverage. A wrong-but-running APK establishes the need for task-specific checks. The [replay](../../benchmarks/river-ferry-results.json) also shows that a different DEX hash warrants investigation before assigning a semantic failure.
 
+## 31 December 2026 · Target discovery
+
+[Phase 4](../../benchmarks/phase4/README.md) isolated string location from editing. Among two previously unresolved targets, both had one eligible exact literal. One was in the same class under a different method name. One was in another class. Nearby calls supported formatting and positive-button interpretations. A known control matched and all three repeated empty literals in the requested handler stayed blocked. The APKs were disassembled only.
+
+These four cases were chosen using previous observations. The results cannot measure precision or recall. A future study should use blinded ground truth, include absent and misleading literals, and record incorrect selections, abstentions, verified edits and behavior separately. Preserve the original source-based failures.
+
 ## 31 December 2026 · Partial string follow-up
 
 The [registered comparison](../../benchmarks/phase3/README.md) relaxed whole-method translation only for mapped unique string operands. On five development apps the [follow-up](../../benchmarks/phase3/RESULTS.md) raised strict edit passes from 0/5 to 2/5. Three signed builds differed from direct disassembly by only the requested literal. Clean Timer retained a strict failure. Fully readable methods stayed constant. Newly exposed methods were concentrated in one app. The wrong control and all device checks remain unobserved.

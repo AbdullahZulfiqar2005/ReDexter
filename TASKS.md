@@ -7,7 +7,11 @@
 - [ ] On authorized isolated infrastructure with Android virtualization, exercise the exact rebuilt artifacts retained from Phase 3. Compare each edited scenario against the original, packaging, direct and no-op controls. Keep builds with a failed strict comparison separate.
 - [ ] Add a wrong-but-buildable string control on an owned fixture. Confirm that the UI check fails for the wrong string. Keep development apps out of future generalization estimates.
 
-- [ ] Add read-only candidate discovery when a source method is missing. Show class, method, partition and nearby instructions. Require a reviewed target and new plan before changing anything. Keep ambiguous values blocked.
+- [ ] Register new, separately reviewed plans for Heading Calculator and Signboard before any follow-up build. Compare with the original pinned controls and keep the old failures. Do not use location count as edit success.
+
+## Phase 4 · [Target discovery](benchmarks/phase4/README.md)
+
+- [x] Add read-only candidate discovery when a source method is missing. Show class, method, partition and nearby instructions. Require a reviewed target and new plan before changing anything. Keep ambiguous values blocked.
 
 ## Phase 3 · [Checked literal edits](benchmarks/phase3/README.md)
 
@@ -40,4 +44,4 @@
 
 ## Agent handoff
 
-> Read AGENTS.md, PROJECT.md, PROGRESS.md and benchmarks/NEXT.md. Start with the first unchecked milestone. Read benchmarks/phase3/RESULTS.md. Preserve both five-app trials and the separate Signboard result. Treat follow-ups on those apps as development evidence. Preserve the frozen River Ferry protocol and baseline. Keep compiler changes separate from benchmark infrastructure. Run lightweight Python checks locally, record exact evidence and leave Android builds and device work on authorized hosted infrastructure.
+> Read AGENTS.md, PROJECT.md, PROGRESS.md and benchmarks/NEXT.md. Start with the first unchecked milestone. Read benchmarks/phase4/README.md and benchmarks/phase3/RESULTS.md. Preserve both five-app trials and the separate Signboard result. Treat follow-ups on those apps as development evidence. Preserve the frozen River Ferry protocol and baseline. Keep compiler changes separate from benchmark infrastructure. Run lightweight Python checks locally, record exact evidence and leave Android builds and device work on authorized hosted infrastructure.
