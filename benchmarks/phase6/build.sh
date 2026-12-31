@@ -1,12 +1,12 @@
 #!/bin/bash
 set -euo pipefail
-cd /content/trial
+cd "$(dirname "$0")"
 sdk=/content/sdk
-p="$sdk/android-11/android.jar"
-b="$sdk/android-15"
+p="${TRIAL_PLATFORM:-$sdk/android-11/android.jar}"
+b="${TRIAL_TOOLS:-$sdk/android-15}"
 mkdir -p classes dex
 javac --release 11 -cp "$p" -d classes Observer.java
-"$b/d8" --lib "$p" --min-api 30 --output dex classes/org/redexter/observer/*.class
+"$b/d8" --lib "$p" --min-api 27 --output dex classes/org/redexter/observer/*.class
 "$b/aapt" package -f -M AndroidManifest.xml -I "$p" -F unsigned.apk
 (cd dex && "$b/aapt" add ../unsigned.apk classes.dex)
 "$b/zipalign" -f 4 unsigned.apk aligned.apk

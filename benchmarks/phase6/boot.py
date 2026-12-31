@@ -10,8 +10,9 @@ import xml.etree.ElementTree as ET
 SDK = Path("/content/sdk")
 HOME = Path("/content/avds")
 BASE = "https://dl.google.com/android/repository/"
-IMAGE = "system-images/android-30/default/x86_64"
-SERIAL = "emulator-5580"
+LITE = os.environ.get("TRIAL_IMAGE") == "27"
+API, ABI, AVD, PORT = (27, "x86", "lite", "5582") if LITE else (30, "x86_64", "trial", "5580")
+IMAGE = f"system-images/android-{API}/default/{ABI}"
 
 
 def install(key):
@@ -48,15 +49,15 @@ def boot():
     with ThreadPoolExecutor(3) as pool:
         list(pool.map(install, ["emulator", "platform-tools", IMAGE.replace("/", ";"),
                                 "platforms;android-30", "build-tools;35.0.0"]))
-    avd = HOME / "trial.avd"
+    avd = HOME / f"{AVD}.avd"
     avd.mkdir(parents=True)
-    (HOME / "trial.ini").write_text(f"path={avd}\ntarget=android-30\n")
-    (avd / "config.ini").write_text(f"""AvdId=trial
-avd.ini.displayname=trial
-abi.type=x86_64
-hw.cpu.arch=x86_64
-hw.cpu.ncore=2
-hw.ramSize=1536
+    (HOME / f"{AVD}.ini").write_text(f"path={avd}\ntarget=android-{API}\n")
+    (avd / "config.ini").write_text(f"""AvdId={AVD}
+avd.ini.displayname={AVD}
+abi.type={ABI}
+hw.cpu.arch={ABI}
+hw.cpu.ncore={1 if LITE else 2}
+hw.ramSize={1024 if LITE else 1536}
 hw.lcd.width=540
 hw.lcd.height=960
 hw.lcd.density=240
@@ -72,8 +73,8 @@ tag.display=Default
 """)
     os.environ.update(ANDROID_HOME=str(SDK), ANDROID_AVD_HOME=str(HOME))
     sp.run([SDK / "platform-tools/adb", "start-server"], check=True)
-    cmd = [SDK / "emulator/emulator", "-avd", "trial", "-no-window", "-no-audio",
-           "-no-boot-anim", "-no-snapshot", "-gpu", "swiftshader", "-port", "5580",
+    cmd = [SDK / "emulator/emulator", "-avd", AVD, "-no-window", "-no-audio",
+           "-no-boot-anim", "-no-snapshot", "-gpu", "swiftshader", "-port", PORT,
            "-camera-back", "none", "-camera-front", "none", "-wipe-data"]
     if not os.access("/dev/kvm", os.R_OK | os.W_OK):
         os.environ["ANDROID_I_WANT_MY_TCG"] = "yes"

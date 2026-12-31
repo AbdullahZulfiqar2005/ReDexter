@@ -30,3 +30,7 @@ print(job.pid)
 The emulator uses an Android 11 AOSP image and an isolated AVD named trial. The build runs on Colab only. The observer has no app network permission. It uses Android test instrumentation and accessibility nodes. The runner disables guest connectivity, installs the test observer, then installs, observes and uninstalls each application. A failed uninstall stops the batch. No application signing key is needed.
 
 Keep the VM until the private `/content/attempt1/evidence.json` and its separately computed SHA-256 have been saved. Checkpoints are written atomically. Use [Phase 7](../phase7/README.md) for replay. Release the VM after recovery. The launcher uses stable Android packages available at execution time. Record the installed versions when comparing different runs.
+
+### Software emulation retry
+
+Android 11 reached activity manager startup, then its system watchdog restarted Android while system services were unresponsive. Register a separate lower-resource retry on Android 8.1 AOSP API 27, 32-bit x86, one virtual CPU and 1024 MiB of guest RAM. All six enrolled apps declare a minimum API at or below 26. The widget wait bound increases from 30 to 90 seconds. The artifact pins, test order, actions and scoring rules are unchanged. Keep this attempt separate from the Android 11 evidence. Set `os.environ["TRIAL_IMAGE"] = "27"` before launching to use this fallback.

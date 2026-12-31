@@ -1,0 +1,48 @@
+name: Public Android payload comparison
+on:
+  workflow_dispatch:
+    inputs:
+      apps:
+        description: JSON array of scenario names
+        default: '["heading","toy","signboard","chess","page","timer"]'
+        required: true
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        app: ${{ fromJSON(inputs.apps) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Public inputs and disposable Android 11 emulator
+        env:
+          SCENARIO: ${{ matrix.app }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y libsmali-java aapt zipalign apksigner libpulse0 libxkbcommon0 libnss3 libxcomposite1 libxcursor1 libxtst6
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          export TRIAL_TOOLS="$ANDROID_HOME/build-tools/35.0.0"
+          export TRIAL_PLATFORM="$ANDROID_HOME/platforms/android-35/android.jar"
+          mkdir -p "$RUNNER_TEMP/trial"
+          cp benchmarks/phase6/{AndroidManifest.xml,Observer.java,build.sh} "$RUNNER_TEMP/trial/"
+          image="system-images;android-30;default;x86_64"
+          sdkmanager "emulator" "platforms;android-35" "build-tools;35.0.0" "$image"
+          bash "$RUNNER_TEMP/trial/build.sh"
+          sudo chown "$USER" /dev/kvm
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd -n trial -k "$image"
+          printf '\nhw.lcd.width=540\nhw.lcd.height=960\nhw.lcd.density=240\nhw.keyboard=yes\n' >> "$ANDROID_AVD_HOME/trial.avd/config.ini"
+          adb start-server
+          emulator -avd trial -port 5580 -no-snapshot -no-window -no-audio -no-boot-anim -gpu swiftshader -cores 2 -memory 2048 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          python3 -u -m benchmarks.phase6.hosted "$SCENARIO"

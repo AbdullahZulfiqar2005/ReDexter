@@ -11,7 +11,10 @@ import zipfile
 
 BASE = Path("/content")
 ADB = str(BASE / "sdk/platform-tools/adb")
-SERIAL = "emulator-5580"
+LITE = os.environ.get("TRIAL_IMAGE") == "27"
+SERIAL = "emulator-5582" if LITE else "emulator-5580"
+AVD = "lite" if LITE else "trial"
+DRIVER = Path(__file__).resolve().parent / "observer.apk"
 OBSERVER = "org.redexter.observer"
 
 
@@ -28,7 +31,7 @@ def adb(*args, timeout=180):
 
 
 def setup():
-    for _ in range(150):
+    for _ in range(300):
         try:
             if adb("shell", "getprop", "sys.boot_completed", timeout=20) == "1":
                 break
@@ -37,17 +40,21 @@ def setup():
         time.sleep(5)
     else:
         raise RuntimeError("boot timeout")
-    if "trial" not in adb("emu", "avd", "name").splitlines():
+    if AVD not in adb("emu", "avd", "name").splitlines():
         raise RuntimeError("unexpected emulator")
-    settings = ["svc wifi disable", "svc data disable",
-                "cmd connectivity airplane-mode enable", "input keyevent 82",
-                "wm dismiss-keyguard"]
+    settings = ["svc wifi disable", "svc data disable"]
+    if LITE:
+        settings.extend(["settings put global airplane_mode_on 1",
+                         "am broadcast -a android.intent.action.AIRPLANE_MODE --ez state true"])
+    else:
+        settings.append("cmd connectivity airplane-mode enable")
+    settings.extend(["input keyevent 82", "wm dismiss-keyguard"])
     for key in ["window_animation_scale", "transition_animation_scale", "animator_duration_scale"]:
         settings.append("settings put global " + key + " 0")
     adb("shell", " && ".join(settings), timeout=300)
     if adb("shell", "settings get global airplane_mode_on") != "1":
         raise RuntimeError("airplane mode not confirmed")
-    if "Success" not in adb("install", "-r", "-t", str(BASE / "trial/observer.apk")):
+    if "Success" not in adb("install", "-r", "-t", str(DRIVER)):
         raise RuntimeError("observer not installed")
     fingerprint = adb("shell", "getprop ro.build.fingerprint")
     print("Ready", fingerprint, flush=True)
@@ -102,7 +109,7 @@ def main(folder):
             if sha(data) != row["sha256"]:
                 raise ValueError("wrong APK")
             (folder / (row["sha256"] + ".apk")).write_bytes(data)
-    report = dict(schema=1, observer=sha((BASE / "trial/observer.apk").read_bytes()),
+    report = dict(schema=1, observer=sha(DRIVER.read_bytes()),
                   runner=sha(Path(__file__).read_bytes()), records=[], status="setup")
 
     def save():

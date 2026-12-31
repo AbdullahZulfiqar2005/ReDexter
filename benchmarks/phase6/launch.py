@@ -1,5 +1,6 @@
 """Colab only. Start a background private trial from the prepared case bundle."""
 from pathlib import Path
+import os
 import subprocess
 import sys
 import time
@@ -19,7 +20,7 @@ def main():
         for _ in range(240):
             if boot.poll() is not None:
                 raise RuntimeError("emulator exited, see boot.log")
-            if (root / "avds/trial.avd/config.ini").exists():
+            if (root / "avds" / ("lite.avd" if os.environ.get("TRIAL_IMAGE") == "27" else "trial.avd") / "config.ini").exists():
                 break
             time.sleep(3)
         else:

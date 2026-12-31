@@ -11,7 +11,7 @@ import java.io.*;
 import java.util.*;
 import org.json.*;
 
-/** Disposable Android 11 UI test. Assertions are replayed independently on the host. */
+/** Disposable Android UI test. Assertions are replayed independently on the host. */
 public class Observer extends Instrumentation {
     UiAutomation ui;
     String pkg, component, scenario;
@@ -41,7 +41,7 @@ public class Observer extends Instrumentation {
         return null;
     }
     AccessibilityNodeInfo waitFor(String key) throws Exception {
-        long end = SystemClock.uptimeMillis() + 30000;
+        long end = SystemClock.uptimeMillis() + 90000;
         do {
             nodes.clear();
             collect(ui.getRootInActiveWindow());

@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.redexter.observer">
-  <uses-sdk android:minSdkVersion="30" android:targetSdkVersion="30"/>
+  <uses-sdk android:minSdkVersion="27" android:targetSdkVersion="30"/>
   <application android:label="ReDexter test observer" android:allowBackup="false"/>
   <instrumentation android:name=".Observer" android:targetPackage="org.redexter.observer"/>
 </manifest>
