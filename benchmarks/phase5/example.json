@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "method": "Ldemo/Labels;->show(Landroid/widget/TextView;)V",
+  "from": "Ready",
+  "to": "Go",
+  "review": {
+    "id": "7595d45b17df6f40cd036c962f8710efdd5f52f4ad302b1d2c5ef3c9e6215375",
+    "source_sha256": "3a0f45c3d8eb79ab1c2464cae84ec62a47c880a35313466fff3f9853f9294174",
+    "source_line": 8,
+    "partition": "smali",
+    "context_sha256": "8a85ccda3e6a7a6688700d7e101721dea50ffac3c01f261a207dbee3728766e1",
+    "consumer": "Landroid/widget/TextView;->setText(Ljava/lang/CharSequence;)V",
+    "argument": 0
+  }
+}

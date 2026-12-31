@@ -1,5 +1,13 @@
 # RSmali checkpoint · 31 December 2026
 
+## Phase 5 · Reviewed call arguments
+
+[Trial results](benchmarks/phase5/RESULTS.md) · [Example and commands](benchmarks/phase5/README.md)
+
+Targets registered at 7321537. Compiler and runner frozen at 0110369. The reviewed retries for Heading Calculator, PhoneFoneFun and Signboard passed export, assembly, signature, payload and strict re-disassembly. All three direct comparisons found one intended change. The wrong control also passed the build checks. No device observations were made. The earlier failures remain in their original cohorts.
+
+Private evidence is in `runs/phase5/private.zip` and `runs/phase5/comparison.json`. The receipt contains three originals and thirteen rebuilds. The owned example changed setText while leaving the identical setHint literal intact. Offline suite passed 415 tests with four exclusions.
+
 ## Phase 4 · Read-only target discovery
 
 [Results](benchmarks/phase4/README.md) · [CLI and review workflow](docs/rsmali/README.md#find-a-string-when-a-method-name-has-changed)

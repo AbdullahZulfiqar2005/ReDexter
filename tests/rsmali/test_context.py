@@ -112,3 +112,70 @@ def test_protocol():
             assert edit.pop("review")["partition"] == "smali"
             edit["method"] = app["original_method"]
             assert edit == original["edits"][key]
+
+
+def test_independent_comparison(source):
+    from benchmarks.phase3.compare import one_literal
+    plan = context_plan(source, "", chosen(source), "Go")
+    direct = SOURCE.replace(b" # retain", b"")
+    expected = direct.replace(b'""\r\n    .line', b'"Go"\r\n    .line')
+    assert one_literal(direct, expected, plan)
+    assert not one_literal(direct, direct.replace(b'""', b'"Go"', 1), plan)
+    assert not one_literal(direct, expected + b"\n", plan)
+    assert not one_literal(direct, direct.replace(b'""', b'"Go"'), plan)
+
+
+def test_static_nonfirst_argument(source, tmp_path):
+    path = source / "smali/Card.smali"
+    data = SOURCE.replace(CALL.encode(),
+        b'invoke-static {p0, v0}, Lsample/Card;->format(Lsample/Card;Ljava/lang/String;)V')
+    path.write_bytes(data)
+    plan = context_plan(source, "", chosen(source), "Go")
+    assert plan["review"]["argument"] == 1
+    assert export(source, None, tmp_path / "out", dict(plan, dex="classes.dex"))["token_edits"] == 1
+
+
+def test_plan_does_not_follow_another_site(source, tmp_path):
+    plan = context_plan(source, "", chosen(source), "Go")
+    path = source / "smali/Card.smali"
+    path.write_bytes(SOURCE.replace(b".line 8", b".line 9"))
+    with pytest.raises(Invalid, match="stale"):
+        apply_context(source, plan, tmp_path / "out")
+    assert not (tmp_path / "out").exists()
+
+
+def test_recorded_example(tmp_path):
+    root = Path(__file__).resolve().parents[2] / "benchmarks/phase5"
+    plan = json.loads((root / "example.json").read_bytes())
+    source = root / "owned"
+    out = tmp_path / "changed"
+    apply_context(source, plan, out)
+    name = "smali/Labels.smali"
+    original = (source / name).read_bytes()
+    assert (out / name).read_bytes() == original.replace(
+        b'"Ready"\n    invoke-virtual {p0, v0}, Landroid/widget/TextView;->setText',
+        b'"Go"\n    invoke-virtual {p0, v0}, Landroid/widget/TextView;->setText')
+
+
+def test_recorded_trial():
+    from benchmarks.colab.inputs import digest
+    from benchmarks.colab.runner import summarize
+    from scripts.phase5 import REVISION, PROTOCOL
+    root = Path(__file__).resolve().parents[2]
+    report = json.loads((root / "benchmarks/phase5/results.json").read_bytes())
+    assert report["revision"] == REVISION
+    assert report["manifest_sha256"] == digest(root / PROTOCOL)
+    apps = {}
+    for app in manifest(root / PROTOCOL)["apps"]:
+        arms = dict(report["apps"][app["id"]])
+        arms.pop("coverage")
+        assert set(arms) == {"original", "noop", "smali", "package", *app["edits"]}
+        assert arms["noop"]["matches_direct"]
+        for key in app["edits"]:
+            row = arms[key]
+            assert row["sign"] == row["payload"] == row["redecode"] == "passed"
+            assert row["token_edits"] == row["direct_comparison"]["changed"] == 1
+            assert row["direct_comparison"]["exact"]
+            assert row["device"] != "passed"
+        apps[app["id"]] = {"variants": arms}
+    assert summarize(apps) == report["counts"]

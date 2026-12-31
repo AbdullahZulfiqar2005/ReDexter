@@ -1,6 +1,6 @@
 # ReDexter project guide
 
-**Phase 4** — [Read-only target discovery](benchmarks/phase4/README.md) found review candidates for both missing method names. Duplicate literals stayed blocked. The [Phase 3 build results](benchmarks/phase3/RESULTS.md) stand unchanged.
+**Phase 5** — [Reviewed string edits](benchmarks/phase5/README.md) · [Results](benchmarks/phase5/RESULTS.md). Three previously blocked edits passed strict rebuild comparison on Colab. The wrong control built separately. Android behavior is still unmeasured.
 
 **Goal** — Make small, understandable changes to authorized Android apps while preserving unrelated instructions and checking the result on Android.
 
@@ -175,8 +175,8 @@ Do not set a universal 90% claim from a small development set. A file copied unc
 python3 -m pytest -q -k 'not multi_tool_agent_reads and not correct_repair and not compile_clean_change and not stage_3b'
 ~~~
 
-The current checkpoint has 385 passing lightweight tests and four deliberate exclusions. The original Java baseline had 92 passing tests. Confirm future tests do not start Android, Java, external model or network processes before including them in this local command.
+The current checkpoint has 415 passing lightweight tests and four deliberate exclusions. The original Java baseline had 92 passing tests. Confirm future tests do not start Android, Java, external model or network processes before including them in this local command.
 
 ### Current checkpoint
 
-Read [PROGRESS.md](PROGRESS.md) and follow the [agent handoff](TASKS.md#agent-handoff). Keep the original and follow-up results frozen. Prioritize isolated behavior tests and separately registered plans for reviewed candidates. The [original River Ferry protocol](benchmarks/fare/PROTOCOL.md) and compiler baseline are frozen. Register follow-up experiments separately.
+Read [PROGRESS.md](PROGRESS.md) and follow the [agent handoff](TASKS.md#agent-handoff). Keep the original and follow-up results frozen. Prioritize isolated device tests of the exact saved APKs, including the deliberately wrong control. The [original River Ferry protocol](benchmarks/fare/PROTOCOL.md) and compiler baseline are frozen. Register follow-up experiments separately.

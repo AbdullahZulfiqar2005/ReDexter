@@ -13,6 +13,8 @@ ReDexter ab Smali ko RSmali mein dikhata hai. Kuch numbers, strings aur operator
 
 - [Phase 4](../benchmarks/phase4/README.md) mein ab purana method naam na milay to exact string aur us ke aas paas ka code dekh sakte hain. Heading Calculator aur Signboard mein aik aik mumkin jagah mili. PhoneFoneFun mein aik jaisi teen strings thin, is liye edit rok di. Is baar kisi APK ko badla nahin gaya.
 
+- [Phase 5](../benchmarks/phase5/RESULTS.md) mein hum ne dekha ke string kis function ko di ja rahi hai. PhoneFoneFun mein teen khaali strings mein se sirf hang-up wali badli. Heading Calculator aur Signboard bhi edit ho kar build ho gaye. Teenon ka code check pass hua. Android par chala kar dekhna abhi baqi hai.
+
 ## Purani Java pipeline ka record
 
 Neeche wali guide pehle wale Java experiment ki hai. Naye editor ke liye [RSmali guide](rsmali/README.md) dekhein.

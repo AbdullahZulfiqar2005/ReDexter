@@ -1,6 +1,6 @@
 # Independent RSmali benchmark
 
-**Phase 4** — [Read-only target discovery](phase4/README.md) found review candidates for both missing method names. Duplicate literals stayed blocked. The [Phase 3 build results](phase3/RESULTS.md) stand unchanged.
+**Phase 5** — [Reviewed string edits](phase5/README.md) · [Results](phase5/RESULTS.md). Three previously blocked edits passed strict rebuild comparison on Colab. The wrong control built separately. Android behavior is still unmeasured.
 
 [Measured results](RESULTS.md) · [JSON evidence](river-ferry-results.json) · [Next evaluation](NEXT.md)
 

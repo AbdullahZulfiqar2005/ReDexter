@@ -4,10 +4,15 @@
 
 ## Next acceptance check · behavior
 
-- [ ] On authorized isolated infrastructure with Android virtualization, exercise the exact rebuilt artifacts retained from Phase 3. Compare each edited scenario against the original, packaging, direct and no-op controls. Keep builds with a failed strict comparison separate.
+- [ ] On authorized isolated infrastructure with Android virtualization, exercise the exact rebuilt artifacts retained from Phases 3 and 5. Compare each edited scenario against the original, packaging, direct and no-op controls. Keep builds with a failed strict comparison separate.
 - [ ] Add a wrong-but-buildable string control on an owned fixture. Confirm that the UI check fails for the wrong string. Keep development apps out of future generalization estimates.
 
-- [ ] Register new, separately reviewed plans for Heading Calculator and Signboard before any follow-up build. Compare with the original pinned controls and keep the old failures. Do not use location count as edit success.
+- [ ] Test the saved wrong Heading Calculator build against the positive and negative UI expectations. Add the missing long-press, keyboard, menu and keypad actions before scoring those scenarios.
+
+## Phase 5 · [Reviewed call arguments](benchmarks/phase5/RESULTS.md)
+
+- [x] Bind repeated strings to an explicitly reviewed consumer and argument. Block identical contexts, stale inputs and intervening instructions. Check the signed output independently against direct disassembly.
+- [x] Register new, separately reviewed plans for Heading Calculator and Signboard before any follow-up build. Compare with the original pinned controls and keep the old failures. Do not use location count as edit success.
 
 ## Phase 4 · [Target discovery](benchmarks/phase4/README.md)
 
@@ -44,4 +49,4 @@
 
 ## Agent handoff
 
-> Read AGENTS.md, PROJECT.md, PROGRESS.md and benchmarks/NEXT.md. Start with the first unchecked milestone. Read benchmarks/phase4/README.md and benchmarks/phase3/RESULTS.md. Preserve both five-app trials and the separate Signboard result. Treat follow-ups on those apps as development evidence. Preserve the frozen River Ferry protocol and baseline. Keep compiler changes separate from benchmark infrastructure. Run lightweight Python checks locally, record exact evidence and leave Android builds and device work on authorized hosted infrastructure.
+> Read AGENTS.md, PROJECT.md, PROGRESS.md and benchmarks/NEXT.md. Start with the first unchecked milestone. Read benchmarks/phase5/RESULTS.md and benchmarks/phase3/RESULTS.md. Preserve both five-app trials and the separate Signboard result. Treat follow-ups on those apps as development evidence. Preserve the frozen River Ferry protocol and baseline. Keep compiler changes separate from benchmark infrastructure. Run lightweight Python checks locally, record exact evidence and leave Android builds and device work on authorized hosted infrastructure.

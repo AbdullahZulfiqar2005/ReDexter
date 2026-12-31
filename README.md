@@ -1,6 +1,6 @@
 # ReDexter
 
-**Phase 4** — [Read-only target discovery](benchmarks/phase4/README.md) found review candidates for both missing method names. Duplicate literals stayed blocked. The [Phase 3 build results](benchmarks/phase3/RESULTS.md) stand unchanged.
+**Phase 5** — [Reviewed string edits](benchmarks/phase5/README.md) · [Results](benchmarks/phase5/RESULTS.md). Three previously blocked edits passed strict rebuild comparison on Colab. The wrong control built separately. Android behavior is still unmeasured.
 
 ReDexter lets you read and edit selected Android instructions in applications you own or have permission to study. Its **RSmali** editor maps readable statements back to the original Smali bytes. Some otherwise unsupported methods now expose individual [unique string operands](benchmarks/phase3/README.md). Their other instructions stay read-only. No model is required for this workflow.
 

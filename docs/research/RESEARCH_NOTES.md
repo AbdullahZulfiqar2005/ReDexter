@@ -6,6 +6,12 @@ The primary question is how often a predefined change can be expressed, exported
 
 [Field Trip](../rsmali/FIELD_TRIP.md) demonstrated a controlled edit. [River Ferry](../../benchmarks/RESULTS.md) separated package, assembler and editor effects. Its blocked 64-bit target illustrates that high preservation can coexist with low edit coverage. A wrong-but-running APK establishes the need for task-specific checks. The [replay](../../benchmarks/river-ferry-results.json) also shows that a different DEX hash warrants investigation before assigning a semantic failure.
 
+## 31 December 2026 · Reviewed edits after discovery
+
+[Phase 5](../../benchmarks/phase5/RESULTS.md) tested three selected failures after inspecting their compiled context. Two required revised method identities. One required distinguishing three empty strings in a single method. All three reviewed targets produced signed edits and passed strict comparison. The direct-to-edited disassembly differed only at the planned literal in each case. The separate wrong edit also built.
+
+This is evidence for feasibility after review. The selection and inspection rule out interpreting 3/3 as an unseen-app estimate. Retain all first-attempt failures and count review effort separately in future trials. The next question is whether a device oracle accepts the intended behaviors and rejects the wrong formatter. No device evidence was available in this run.
+
 ## 31 December 2026 · Target discovery
 
 [Phase 4](../../benchmarks/phase4/README.md) isolated string location from editing. Among two previously unresolved targets, both had one eligible exact literal. One was in the same class under a different method name. One was in another class. Nearby calls supported formatting and positive-button interpretations. A known control matched and all three repeated empty literals in the requested handler stayed blocked. The APKs were disassembled only.

@@ -19,6 +19,12 @@ python3 -m redexter.rsmali demo
 
 A method can be fully readable, partially editable or read-only. Unclear boundaries can block file import. Check `coverage` on a source file or `report` on a project before assuming a particular target can be changed. The standalone CLI operates on Smali. It does not decode arbitrary APKs.
 
+## Edit a repeated string by its call site
+
+[Example and commands](../../benchmarks/phase5/README.md#owned-example) · [Measured results](../../benchmarks/phase5/RESULTS.md)
+
+Use `discover` on the original directory. A duplicate stays blocked for ordinary value selection. After reviewing the context, `plan-context` can bind the candidate ID to a unique immediate invocation and zero-based argument. `apply-context` rechecks the plan and exports a separate tree. It accepts no inferred method or fallback match. If two copies feed the same call argument, both remain blocked. This opt-in workflow leaves ordinary editor maps and coverage unchanged.
+
 ## Find a string when a method name has changed
 
 Use the original disassembled source directory. The [Phase 4 trial](../../benchmarks/phase4/README.md) covers renamed and moved targets. The following example searches an owned fixture with an intentionally outdated name.

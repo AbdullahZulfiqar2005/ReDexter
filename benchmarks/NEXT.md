@@ -1,6 +1,6 @@
 # Evaluation plan after the first external build trial
 
-**Status** — [First pilot](phase2/RESULTS.md) · [Partial string follow-up](phase3/RESULTS.md). Both build trials finished. [Read-only discovery](phase4/README.md) produced two candidate locations for separate review. Test the saved artifacts on an isolated Android runtime and keep target discovery separate from editing before expanding the cohort.
+**Status** — [First pilot](phase2/RESULTS.md) · [Partial strings](phase3/RESULTS.md) · [Discovery](phase4/README.md) · [Reviewed retries](phase5/RESULTS.md). Preserve all previous denominators. Test the saved controls and edited artifacts on an isolated Android runtime before expanding the cohort.
 
 ## 1. Freeze each cohort before tuning
 

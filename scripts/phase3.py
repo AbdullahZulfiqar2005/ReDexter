@@ -13,15 +13,17 @@ REVISION = "a47804c01df8e4de45d9242f7c3e51b0b5284ff4"
 PROTOCOL = "benchmarks/phase3/protocol.json"
 
 
-def verify(path):
-    report = check(path, REVISION, ROOT / PROTOCOL)
-    for app in manifest(ROOT / PROTOCOL)["apps"]:
+def verify(path, revision=REVISION, protocol=PROTOCOL):
+    report = check(path, revision, ROOT / protocol)
+    for app in manifest(ROOT / protocol)["apps"]:
         for key, request in app["edits"].items():
             row = report["apps"][app["id"]]["variants"][key]
             if row.get("edit") != "passed":
                 continue
             change = row["change"]
             expected_file = "smali/" + request["method"].split(";->")[0][1:] + ".smali"
+            if "review" in request and change["line"] != request["review"]["source_line"]:
+                raise ValueError("unexpected source line")
             if (row["token_edits"] != 1 or change["file"] != expected_file
                     or json.loads(change["before"]) != request["from"]
                     or json.loads(change["after"]) != request["to"]
@@ -30,8 +32,8 @@ def verify(path):
     return report
 
 
-def summary(path, comparisons):
-    report = verify(path)
+def summary(path, comparisons, revision=REVISION, protocol=PROTOCOL):
+    report = verify(path, revision, protocol)
     results = {k: report[k] for k in ("revision", "manifest_sha256", "counts", "device")}
     results["receipt_sha256"] = digest(path)
     results["apps"] = {}
@@ -57,14 +59,14 @@ def summary(path, comparisons):
     return results
 
 
-if __name__ == "__main__":
+def main(revision, protocol, phase):
     if len(sys.argv) == 1:
-        dest = ROOT / "runs/phase3/job.py"
+        dest = ROOT / "runs" / phase / "job.py"
         dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_text(job(REVISION, PROTOCOL))
+        dest.write_text(job(revision, protocol))
         print(dest)
     elif sys.argv[1] == "--summary":
-        print(json.dumps(summary(Path(sys.argv[2]), json.loads(Path(sys.argv[3]).read_bytes())), indent=2))
+        print(json.dumps(summary(Path(sys.argv[2]), json.loads(Path(sys.argv[3]).read_bytes()), revision, protocol), indent=2))
     elif sys.argv[1] == "--compare":
         folder = sys.argv[2]
         if not re.fullmatch(r"/content/pilot-[a-zA-Z0-9_-]+", folder):
@@ -74,4 +76,8 @@ if __name__ == "__main__":
         print((ROOT / "benchmarks/phase3/compare.py").read_text())
         print(f"compare(Path({folder!r}))")
     else:
-        print(verify(Path(sys.argv[1]))["counts"])
+        print(verify(Path(sys.argv[1]), revision, protocol)["counts"])
+
+
+if __name__ == "__main__":
+    main(REVISION, PROTOCOL, "phase3")
