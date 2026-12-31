@@ -1,0 +1,48 @@
+name: River Ferry DEX replay
+on: workflow_dispatch
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: river-ferry
+          run-id: 52939376866
+          github-token: ${{ github.token }}
+          path: input
+      - name: Reproduce the serializer comparison on one source tree
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y libsmali-java
+          mkdir evidence
+          disassemble() {
+            java -cp '/usr/share/java/*' org.jf.baksmali.Main disassemble --api 28 "$1" -o "$2"
+          }
+          for arm in original smali noop ticket negative; do
+            unzip -p input/$arm.apk classes.dex > "$arm.dex"
+            disassemble "$arm.dex" "$arm"
+          done
+          sha256sum *.dex > evidence/downloaded.txt
+          diff -ru smali noop
+          diff -ru original smali
+          for workers in 1 4; do
+            for iteration in {1..6}; do
+              name="workers-$workers-$iteration"
+              java -cp '/usr/share/java/*' org.jf.smali.Main assemble --api 28 --jobs "$workers" original -o "$name.dex"
+              disassemble "$name.dex" "$name"
+              diff -ru original "$name"
+              sha256sum "$name.dex" | tee -a evidence/replays.txt
+            done
+          done
+          cp -r original smali noop ticket negative evidence/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: replay
+          path: evidence
+          retention-days: 7
