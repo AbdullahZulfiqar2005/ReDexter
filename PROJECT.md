@@ -1,12 +1,12 @@
 # ReDexter project guide
 
-**Phase 2** — [Five-app pilot](benchmarks/phase2/README.md) · [Results](benchmarks/phase2/RESULTS.md). All five no-op exports preserved the Smali bytes. Four passed re-disassembly. All five requested edits were blocked. Android behavior remains untested for these APKs.
+**Phase 3** — [Partial string editing](benchmarks/phase3/README.md) · [Results](benchmarks/phase3/RESULTS.md). Three of five repeat requests produced signed edits. Two passed strict verification. The new Signboard task was blocked. Android behavior remains unmeasured.
 
 **Goal** — Make small, understandable changes to authorized Android apps while preserving unrelated instructions and checking the result on Android.
 
 **Seedha maqsad** — Smali ko aasaan alfaaz mein dekho, chhoti tabdeeli karo, phir check karo ke app sahi chalti hai.
 
-**Current scope** — The offline compiler works on Smali files and directories. Two hosted workflows package owned examples. The product target remains 28 February 2027. The [external pilot](benchmarks/phase2/RESULTS.md) reached the build checkpoint. Next, test narrowly scoped edits inside otherwise unsupported methods on owned fixtures.
+**Current scope** — The offline compiler works on Smali files and directories. Two hosted workflows package owned examples. The product target remains 28 February 2027. The [external pilot](benchmarks/phase2/RESULTS.md) reached the build checkpoint. The [partial string experiment](benchmarks/phase3/README.md) extends the compiler without translating unsupported method bodies.
 
 [Language](#language-contract) · [Architecture](#architecture) · [Delivery phases](#delivery-phases) · [Evaluation](#evaluation) · [Agent handoff](#agent-handoff)
 
@@ -57,7 +57,7 @@ The current editor uses instruction-level views, readable expressions and explic
 | 2. Structured view | Expressions, named values, calls, conditions and loops | Show only when control flow and value identities are unambiguous. Every statement maps back to original spans. |
 | 3. Java preview | Optional high-level explanation from JADX or an independent candidate | Read-only until a separate compiler and behavior check exist. Never overwrite original code from a guessed preview. |
 
-A raw region is a read-only view of an exact stored source slice. Keep unsupported directives, payloads and methods even when they cannot be presented as structured code. An untouched region can still depend on edited state. Block an edit if it crosses an unknown control-flow, register or exception boundary. Never replace unsupported logic with empty bodies, guessed return values or silent omissions.
+Raw regions preserve exact source bytes. Only explicitly mapped unique string operands in eligible raw methods are editable. Keep unsupported directives, payloads and methods even when they cannot be presented as structured code. An untouched region can still depend on edited state. Block an edit if it crosses an unknown control-flow, register or exception boundary. Never replace unsupported logic with empty bodies, guessed return values or silent omissions.
 
 ### Grammar and type policy
 
@@ -175,8 +175,8 @@ Do not set a universal 90% claim from a small development set. A file copied unc
 python3 -m pytest -q -k 'not multi_tool_agent_reads and not correct_repair and not compile_clean_change and not stage_3b'
 ~~~
 
-The current checkpoint has 340 passing lightweight tests and four deliberate exclusions. The original Java baseline had 92 passing tests. Confirm future tests do not start Android, Java, external model or network processes before including them in this local command.
+The current checkpoint has 373 passing lightweight tests and four deliberate exclusions. The original Java baseline had 92 passing tests. Confirm future tests do not start Android, Java, external model or network processes before including them in this local command.
 
 ### Current checkpoint
 
-Read [PROGRESS.md](PROGRESS.md) and follow the [agent handoff](TASKS.md#agent-handoff). Keep the first pilot results frozen. Register a separate experiment for checked string edits in partially understood methods. The [original River Ferry protocol](benchmarks/fare/PROTOCOL.md) and compiler baseline are frozen. Register follow-up experiments separately.
+Read [PROGRESS.md](PROGRESS.md) and follow the [agent handoff](TASKS.md#agent-handoff). Keep the original and follow-up results frozen. Prioritize isolated behavior tests and explicit review of missing method targets. The [original River Ferry protocol](benchmarks/fare/PROTOCOL.md) and compiler baseline are frozen. Register follow-up experiments separately.

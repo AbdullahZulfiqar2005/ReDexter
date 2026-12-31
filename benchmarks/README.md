@@ -1,6 +1,6 @@
 # Independent RSmali benchmark
 
-**Phase 2** — [Five-app pilot](phase2/README.md) · [Results](phase2/RESULTS.md). All five no-op exports preserved the Smali bytes. Four passed re-disassembly. All five requested edits were blocked. Android behavior remains untested for these APKs.
+**Phase 3** — [Partial string editing](phase3/README.md) · [Results](phase3/RESULTS.md). Three of five repeat requests produced signed edits. Two passed strict verification. The new Signboard task was blocked. Android behavior remains unmeasured.
 
 [Measured results](RESULTS.md) · [JSON evidence](river-ferry-results.json) · [Next evaluation](NEXT.md)
 

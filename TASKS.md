@@ -2,10 +2,17 @@
 
 [Current evidence](PROGRESS.md) · [Evaluation plan](benchmarks/NEXT.md) · [Technical guide](docs/rsmali/README.md)
 
-## Active engineering task · checked literal edits
+## Next acceptance check · behavior
 
-- [ ] Register an owned regression experiment for one unique string in a method containing an unsupported cast or signature. Preserve all other bytes, register operands and instructions. Reject duplicate literals, changed source, invalid escapes, missing targets and unproven boundaries. Keep the rest read-only. Test an unrelated new app after freezing the change.
-- [ ] Track compiler support separately from missing source identities. Never auto-select a replacement method. Keep the Clean Timer strict comparison failure visible alongside any later analysis.
+- [ ] On authorized isolated infrastructure with Android virtualization, exercise the exact rebuilt artifacts retained from Phase 3. Compare each edited scenario against the original, packaging, direct and no-op controls. Keep builds with a failed strict comparison separate.
+- [ ] Add a wrong-but-buildable string control on an owned fixture. Confirm that the UI check fails for the wrong string. Keep development apps out of future generalization estimates.
+
+- [ ] Add read-only candidate discovery when a source method is missing. Show class, method, partition and nearby instructions. Require a reviewed target and new plan before changing anything. Keep ambiguous values blocked.
+
+## Phase 3 · [Checked literal edits](benchmarks/phase3/README.md)
+
+- [x] Register an owned regression experiment for one unique string in a method containing an unsupported cast or signature. Preserve all other bytes, register operands and instructions. Reject duplicate literals, changed source, invalid escapes, missing targets and unproven boundaries. Keep the rest read-only. Test an unrelated new app after freezing the change.
+- [x] Track compiler support separately from missing source identities. Never auto-select a replacement method. Keep the Clean Timer strict comparison failure visible alongside any later analysis.
 
 ## Phase 1 · Colab infrastructure
 
@@ -33,4 +40,4 @@
 
 ## Agent handoff
 
-> Read AGENTS.md, PROJECT.md, PROGRESS.md and benchmarks/NEXT.md. Start with the first unchecked milestone. Read benchmarks/phase2/RESULTS.md. Preserve the five-app first run. Treat follow-ups on those apps as development evidence. Preserve the frozen River Ferry protocol and baseline. Keep compiler changes separate from benchmark infrastructure. Run lightweight Python checks locally, record exact evidence and leave Android builds and device work on authorized hosted infrastructure.
+> Read AGENTS.md, PROJECT.md, PROGRESS.md and benchmarks/NEXT.md. Start with the first unchecked milestone. Read benchmarks/phase3/RESULTS.md. Preserve both five-app trials and the separate Signboard result. Treat follow-ups on those apps as development evidence. Preserve the frozen River Ferry protocol and baseline. Keep compiler changes separate from benchmark infrastructure. Run lightweight Python checks locally, record exact evidence and leave Android builds and device work on authorized hosted infrastructure.

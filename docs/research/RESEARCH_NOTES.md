@@ -6,6 +6,12 @@ The primary question is how often a predefined change can be expressed, exported
 
 [Field Trip](../rsmali/FIELD_TRIP.md) demonstrated a controlled edit. [River Ferry](../../benchmarks/RESULTS.md) separated package, assembler and editor effects. Its blocked 64-bit target illustrates that high preservation can coexist with low edit coverage. A wrong-but-running APK establishes the need for task-specific checks. The [replay](../../benchmarks/river-ferry-results.json) also shows that a different DEX hash warrants investigation before assigning a semantic failure.
 
+## 31 December 2026 · Partial string follow-up
+
+The [registered comparison](../../benchmarks/phase3/README.md) relaxed whole-method translation only for mapped unique string operands. On five development apps the [follow-up](../../benchmarks/phase3/RESULTS.md) raised strict edit passes from 0/5 to 2/5. Three signed builds differed from direct disassembly by only the requested literal. Clean Timer retained a strict failure. Fully readable methods stayed constant. Newly exposed methods were concentrated in one app. The wrong control and all device checks remain unobserved.
+
+The additional Signboard task failed because the selected method identity was absent. An exact literal in another class cannot establish the source relationship. Future experiments should score target discovery separately from literal editing. Predeclare candidate review criteria, count false matches and keep missing identities in the denominator. Android behavior and transfer beyond this selected sample remain open.
+
 ## 31 December 2026 · Colab trials
 
 **Phase 1, owned controls.** [Two fixtures](../../PROGRESS.md) produced two exact no-op exports and three builds from four requested edits. A 64-bit fee edit was blocked. A separate wrong-price control built. Earlier device observations belong to different runs.
@@ -14,7 +20,7 @@ The primary question is how often a predefined change can be expressed, exported
 
 **Interpretation.** The first obstacles were an absent compiled method name in one target, unsupported signatures in two and unsupported casts in two. One cast case also had three identical literals. A blocked result can reflect source identity, language coverage or ambiguity. Counting signed APKs alone hides these distinctions.
 
-**Next research question.** Does a checked single-literal edit inside a partially understood method improve task completion over the frozen whole-method requirement without changing unrelated bytes? Predeclare unique and ambiguous sites, missing targets and wrong-but-valid controls. Measure successful exports, strict builds and observed task outcomes separately. Retain direct assembly as a control and preserve first failures. Use the pilot for development only.
+**Phase 2 research question, followed up above.** Does a checked single-literal edit inside a partially understood method improve task completion over the frozen whole-method requirement without changing unrelated bytes? Predeclare unique and ambiguous sites, missing targets and wrong-but-valid controls. Measure successful exports, strict builds and observed task outcomes separately. Retain direct assembly as a control and preserve first failures. Use the pilot for development only.
 
 **Limits.** Five deliberately selected single-DEX projects and only string tasks cannot establish a general success rate. The largest app dominates method totals. The owned and external tasks differ, so the counts do not estimate a causal effect. No model comparison or user study was performed. Follow the [next evaluation plan](../../benchmarks/NEXT.md) for an untouched cohort.
 

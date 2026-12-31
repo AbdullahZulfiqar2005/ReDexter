@@ -1,6 +1,6 @@
 # Evaluation plan after the first external build trial
 
-**Status** — [Five-app pilot results](phase2/RESULTS.md) · [Frozen protocol](phase2/protocol.json). The build trial is complete. The runtime lacked usable virtualization. Complete the device protocols and demonstrate a safe edit on owned examples before expanding. The following rules remain in effect for future cohorts.
+**Status** — [First pilot](phase2/RESULTS.md) · [Partial string follow-up](phase3/RESULTS.md). Both build trials finished. Test the saved artifacts on an isolated Android runtime and keep target discovery separate from editing before expanding the cohort.
 
 ## 1. Freeze each cohort before tuning
 

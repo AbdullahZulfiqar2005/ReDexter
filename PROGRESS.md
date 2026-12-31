@@ -1,5 +1,13 @@
 # RSmali checkpoint · 31 December 2026
 
+## Phase 3 · Partial string edits
+
+[Results](benchmarks/phase3/RESULTS.md) · [Preview](benchmarks/phase3/preview.html) · [Protocol and commands](benchmarks/phase3/README.md)
+
+Registered at d557cad and tested at a47804c. On the five repeat apps, three requested edits exported and signed. Chess Clock and Page passed strict comparison. Clean Timer failed strict comparison on both controls and the edit. All three signed changes matched their direct builds except for the intended literal. Heading Calculator and PhoneFoneFun blocked. The separate Signboard task also blocked. No UI checks ran.
+
+The private receipt at `runs/phase3/private.zip` contains 27 APKs and reports. Local verification matched the protocol, reported changes, hashes, payloads and 31 rows. The owned offline audit checked ten files and one changed token. Lightweight suite passed 373 tests with four exclusions. The original Java pipeline remains separate.
+
 ## Phase 2 · External pilot build checkpoint
 
 [First results](benchmarks/phase2/RESULTS.md) · [Reproduction](benchmarks/phase2/README.md) · [Research notes](docs/research/RESEARCH_NOTES.md)

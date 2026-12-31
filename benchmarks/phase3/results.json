@@ -1,0 +1,371 @@
+{
+  "revision": "a47804c01df8e4de45d9242f7c3e51b0b5284ff4",
+  "manifest_sha256": "f3c72874556766aba85a636d6f1bae5712d4c7ca0c549ac1cc5705293739b786",
+  "counts": {
+    "enrolled": 6,
+    "original_observed": 0,
+    "exact_noop_text": 6,
+    "noop_builds": 5,
+    "noop_behavior": 0,
+    "requested_edits": 6,
+    "edited_builds": 2,
+    "edited_behavior": 0,
+    "blocked_edits": 3,
+    "negative_controls": 1,
+    "negatives_rejected": 0
+  },
+  "device": "no usable /dev/kvm in this runtime",
+  "receipt_sha256": "e652a5eaac62fc264af3651034683fc06c230cd62e80beea10edb5527bb2c3fb",
+  "apps": {
+    "heading": {
+      "coverage": {
+        "methods": 54,
+        "readable": 3,
+        "editable": 17,
+        "partial": 15
+      },
+      "original": {
+        "status": "build_only",
+        "stage": "device_check",
+        "device": "blocked"
+      },
+      "package": {
+        "status": "build_only",
+        "stage": "device_check",
+        "sign": "passed",
+        "payload": "passed",
+        "device": "blocked",
+        "apk_sha256": "ba2857f4797f3bc08fa53e8bb537266bfadb38a5865d8115f37b7c7819f0d200",
+        "matches_direct": false
+      },
+      "smali": {
+        "status": "build_only",
+        "stage": "device_check",
+        "sign": "passed",
+        "payload": "passed",
+        "redecode": "passed",
+        "device": "blocked",
+        "apk_sha256": "543f515de70049361907d1392c268b1b0bfbb810c6019e10f242f745bd6f8013",
+        "matches_direct": true
+      },
+      "noop": {
+        "status": "build_only",
+        "stage": "device_check",
+        "export": "passed",
+        "sign": "passed",
+        "payload": "passed",
+        "redecode": "passed",
+        "device": "blocked",
+        "token_edits": 0,
+        "apk_sha256": "543f515de70049361907d1392c268b1b0bfbb810c6019e10f242f745bd6f8013",
+        "matches_direct": true
+      },
+      "request": {
+        "status": "blocked",
+        "stage": "edit",
+        "edit": "blocked",
+        "device": "not_run",
+        "error": "method absent"
+      },
+      "wrong": {
+        "status": "blocked",
+        "stage": "edit",
+        "edit": "blocked",
+        "device": "not_run",
+        "error": "method absent",
+        "negative_for": "request"
+      }
+    },
+    "chess": {
+      "coverage": {
+        "methods": 92,
+        "readable": 0,
+        "editable": 9,
+        "partial": 9
+      },
+      "original": {
+        "status": "build_only",
+        "stage": "device_check",
+        "device": "blocked"
+      },
+      "package": {
+        "status": "build_only",
+        "stage": "device_check",
+        "sign": "passed",
+        "payload": "passed",
+        "device": "blocked",
+        "apk_sha256": "73ab3597b8391ecfb334b38f46ba896f1e5fec2da6a708d9795363abf3d359f2",
+        "matches_direct": false
+      },
+      "smali": {
+        "status": "build_only",
+        "stage": "device_check",
+        "sign": "passed",
+        "payload": "passed",
+        "redecode": "passed",
+        "device": "blocked",
+        "apk_sha256": "46d094f120031e706ab2ace54f533eda49ac49115f10b836c57fb1b9a26ded7b",
+        "matches_direct": true
+      },
+      "noop": {
+        "status": "build_only",
+        "stage": "device_check",
+        "export": "passed",
+        "sign": "passed",
+        "payload": "passed",
+        "redecode": "passed",
+        "device": "blocked",
+        "token_edits": 0,
+        "apk_sha256": "46d094f120031e706ab2ace54f533eda49ac49115f10b836c57fb1b9a26ded7b",
+        "matches_direct": true
+      },
+      "request": {
+        "status": "build_only",
+        "stage": "device_check",
+        "export": "passed",
+        "edit": "passed",
+        "sign": "passed",
+        "payload": "passed",
+        "redecode": "passed",
+        "device": "blocked",
+        "token_edits": 1,
+        "apk_sha256": "331756cdcbea3f2ff028d15d3728cd16218823d91a5f61519c1d8b67be51e8c3",
+        "matches_direct": false,
+        "direct_comparison": {
+          "files": 22,
+          "changed": 1,
+          "exact": true
+        }
+      }
+    },
+    "timer": {
+      "coverage": {
+        "methods": 13818,
+        "readable": 1925,
+        "editable": 1250,
+        "partial": 1009
+      },
+      "original": {
+        "status": "build_only",
+        "stage": "device_check",
+        "device": "not_run"
+      },
+      "package": {
+        "status": "build_only",
+        "stage": "device_check",
+        "sign": "passed",
+        "payload": "passed",
+        "device": "not_run",
+        "apk_sha256": "ae3aec786fe07557fd0c4f5f02e8c5cef993ec3e15ca204ae835508700ac1fe3",
+        "matches_direct": false
+      },
+      "smali": {
+        "status": "failed",
+        "stage": "redecode",
+        "sign": "passed",
+        "payload": "passed",
+        "redecode": "failed",
+        "device": "not_run",
+        "error": "reassembled disassembly differs from intended Smali",
+        "apk_sha256": "20a0635be55738a33360ebdad432326a64dcbe96bda96971776e656ef186af0a",
+        "matches_direct": true
+      },
+      "noop": {
+        "status": "failed",
+        "stage": "redecode",
+        "export": "passed",
+        "sign": "passed",
+        "payload": "passed",
+        "redecode": "failed",
+        "device": "not_run",
+        "error": "reassembled disassembly differs from intended Smali",
+        "token_edits": 0,
+        "apk_sha256": "20a0635be55738a33360ebdad432326a64dcbe96bda96971776e656ef186af0a",
+        "matches_direct": true
+      },
+      "request": {
+        "status": "failed",
+        "stage": "redecode",
+        "export": "passed",
+        "edit": "passed",
+        "sign": "passed",
+        "payload": "passed",
+        "redecode": "failed",
+        "device": "not_run",
+        "error": "reassembled disassembly differs from intended Smali",
+        "token_edits": 1,
+        "apk_sha256": "ae931d49754b6b8f65c495615aa65844a69b57226103cb34043e4425c3788075",
+        "matches_direct": false,
+        "direct_comparison": {
+          "files": 1677,
+          "changed": 1,
+          "exact": true
+        }
+      }
+    },
+    "page": {
+      "coverage": {
+        "methods": 48,
+        "readable": 4,
+        "editable": 9,
+        "partial": 9
+      },
+      "original": {
+        "status": "build_only",
+        "stage": "device_check",
+        "device": "not_run"
+      },
+      "package": {
+        "status": "build_only",
+        "stage": "device_check",
+        "sign": "passed",
+        "payload": "passed",
+        "device": "not_run",
+        "apk_sha256": "4498d3eff1dd775e503461794e106e2758d9d3e6f125f2bc2e023429e6063399",
+        "matches_direct": false
+      },
+      "smali": {
+        "status": "build_only",
+        "stage": "device_check",
+        "sign": "passed",
+        "payload": "passed",
+        "redecode": "passed",
+        "device": "not_run",
+        "apk_sha256": "d3f2ee31260e9b086df66157d7a129577476b4886c40d7d49f6b19adbc887465",
+        "matches_direct": true
+      },
+      "noop": {
+        "status": "build_only",
+        "stage": "device_check",
+        "export": "passed",
+        "sign": "passed",
+        "payload": "passed",
+        "redecode": "passed",
+        "device": "not_run",
+        "token_edits": 0,
+        "apk_sha256": "d3f2ee31260e9b086df66157d7a129577476b4886c40d7d49f6b19adbc887465",
+        "matches_direct": true
+      },
+      "request": {
+        "status": "build_only",
+        "stage": "device_check",
+        "export": "passed",
+        "edit": "passed",
+        "sign": "passed",
+        "payload": "passed",
+        "redecode": "passed",
+        "device": "not_run",
+        "token_edits": 1,
+        "apk_sha256": "1672e838498884dcab829be4acd5532d90f7676c98b58ca476abec7e0d0f6ada",
+        "matches_direct": false,
+        "direct_comparison": {
+          "files": 16,
+          "changed": 1,
+          "exact": true
+        }
+      }
+    },
+    "toy": {
+      "coverage": {
+        "methods": 54,
+        "readable": 4,
+        "editable": 5,
+        "partial": 5
+      },
+      "original": {
+        "status": "build_only",
+        "stage": "device_check",
+        "device": "not_run"
+      },
+      "package": {
+        "status": "build_only",
+        "stage": "device_check",
+        "sign": "passed",
+        "payload": "passed",
+        "device": "not_run",
+        "apk_sha256": "1d4f77f44cbe283834958911e3714239420bbd8be2c8698a7974179e338d79b4",
+        "matches_direct": false
+      },
+      "smali": {
+        "status": "build_only",
+        "stage": "device_check",
+        "sign": "passed",
+        "payload": "passed",
+        "redecode": "passed",
+        "device": "not_run",
+        "apk_sha256": "4b74315bf980d73aa51df3f827f5cc68cbd1041c78b15d2addbd111df62ef634",
+        "matches_direct": true
+      },
+      "noop": {
+        "status": "build_only",
+        "stage": "device_check",
+        "export": "passed",
+        "sign": "passed",
+        "payload": "passed",
+        "redecode": "passed",
+        "device": "not_run",
+        "token_edits": 0,
+        "apk_sha256": "4b74315bf980d73aa51df3f827f5cc68cbd1041c78b15d2addbd111df62ef634",
+        "matches_direct": true
+      },
+      "request": {
+        "status": "blocked",
+        "stage": "edit",
+        "edit": "blocked",
+        "device": "not_run",
+        "error": "expected one editable literal, found 0"
+      }
+    },
+    "signboard": {
+      "coverage": {
+        "methods": 104,
+        "readable": 2,
+        "editable": 31,
+        "partial": 30
+      },
+      "original": {
+        "status": "build_only",
+        "stage": "device_check",
+        "device": "not_run"
+      },
+      "package": {
+        "status": "build_only",
+        "stage": "device_check",
+        "sign": "passed",
+        "payload": "passed",
+        "device": "not_run",
+        "apk_sha256": "81aebda218bbd39a502f2f102a3e42f6c6dd9f6788cfa481c831211be635ed9e",
+        "matches_direct": false
+      },
+      "smali": {
+        "status": "build_only",
+        "stage": "device_check",
+        "sign": "passed",
+        "payload": "passed",
+        "redecode": "passed",
+        "device": "not_run",
+        "apk_sha256": "81c57c4ee2858b7a5faf25ac41ea407d5127d1588aa301d027fd2cd8f230874d",
+        "matches_direct": true
+      },
+      "noop": {
+        "status": "build_only",
+        "stage": "device_check",
+        "export": "passed",
+        "sign": "passed",
+        "payload": "passed",
+        "redecode": "passed",
+        "device": "not_run",
+        "token_edits": 0,
+        "apk_sha256": "81c57c4ee2858b7a5faf25ac41ea407d5127d1588aa301d027fd2cd8f230874d",
+        "matches_direct": true
+      },
+      "request": {
+        "status": "blocked",
+        "stage": "edit",
+        "edit": "blocked",
+        "device": "not_run",
+        "error": "method absent"
+      }
+    }
+  }
+}

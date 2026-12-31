@@ -85,3 +85,80 @@ def test_export_and_restore(tmp_path):
         export(root, tree, tmp_path / "bad", dict(request, method="Lsample/Label;->missing()Z"))
     export(root, tree, tmp_path / "again")
     assert (tmp_path / "again" / name).read_bytes() == SOURCE
+
+
+def test_direct_comparison_independent_of_maps():
+    from benchmarks.phase3.compare import one_literal
+    request = {"method": "Lsample/Label;->matches(Ljava/lang/Object;)Z",
+               "from": "Ready", "to": "Go"}
+    direct = SOURCE.replace(b" # keep", b"")
+    edited = direct.replace(b"Ready", b"Go")
+    assert one_literal(direct, edited, request)
+    assert not one_literal(direct, edited + b"\n", request)
+    assert not one_literal(direct, direct, request)
+    assert not one_literal(direct, edited, dict(request, method="Lsample/Label;->other()V"))
+
+
+@pytest.mark.parametrize("register,ok", [("v255", True), ("v256", False), ("p0", False)])
+def test_jumbo_register_boundary(register, ok):
+    data = SOURCE.replace(b".locals 1", b".registers 257").replace(
+        b"const-string v0", b"const-string/jumbo " + register.encode())
+    doc = parse(data)
+    view = render(doc)
+    assert compile_view(doc, view) == (data, [])
+    if ok:
+        result, _ = compile_view(doc, view.replace(b"Ready", b"Next"))
+        assert result == data.replace(b"Ready", b"Next")
+    else:
+        with pytest.raises(Invalid):
+            compile_view(doc, view.replace(b"Ready", b"Next"))
+
+
+def test_cast_alone_stays_opaque():
+    data = SOURCE.replace(b")Z\n    .locals", b")I\n    .locals")
+    doc = parse(data)
+    assert "check-cast" in doc.methods[0].reason
+    view = render(doc)
+    assert compile_view(doc, view.replace(b"Ready", b"Next"))[0] == data.replace(b"Ready", b"Next")
+
+
+def test_browser_and_preview_share_only_mapped_fields(tmp_path):
+    from redexter.rsmali.editor import _entry
+    from redexter.rsmali.preview import comparison
+    path = tmp_path / "Label.smali"
+    path.write_bytes(SOURCE)
+    view = create(path, tmp_path / "p")
+    view.write_bytes(view.read_bytes().replace(b"Ready", b"Go"))
+    project = Project.load(tmp_path / "p")
+    fields = [p for row in _entry(project)["lines"] for p in row["parts"] if isinstance(p, dict)]
+    assert [p["value"] for p in fields] == ['"Go"']
+    html = comparison(project.doc, parse(project.compile()[0]))
+    assert "<mark>&quot;Go&quot;</mark>" in html
+
+
+def test_phase3_protocol():
+    from benchmarks.colab.inputs import manifest
+    from scripts.phase3 import ROOT, PROTOCOL
+    old = manifest(ROOT / "benchmarks/phase2/protocol.json")
+    new = manifest(ROOT / PROTOCOL)
+    assert new["apps"][:-1] == old["apps"]
+    assert new["apps"][-1]["id"] == "signboard"
+    for field in ("sha256", "package", "family"):
+        assert len({a[field] for a in new["apps"]}) == 6
+
+
+def test_partial_experiment_and_audit(tmp_path):
+    from redexter.rsmali.audit import audit
+    from redexter.rsmali.experiment import run_experiment
+    root = tmp_path / "fixture"
+    (root / "smali").mkdir(parents=True)
+    (root / "smali/Label.smali").write_bytes(SOURCE)
+    plan = Path(__file__).resolve().parents[2] / "benchmarks/phase3/plan.json"
+    bundle = tmp_path / "evidence"
+    run_experiment(root, plan, bundle)
+    assert audit(bundle, root, plan)["token_edits"] == 1
+    exported = bundle / "edited/smali/Label.smali"
+    assert exported.read_bytes() == SOURCE.replace(b"Ready", b"Go")
+    exported.write_bytes(exported.read_bytes().replace(b"keep", b"edited"))
+    with pytest.raises(Invalid):
+        audit(bundle, root, plan)

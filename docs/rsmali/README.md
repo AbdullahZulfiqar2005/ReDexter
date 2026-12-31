@@ -17,7 +17,7 @@ python3 -m redexter.rsmali demo
 | Browse without a server | [editor](#offline-browser-editor) exports plans. `preview` shows a read-only snapshot. |
 | Owned APK experiment | [Field Trip](FIELD_TRIP.md) and [River Ferry](../../benchmarks/README.md) use dedicated hosted jobs. |
 
-An imported method can be readable, read-only or part of a file that fails to import. Check `coverage` on a source file or `report` on a project before assuming a particular target can be changed. The standalone CLI operates on Smali. It does not decode arbitrary APKs.
+A method can be fully readable, partially editable or read-only. Unclear boundaries can block file import. Check `coverage` on a source file or `report` on a project before assuming a particular target can be changed. The standalone CLI operates on Smali. It does not decode arbitrary APKs.
 
 ## Try the saved-project workflow
 
@@ -42,6 +42,14 @@ python3 -m redexter.rsmali coverage fixtures/rsmali/Counter.smali
 ```
 
 The HTML page is a static snapshot with linked line numbers and highlighted editable tokens. Open it locally. Regenerate after changes. Undo restores the entire baseline view and keeps a sibling backup, including invalid edits. The original input and previous exports remain untouched. Errors return exit code 2. A successful check means the view is consistent with the stored source. A completely opaque file can still pass with zero readable methods.
+
+## Partial string edits
+
+[Worked example and preview](../../benchmarks/phase3/README.md) · [Source mapping](../../redexter/rsmali/partial.py)
+
+In a raw block marked `unique strings only`, edit only highlighted double-quoted string operands. Keep the raw prefix, spacing, suffix and comments identical. The editor and CLI use the same byte spans. The `partial_strings` object in coverage reports counts eligible sites by full method identity. The same identity remains in `blocked` with its reason for failing full translation. Partial methods never raise the readable count.
+
+A string must be unique by decoded value among constant strings in that method. An invalid register, unclear frame, invalid escape or uncertain directive can leave the entire block read-only. A replacement that would collide with another value is rejected. If an old source map fails validation, reimport the original into a new workspace and review edits separately.
 
 ## Language
 
@@ -77,9 +85,9 @@ For example, `a + b` can become `a - b`. The literal form `count + 1` can become
 
 ## How it works
 
-1. `parser.py` reads UTF-8 LF or CRLF bytes. The owner and full descriptor identify each method within a single file. Broken boundaries or duplicate identities stop import. Unknown signatures, directives and instructions inside a method make the whole method read-only. Class-level material stays in the source copy.
+1. `parser.py` reads UTF-8 LF or CRLF bytes. The owner and full descriptor identify each method within a single file. Broken boundaries or duplicate identities stop import. Unknown signatures, directives and instructions prevent full translation. Class-level material stays in the source copy.
 2. `model.py` stores immutable source spans with one-based line numbers and zero-based half-open byte offsets. The parser checks narrow integer signatures, frame limits, register encodings, branch offsets, labels, reachability and register definitions at joins. It accepts .locals or .registers, named p parameters and v locals. Instance p0 is reserved. A single integer argument is called count even when its meaning is unknown. Object parameters use positional names. Aliases are mechanical.
-3. `view.py` renders display rows and maps each editable field to an opcode or literal span. Opaque methods appear inside read-only raw smali blocks. The source copy retains exact bytes. The view adds prefixes and normalizes line endings.
+3. `view.py` renders display rows and maps each editable field to an opcode or literal span. Opaque methods appear in raw blocks with either zero fields or individual verified string operands. The source copy retains exact bytes. The view adds prefixes and normalizes line endings.
 4. `edits.py` matches each line against the original template, checks ranges and operator choices, splices disjoint byte ranges and reparses the output. The rendered result must match the requested normalized view.
 5. `project.py` saves project.json, original/, view/ and maps/source.json. DEX identity is null for standalone files. Each reopen reconstructs the manifest and map and checks exact stored bytes. Hashes detect accidental drift. They cannot authenticate a workspace rewritten by another party. Keep workspaces private. Export verifies a temporary tree before renaming it to a fresh path.
 

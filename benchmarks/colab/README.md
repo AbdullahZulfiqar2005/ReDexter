@@ -2,7 +2,7 @@
 
 **Status** — The [first Colab build run](../../PROGRESS.md) finished with two exact no-op exports, three successful requested edit builds and one blocked edit. The runtime lacked usable /dev/kvm. The two original fixture APKs have known hashes and earlier Android observations. Those prior observations cannot be counted as results of this runner.
 
-[Antigravity instructions](ANTIGRAVITY.md) · [Owned manifest](owned.json) · [External pilot and launcher](../phase2/README.md) · [Pilot results](../phase2/RESULTS.md)
+[Antigravity instructions](ANTIGRAVITY.md) · [Owned manifest](owned.json) · [External pilot and launcher](../phase2/README.md) · [Pilot results](../phase2/RESULTS.md) · [Phase 3 follow-up](../phase3/README.md)
 
 ## Start with the owned smoke test
 

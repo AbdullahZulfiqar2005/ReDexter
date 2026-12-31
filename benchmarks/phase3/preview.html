@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>ReDexter · Source comparison</title>
+<style>
+body{background:#101c25;color:#ebf3f4;font:16px system-ui;margin:4vw}
+b{color:#80ded0;letter-spacing:.14em}h1{font-size:1.6rem;overflow-wrap:anywhere}
+p{color:#b2c6d2}section{overflow:auto;border:1px solid #3e515e;border-radius:10px}
+table{width:100%;border-collapse:collapse;text-align:left}
+th,td{padding:.48rem .9rem}th{background:#243945}td{border-top:1px solid #253744}
+td:nth-child(odd){text-align:right;color:#91a8b6}code{white-space:pre;font-size:.9rem}
+mark{background:#164c4c;color:#9df8e4;border-radius:3px;padding:0 .12em}
+tr:hover,tr:target{background:#354758}a{color:inherit}small{color:#ffd388}
+</style><body><b>REDEXTER / RSMALI</b>
+
+<h1>Lsample/Label;</h1>
+<p>Read-only preview. Edit <mark>highlighted tokens</mark> in the .rsm file. Select a view line number to link to it. Only mapped lines appear here.</p>
+<section><table><tr><th>View</th><th>RSmali</th><th>Source</th><th>Original Smali</th><th>Proposed changes</th></tr>
+<tr id="v3"><td><a href="#v3">3</a></td><td><code>raw smali { // unique strings only · unsupported signature or modifiers</code></td><td>4</td><td><code>.method public static matches(Ljava/lang/Object;)Z</code></td><td><small><code></code></small></td></tr>
+<tr id="v4"><td><a href="#v4">4</a></td><td><code>    | .method public static matches(Ljava/lang/Object;)Z</code></td><td>4</td><td><code>.method public static matches(Ljava/lang/Object;)Z</code></td><td><small><code></code></small></td></tr>
+<tr id="v5"><td><a href="#v5">5</a></td><td><code>    |     .locals 1</code></td><td>5</td><td><code>    .locals 1</code></td><td><small><code></code></small></td></tr>
+<tr id="v6"><td><a href="#v6">6</a></td><td><code>    |     check-cast p0, Ljava/lang/String;</code></td><td>6</td><td><code>    check-cast p0, Ljava/lang/String;</code></td><td><small><code></code></small></td></tr>
+<tr id="v7"><td><a href="#v7">7</a></td><td><code>    |     const-string v0, <mark>&quot;Go&quot;</mark> # keep</code></td><td>7</td><td><code>    const-string v0, &quot;Ready&quot; # keep</code></td><td><small><code>    const-string v0, &quot;Go&quot; # keep</code></small></td></tr>
+<tr id="v8"><td><a href="#v8">8</a></td><td><code>    |     invoke-virtual {v0, p0}, Ljava/lang/String;-&gt;equals(Ljava/lang/Object;)Z</code></td><td>8</td><td><code>    invoke-virtual {v0, p0}, Ljava/lang/String;-&gt;equals(Ljava/lang/Object;)Z</code></td><td><small><code></code></small></td></tr>
+<tr id="v9"><td><a href="#v9">9</a></td><td><code>    |     move-result v0</code></td><td>9</td><td><code>    move-result v0</code></td><td><small><code></code></small></td></tr>
+<tr id="v10"><td><a href="#v10">10</a></td><td><code>    |     return v0</code></td><td>10</td><td><code>    return v0</code></td><td><small><code></code></small></td></tr>
+<tr id="v11"><td><a href="#v11">11</a></td><td><code>    | .end method</code></td><td>11</td><td><code>.end method</code></td><td><small><code></code></small></td></tr>
+<tr id="v12"><td><a href="#v12">12</a></td><td><code>}</code></td><td>11</td><td><code>.end method</code></td><td><small><code></code></small></td></tr></table></section></body></html>

@@ -1,8 +1,8 @@
 # ReDexter
 
-**Phase 2** — [Five-app pilot](benchmarks/phase2/README.md) · [Results](benchmarks/phase2/RESULTS.md). All five no-op exports preserved the Smali bytes. Four passed re-disassembly. All five requested edits were blocked. Android behavior remains untested for these APKs.
+**Phase 3** — [Partial string editing](benchmarks/phase3/README.md) · [Results](benchmarks/phase3/RESULTS.md). Three of five repeat requests produced signed edits. Two passed strict verification. The new Signboard task was blocked. Android behavior remains unmeasured.
 
-ReDexter lets you read and edit selected Android instructions in applications you own or have permission to study. Its **RSmali** editor maps readable statements back to the original Smali bytes. Unsupported methods remain read-only when their boundaries can be identified. No model is required for this workflow.
+ReDexter lets you read and edit selected Android instructions in applications you own or have permission to study. Its **RSmali** editor maps readable statements back to the original Smali bytes. Some otherwise unsupported methods now expose individual [unique string operands](benchmarks/phase3/README.md). Their other instructions stay read-only. No model is required for this workflow.
 
 [Visual walkthrough](docs/rsmali/field-trip.html) · [Benchmark results](benchmarks/RESULTS.md) · [Compiler guide](docs/rsmali/README.md) · [Roman Urdu](docs/ReDexter-Roman-Urdu.md) · [Next tasks](TASKS.md)
 
