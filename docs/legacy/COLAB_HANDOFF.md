@@ -1,5 +1,7 @@
 # Antigravity prompt for ReDexter iteration 4
 
+> **Historical Java workflow.** These instructions apply to the earlier reconstruction pipeline. For current RSmali work use the [compiler guide](../../docs/rsmali/README.md), [benchmark results](../../benchmarks/RESULTS.md) and [task queue](../../TASKS.md).
+
 Run the fourth development experiment end to end for Abdullah. Handle transfers, execution, repair replies, checkpoints and reporting yourself. Use only his authorized private Colab session for builds, decompilation and repair. Leave the local machine free of Android tools, builds and inference. Keep the first three runs intact.
 
 ## Prepare

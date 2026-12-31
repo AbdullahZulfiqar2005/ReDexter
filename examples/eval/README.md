@@ -1,5 +1,7 @@
 # Expression Evaluator reconstruction demo
 
+> **Historical Java workflow.** These instructions apply to the earlier reconstruction pipeline. For current RSmali work use the [compiler guide](../../docs/rsmali/README.md), [benchmark results](../../benchmarks/RESULTS.md) and [task queue](../../TASKS.md).
+
 This example rebuilds the F-Droid release of Expression Evaluator 1.2 (dudeofx.eval, version 102). It uses the APK and local model weights. It does not use the upstream Java source. The generated project compiles recovered Java and resources with Gradle.
 
 This is an assisted example for one pinned APK. The script rejects other APKs. The two reviewed rules restore the identifier start index and floating-point division using evidence from Smali. For a separate broken loop, Qwen generates one statement from a hand-selected Java gap and the aligned Smali tail. The retry prompt narrows the choice to two keywords. This is a development demo, not a blind evaluation of general repair ability.

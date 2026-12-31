@@ -1,5 +1,19 @@
 # ReDexter ko khud samajhne ki guide
 
+## Abhi project kahan tak pohancha hai?
+
+ReDexter ab Smali ko RSmali mein dikhata hai. Kuch numbers, strings aur operators badal sakte hain. Jis method ko compiler samajh na sake, usay read-only rakhta hai. Agar method ki shuruat ya aakhir samajh na aaye to import ruk sakta hai.
+
+- [Field Trip](rsmali/FIELD_TRIP.md) mein teen tabdeeliyon ke baad Android par 7 ki jagah 15 aaya.
+- [River Ferry](../benchmarks/RESULTS.md) mein 9 mein se sirf 1 method readable tha. Baghair edit ke saare 9 methods mehfooz rahe. Ticket ki qeemat badal gayi, lekin 64-bit fee ko edit karna mumkin nahin tha.
+- Ghalat qeemat wali app bhi khul gayi thi. Do taps aur restart ke baad totals check karne se ghalti pakri gayi.
+- [Agla qadam](../benchmarks/NEXT.md) paanch alag apps par pehle se tay shuda tests chalana hai. Abhi har APK ki kamyabi ki guarantee nahin hai.
+
+## Purani Java pipeline ka record
+
+Neeche wali guide pehle wale Java experiment ki hai. Naye editor ke liye [RSmali guide](rsmali/README.md) dekhein.
+
+
 Yeh guide commit `cdd3675` ke 54 tracked files, teen local planning documents aur saved runs ko samjhati hai. Har tracked file ka naam clickable hai. Local folders fresh clone mein nahi aate. Code parhne ka asaan tareeqa hai ke pehle Counter ka button samjho, phir dekho usi button ka code APK se wapas laane mein kya toot gaya.
 
 ## Ek kahani mein poora project

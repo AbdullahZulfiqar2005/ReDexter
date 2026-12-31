@@ -1,12 +1,15 @@
 # RSmali checkpoint · 31 December 2026
 
-**[River Ferry benchmark](benchmarks/RESULTS.md)** — The frozen compiler preserved all nine methods on no-op export. One method was readable. The ticket edit passed two taps and a restart. A 64-bit fee edit was blocked. The deliberately wrong price launched and failed the behavior check as expected. See the [benchmark guide](benchmarks/README.md) for reproduction and DEX comparison limits.
+**Next task** — [Prepare the external pilot](benchmarks/NEXT.md) and update the [queue](TASKS.md). No external success rate has been established.
 
-The user extended the original assignment. Continue with the first unchecked task in TASKS.md. Preserve completed milestones. Check Git status before editing.
+## River Ferry · latest verified checkpoint
 
-## Latest benchmark checkpoint
-
-Hosted Android run 52939376866 and diagnostic replay 52939972452 are verified. The first benchmark is a separate owned Java fixture with a precommitted oracle. Local results are stored in benchmarks/river-ferry-results.json. The replay reproduced both DEX byte layouts without editor involvement. The regression suite now passes 314 lightweight tests with four exclusions.
+| Reference | Evidence |
+|---|---|
+| Compiler `51e03d5` and fixture `7e75464` | Frozen independently of the first hosted run. |
+| Harness `1d2c731` and [Android run](https://github.com/AbdullahZulfiqar2005/ReDexter/actions/runs/52939376866) | Four classes and nine methods. One readable method. One successful ticket edit, one blocked fee edit and a detected wrong price. |
+| Diagnostic `00a21b4` and [assembly replay](https://github.com/AbdullahZulfiqar2005/ReDexter/actions/runs/52939972452) | The same input produced both DEX hashes. All twelve disassemblies matched. |
+| [Results](benchmarks/RESULTS.md) and [JSON evidence](benchmarks/river-ferry-results.json) | 24 UI observations across six APKs. Local suite passed 314 tests with four exclusions. |
 
 ## Previous Field Trip result
 
@@ -25,4 +28,4 @@ The current compiler covers 63 forms, including strings, method calls, object op
 
 ## Reproduce
 
-See README.md for offline commands, AGENTS.md for the regression suite and docs/rsmali/MORNING.md for the report. Local ignored artifacts include runs/paired-counter/editor.html, observations.json, control/ and edited/. Keep generated artifacts private. Android verification for Field Trip is documented above. Real-world coverage remains unmeasured.
+Use the [quick start](README.md#try-it-offline), [lightweight test commands](AGENTS.md), [Field Trip instructions](docs/rsmali/FIELD_TRIP.md#reproduce) or [River Ferry guide](benchmarks/README.md#reproduce). Hosted artifacts expire. Saved reports remain available in the repository. Keep local generated results under the ignored runs/ directory.

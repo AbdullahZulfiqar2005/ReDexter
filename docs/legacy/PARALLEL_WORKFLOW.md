@@ -1,5 +1,7 @@
 ## Start or resume the paired workflow
 
+> **Historical Java workflow.** These instructions apply to the earlier reconstruction pipeline. For current RSmali work use the [compiler guide](../../docs/rsmali/README.md), [benchmark results](../../benchmarks/RESULTS.md) and [task queue](../../TASKS.md).
+
 **Prompt for Codex**
 
 ```text

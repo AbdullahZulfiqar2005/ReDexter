@@ -1,23 +1,23 @@
 # ReDexter work queue
 
-- [x] Single-file Counter and Score fixtures, golden Counter view and source maps.
-- [x] Constrained integer edits, conditional jumps, byte-preserving export, undo and offline preview.
-- [x] Parser, edit and CLI regression suite with independent Counter arithmetic checks.
-- [x] Add directory import and export for owned Smali fixture trees. Preserve relative paths, all untouched bytes and DEX partitions. Test identical class descriptors under smali/ and smali_classes2/, a single edit in one partition, duplicate identities within a partition, stale maps, symlinks, a malformed file and failed export with no partial tree.
-- [x] Extend narrow arithmetic and branch encodings to 46 forms, including boundaries and rejected edits.
-- [x] Package the offline control and edited runs with a checked plan and evidence.
-- [x] Build a no-install offline editor for owned .rsm projects. Allow selecting a file, searching methods and changing only mapped fields. Keep the Python compiler authoritative. Test escaped untrusted content, invalid edits, undo and reproducibility. Do not start a network service.
-- [x] Add a separate owned string-return fixture and strict escaped string support with conservative fallback. Test comments inside strings, exact no-op bytes, unsupported escapes, unicode and invalid changes. Keep prior workspace compatibility explicit.
-- [x] Add independent bounded execution checks for owned integer fixtures with branches, loops, overflow, signed comparisons, a step cap and a deliberately wrong change. Label these Python checks separately from Android observations.
-- [x] Add an independent evidence checker. Recompute bundle inventories, plan hashes and diffs on disk, reject missing or extra files and distinguish expected edited behavior from accidental drift. Test tampering and truncated evidence with offline fixtures.
-- [x] Run a hosted Android round trip on the owned Field Trip fixture. This replaces the proposed Counter packaging demonstration and exercises all three APK variants. Counter remains an offline regression fixture.
-- [x] Preserve downloadable source archives and ship the visual walkthrough and independent artifact checks.
-- [x] Freeze a second owned Java fixture with a precommitted UI oracle, resource and stateful interaction. The adapter receives only the edit request, not expected totals.
-- [x] Compare compiled manifest and resource preservation against a packaging-only baseline. Capture assembly, installation, UI behavior and separate DEX replay evidence.
-- [ ] Freeze a broader set of unrelated authorized apps before tuning the compiler. Include 64-bit, branch, string and resource cases with independent success criteria. Pin a single assembler worker and report hashes separately from behavior.
-- [ ] Evaluate 64-bit register pairs and wide constants on new micro-fixtures. Keep River Ferry v1 frozen and register a separate compiler version for any retest.
-- [ ] Add mixed reference control flow only after register type joins and incompatible paths have negative tests.
+[Current evidence](PROGRESS.md) · [Evaluation plan](benchmarks/NEXT.md) · [Technical guide](docs/rsmali/README.md)
 
-## Antigravity handoff
+## Next milestone · external pilot
 
-> Read AGENTS.md, PROGRESS.md, PROJECT.md and docs/rsmali/README.md. Verify the offline baseline, then implement the next unchecked task above. Keep single-file commands compatible. Work from fixture trees only. Run the lightweight tests and record exact counts, failed checks, commands and the next incomplete task. Leave Android builds and device tests for the isolated cloud stage. Never count a text round trip as a working APK.
+1. [ ] Prepare a private manifest for five unrelated authorized apps. Freeze versions, permissions, hashes, one edit per app and expected behavior before compiler tuning. Document exclusions.
+2. [ ] Generalize the hosted fixture runner to accept the manifest, handle DEX partitions and keep per-stage evidence. Pin one assembler worker. Exercise the runner on owned fixtures first.
+3. [ ] Run the original, packaging-only, direct assembly, no-op and edited variants on isolated infrastructure. Include a deliberately wrong edit. Keep blocked and failed attempts in the report.
+4. [ ] Rank failures by affected apps. Select the next compiler or packaging improvement from those results. Candidate compiler work includes wide register pairs and typed control-flow joins.
+5. [ ] Freeze the revised implementation and evaluate a separate cohort of 25–50 unrelated authorized apps if the pilot supports expansion.
+
+## Completed milestones
+
+- [x] Byte-preserving parser, source maps, checked literal and operator edits, undo, preview and browser plan editor.
+- [x] Directory and partition support, bounded ZIP transport and paired evidence verification.
+- [x] Integer, string, reference, field, call and switch examples. Unsupported method bodies stay read-only.
+- [x] [Field Trip](docs/rsmali/FIELD_TRIP.md) demonstrated three Android variants. Counter and Score remain offline regression fixtures.
+- [x] [River Ferry](benchmarks/RESULTS.md) tested state, resources, a blocked long edit and a negative control. Its follow-up replay separated DEX layout variation from Smali changes.
+
+## Agent handoff
+
+> Read AGENTS.md, PROJECT.md, PROGRESS.md and benchmarks/NEXT.md. Start with the first unchecked milestone. Check what authorized inputs are available before reporting enrollment. Prepare the manifest format and offline validation with owned examples if inputs are unavailable. Preserve the frozen River Ferry protocol and baseline. Keep compiler changes separate from benchmark infrastructure. Run lightweight Python checks locally, record exact evidence and leave Android builds and device work on authorized hosted infrastructure.

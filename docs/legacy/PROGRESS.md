@@ -1,5 +1,7 @@
 # ReDexter — Implementation Progress & Verified 5-Pilot Report
 
+> **Historical Java workflow.** These instructions apply to the earlier reconstruction pipeline. For current RSmali work use the [compiler guide](../../docs/rsmali/README.md), [benchmark results](../../benchmarks/RESULTS.md) and [task queue](../../TASKS.md).
+
 **Project:** ReDexter — Smali-Guided Agentic Reconstruction of Buildable Android Applications
 **Goal:** Publishable research paper + reproducible high-impact open-source GitHub repository
 **Last Updated:** 2026-12-26

@@ -1,5 +1,16 @@
 # ReDexter research notes
 
+## Current research direction · reversible Smali editing
+
+The primary question is how often a predefined change can be expressed, exported without unrelated changes and confirmed through Android behavior. The unit of analysis is a requested edit within an app. Report app-level rebuilds and method readability separately.
+
+[Field Trip](../rsmali/FIELD_TRIP.md) demonstrated a controlled edit. [River Ferry](../../benchmarks/RESULTS.md) separated package, assembler and editor effects. Its blocked 64-bit target illustrates that high preservation can coexist with low edit coverage. A wrong-but-running APK establishes the need for task-specific checks. The [replay](../../benchmarks/river-ferry-results.json) also shows that a different DEX hash warrants investigation before assigning a semantic failure.
+
+The two fixtures were authored for development. No general success rate, causal effect of AI or user productivity advantage has been established. The [external evaluation plan](../../benchmarks/NEXT.md) proposes a five-app pilot and a separate frozen cohort. Record provenance, enrollment and every failure before making comparative claims.
+
+## Historical Java reconstruction study
+
+
 ## Question and method
 
 Can compiler feedback and method-aligned Smali help recover buildable, behaviorally faithful Java projects from authorized Android APKs? JADX exports Java and Gradle files. Apktool decodes resources and Smali. ReDexter reconstructs dependencies, manifests, resources and Java, matches methods by owner and descriptor, then compiles candidate repairs with validation and rollback. Colab runs the builds and records per-input hashes, logs, patches and artifacts.

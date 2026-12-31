@@ -1,6 +1,6 @@
 # Independent RSmali benchmark
 
-[Measured results](RESULTS.md) · [JSON evidence](river-ferry-results.json)
+[Measured results](RESULTS.md) · [JSON evidence](river-ferry-results.json) · [Next evaluation](NEXT.md)
 
 River Ferry is the first **held-out fixture for the frozen compiler**. It is an owned Java app compiled on a GitHub-hosted worker. The source, edit requests and UI oracle were committed before the first run. [Protocol](fare/PROTOCOL.md) · [Oracle](fare/protocol.json) · [Hosted workflow](../.github/workflows/fare.yml)
 
@@ -33,7 +33,7 @@ gh workflow run fare.yml --ref main
 gh run list --workflow fare.yml --limit 3
 ```
 
-After completion, download the new artifact into a fresh ignored directory. Substitute its run ID below. The worker retains the downloadable APKs and UI dumps for seven days. No signing key is uploaded.
+The following example verifies the recorded run and its matching [diagnostic replay](../.github/workflows/fare-replay.yml). Use fresh download directories. The worker retains the APKs and UI dumps for seven days. No signing key is uploaded. After expiry, the committed JSON retains the reported observations and hashes, but a complete replay requires new artifacts.
 
 ```sh
 RUN=52939376866
@@ -42,7 +42,7 @@ gh run download 52939972452 -n replay -D runs/fare-replay
 python3 -m benchmarks.verify "runs/fare-$RUN" --run "$RUN" --replay runs/fare-replay
 ```
 
-The replay shown above belongs to the first run only. For a new run with identical direct and no-op DEX files, omit the replay option. If their hashes differ, rerun the diagnostic workflow against that specific run ID and supply its corresponding artifacts. The diagnostic checks both disassembly equality and repeated serialization of the same input. Its current configuration targets the original run.
+The replay shown above belongs to the first run only. For a new run with identical direct and no-op DEX files, omit the replay option. If their hashes differ, create a separate diagnostic workflow with its download step pinned to the new run ID. Supply that run’s matching replay directory. Verification requires identical disassembly and reproduction of both recorded hashes. If either check fails, report the discrepancy as unresolved. The diagnostic checks both disassembly equality and repeated serialization of the same input. Its current configuration targets the original run.
 
 The verifier reopens each downloaded APK and compares its SHA-256, DEX, compiled resource and manifest bytes to the records. It reads every UI dump again and checks observed totals. It requires both the expected blocked/attempted stage information and working controls. Signature validation itself is performed by apksigner on the worker. The verifier shares the UI reader and comparison function with the hosted test, so it checks evidence consistency rather than providing a second implementation of the UI oracle.
 

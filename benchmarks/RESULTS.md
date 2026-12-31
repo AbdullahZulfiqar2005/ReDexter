@@ -4,6 +4,8 @@
 
 [Benchmark protocol](fare/PROTOCOL.md) · [Machine-readable results](river-ferry-results.json) · [Android run](https://github.com/AbdullahZulfiqar2005/ReDexter/actions/runs/52939376866) · [Serialization replay](https://github.com/AbdullahZulfiqar2005/ReDexter/actions/runs/52939972452)
 
+[Reproduction guide](README.md#reproduce) · [Planned external pilot](NEXT.md)
+
 ## Android 11 emulator observations
 
 The columns show credits displayed by the app. Each variant started with cleared data. Restart followed a force-stop with app data retained.

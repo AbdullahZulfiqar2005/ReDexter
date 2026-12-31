@@ -8,6 +8,17 @@ python3 -m redexter.rsmali demo
 
 [Expected terminal output](demo.txt) · [Smali input](../../fixtures/rsmali/Counter.smali) · [Readable view](../../fixtures/rsmali/Counter.rsm)
 
+## Choose a workflow
+
+| Input or goal | Command or guide |
+|---|---|
+| One Smali file or a directory | `open` followed by `check`, `diff`, `export` and `verify` |
+| A checked set of edits on a directory | [experiment](#one-command-experiment) and [audit](#independent-evidence-check) |
+| Browse without a server | [editor](#offline-browser-editor) exports plans. `preview` shows a read-only snapshot. |
+| Owned APK experiment | [Field Trip](FIELD_TRIP.md) and [River Ferry](../../benchmarks/README.md) use dedicated hosted jobs. |
+
+An imported method can be readable, read-only or part of a file that fails to import. Check `coverage` on a source file or `report` on a project before assuming a particular target can be changed. The standalone CLI operates on Smali. It does not decode arbitrary APKs.
+
 ## Try the saved-project workflow
 
 The commands below create new paths. Choose a different output directory on subsequent runs. The installed `redexter rsmali` command accepts the same arguments.
@@ -16,6 +27,7 @@ The commands below create new paths. Choose a different output directory on subs
 python3 -m redexter.rsmali open fixtures/rsmali/Counter.smali --out runs/example
 python3 -m redexter.rsmali export runs/example --out runs/control
 cmp fixtures/rsmali/Counter.smali runs/control/Counter.smali
+python3 -m redexter.rsmali verify runs/example runs/control
 ```
 
 In `runs/example/view/Counter.rsm`, change `result = count + 1` to `result = count + 2` and `result = a + b` to `result = a - b`. The one-command demo makes those changes in memory. The commands below read the saved view.
@@ -66,7 +78,7 @@ For example, `a + b` can become `a - b`. The literal form `count + 1` can become
 ## How it works
 
 1. `parser.py` reads UTF-8 LF or CRLF bytes. The owner and full descriptor identify each method within a single file. Broken boundaries or duplicate identities stop import. Unknown signatures, directives and instructions inside a method make the whole method read-only. Class-level material stays in the source copy.
-2. `model.py` stores immutable source spans with one-based line numbers and zero-based half-open byte offsets. The parser checks narrow integer signatures, frame limits, register encodings, branch offsets, labels, reachability and register definitions at joins. It accepts .locals or .registers, named p parameters and v locals. Instance p0 is reserved. A single argument is called count even when its meaning is unknown. Aliases are mechanical.
+2. `model.py` stores immutable source spans with one-based line numbers and zero-based half-open byte offsets. The parser checks narrow integer signatures, frame limits, register encodings, branch offsets, labels, reachability and register definitions at joins. It accepts .locals or .registers, named p parameters and v locals. Instance p0 is reserved. A single integer argument is called count even when its meaning is unknown. Object parameters use positional names. Aliases are mechanical.
 3. `view.py` renders display rows and maps each editable field to an opcode or literal span. Opaque methods appear inside read-only raw smali blocks. The source copy retains exact bytes. The view adds prefixes and normalizes line endings.
 4. `edits.py` matches each line against the original template, checks ranges and operator choices, splices disjoint byte ranges and reparses the output. The rendered result must match the requested normalized view.
 5. `project.py` saves project.json, original/, view/ and maps/source.json. DEX identity is null for standalone files. Each reopen reconstructs the manifest and map and checks exact stored bytes. Hashes detect accidental drift. They cannot authenticate a workspace rewritten by another party. Keep workspaces private. Export verifies a temporary tree before renaming it to a fresh path.
@@ -89,7 +101,7 @@ python3 -m redexter.rsmali undo runs/tree --file Score.smali
 
 With top-level smali/ or smali_classesN/ directories (N ≥ 2), only those directories supply classes. Files elsewhere are preserved as resources. Otherwise the whole tree is a single partition. An owner may recur across partitions. Two copies within one partition stop import. This preserves input identities without claiming Android would load duplicate classes.
 
-The project records file hashes, owners and partition-relative identities. Edit view/ files using the original paths with .rsm extensions. For preview and undo, --file takes the original relative .smali path. Undo backs up the selected view at the project root. A missing or additional view blocks validation. Export stages files before publishing the complete tree. Verification compares every path, empty directory and output byte against the current project, including unchanged resources. Report emits JSON per class with hashes, coverage and token spans. Assembly and device stages remain unmeasured.
+The project records file hashes, owners and partition-relative identities. Edit view/ files using the original paths with .rsm extensions. For preview and undo, --file takes the original relative .smali path. Undo backs up the selected view at the project root. A missing or additional view blocks validation. Export stages files before publishing the complete tree. Verification compares every path, empty directory and output byte against the current project, including unchanged resources. Report emits JSON per class with hashes, coverage and token spans. These text commands leave assembly and device stages as not_run. The independent [Android results](../../benchmarks/RESULTS.md) report them separately.
 
 ## One-command experiment
 

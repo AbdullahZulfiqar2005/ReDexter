@@ -1,5 +1,7 @@
 # ReDexter
 
+> **Historical Java workflow.** These instructions apply to the earlier reconstruction pipeline. For current RSmali work use the [compiler guide](../../docs/rsmali/README.md), [benchmark results](../../benchmarks/RESULTS.md) and [task queue](../../TASKS.md).
+
 See the [research notes](../research/RESEARCH_NOTES.md) for the study design, measured outcomes and limitations.
 
 For the historical fourth development run, see the [Colab handoff](COLAB_HANDOFF.md). It covers the single-APK command, the 25-app batch and how to interpret clean source builds.
