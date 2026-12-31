@@ -1,5 +1,7 @@
 # Independent RSmali benchmark
 
+**Phase 1** — [Private Colab runner](colab/README.md) · [Antigravity prompt](colab/ANTIGRAVITY.md). The two-app smoke test awaits Colab execution.
+
 [Measured results](RESULTS.md) · [JSON evidence](river-ferry-results.json) · [Next evaluation](NEXT.md)
 
 River Ferry is the first **held-out fixture for the frozen compiler**. It is an owned Java app compiled on a GitHub-hosted worker. The source, edit requests and UI oracle were committed before the first run. [Protocol](fare/PROTOCOL.md) · [Oracle](fare/protocol.json) · [Hosted workflow](../.github/workflows/fare.yml)

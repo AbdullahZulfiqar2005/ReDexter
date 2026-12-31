@@ -1,5 +1,7 @@
 # ReDexter
 
+**Phase 1** — [Private Colab runner](benchmarks/colab/README.md) · [Antigravity prompt](benchmarks/colab/ANTIGRAVITY.md). The two-app smoke test awaits Colab execution.
+
 ReDexter lets you read and edit selected Android instructions in applications you own or have permission to study. Its **RSmali** editor maps readable statements back to the original Smali bytes. Unsupported methods remain read-only when their boundaries can be identified. No model is required for this workflow.
 
 [Visual walkthrough](docs/rsmali/field-trip.html) · [Benchmark results](benchmarks/RESULTS.md) · [Compiler guide](docs/rsmali/README.md) · [Roman Urdu](docs/ReDexter-Roman-Urdu.md) · [Next tasks](TASKS.md)

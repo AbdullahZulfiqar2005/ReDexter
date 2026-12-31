@@ -1,6 +1,10 @@
 # RSmali checkpoint · 31 December 2026
 
-**Next task** — [Prepare the external pilot](benchmarks/NEXT.md) and update the [queue](TASKS.md). No external success rate has been established.
+## Phase 1 · Colab handoff
+
+Runner revision 78598d1. The private notebook is at runs/ReDexter-Phase1.ipynb in the shared workspace. Its cell compiles as Python, the embedded modules import without third-party dependencies, and both APK hashes match the manifest. The [Colab guide](benchmarks/colab/README.md) describes assumptions and report fields. Next run the [Antigravity prompt](benchmarks/colab/ANTIGRAVITY.md).
+
+The offline regression suite passed 333 tests with four exclusions. Replaying stored fixture disassemblies yielded exact no-op bytes, four separate one-token exports including the negative control, and a blocked long fee. The new runner has not been executed in Colab. Its installation, build and emulator results are unmeasured. No external apps have been enrolled.
 
 ## River Ferry · latest verified checkpoint
 

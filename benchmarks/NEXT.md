@@ -1,6 +1,6 @@
 # Next evaluation · proposed external pilot
 
-**Status** — Planning only. No external apps have been enrolled or scored. The suggested first milestone is five unrelated authorized apps. Expand to 25–50 only after the harness works on the pilot. The sample sizes are planning choices.
+**Status** — [Colab infrastructure](colab/README.md) is implemented. Its first hosted smoke test is pending. No external apps have been enrolled or scored. The suggested first milestone is five unrelated authorized apps. Expand to 25–50 only after the harness works on the pilot. The sample sizes are planning choices.
 
 ## 1. Freeze a pilot before tuning
 
@@ -12,7 +12,7 @@ Commit the protocol and input hashes before seeing RSmali output. Use a separate
 
 ## 2. Generalize the hosted runner
 
-The current [River Ferry workflow](../.github/workflows/fare.yml) builds one known Java app. Its adapter and UI evaluator are fixture-specific. First add configurable input, edit and observation manifests, per-DEX processing, resource inventory and a dedicated result directory per app. Keep private binaries and UI dumps on authorized private infrastructure. Public Actions artifacts are unsuitable for private inputs.
+The current [River Ferry workflow](../.github/workflows/fare.yml) builds one known Java app. Its adapter and UI evaluator are fixture-specific. The Colab runner now implements configurable inputs, edits, UI observations, per-DEX processing and resource inventory. Verify the owned fixtures first. Keep private binaries and UI dumps on authorized private infrastructure. Public Actions artifacts are unsuitable for private inputs.
 
 Record the original run, packaging-only rebuild, direct Smali rebuild, RSmali no-op and requested edit separately. Run one wrong-but-valid edit as a negative control. Use the same disposable device image, initial state and actions for every variant. Reset data between installs. Retain it across restarts within each scenario. Pin one assembler worker for the initial comparisons. Record every unexpected DEX difference, then compare disassembly and runtime independently.
 

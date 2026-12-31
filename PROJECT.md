@@ -1,5 +1,7 @@
 # ReDexter project guide
 
+**Phase 1** — [Private Colab runner](benchmarks/colab/README.md) · [Antigravity prompt](benchmarks/colab/ANTIGRAVITY.md). The two-app smoke test awaits Colab execution.
+
 **Goal** — Make small, understandable changes to authorized Android apps while preserving unrelated instructions and checking the result on Android.
 
 **Seedha maqsad** — Smali ko aasaan alfaaz mein dekho, chhoti tabdeeli karo, phir check karo ke app sahi chalti hai.
