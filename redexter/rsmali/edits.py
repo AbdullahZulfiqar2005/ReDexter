@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from .references import check_string, QUOTED
 from .model import Document, Invalid, Span
 from .parser import parse, signed
-from .view import Row, render, rows
+from .view import Field, Row, rows
 
 
 @dataclass(frozen=True)
@@ -80,6 +80,14 @@ def compile_view(doc: Document, view: bytes) -> tuple[bytes, list[Patch]]:
         cursor = span.end
     out.extend(doc.source[cursor:])
     result = bytes(out)
-    if render(parse(result)) != ("\n".join(lines) + "\n").encode():
+    rebuilt = list(rows(parse(result)))
+    # A replacement must not make a unique raw site ambiguous, even when
+    # another editable string keeps the method header unchanged.
+    def sites(items):
+        return [(i, row.method) for i, row in enumerate(items)
+                if any(isinstance(p, Field) for p in row.parts)]
+    if sites(baseline) != sites(rebuilt):
+        raise Invalid("edit changed available fields or created an ambiguous string")
+    if [row.text for row in rebuilt] != lines:
         raise Invalid("reparsed output differs from requested view")
     return result, patches

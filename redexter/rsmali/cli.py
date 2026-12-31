@@ -14,6 +14,7 @@ from .experiment import run_experiment
 from .model import Invalid, digest
 from .observations import observe
 from .parser import parse, SHAPES
+from .partial import literals
 from .preview import comparison
 from .project import Project, create, _file
 from .references import PATTERNS
@@ -28,6 +29,8 @@ SUPPORTED = set(SHAPES) | set(PATTERNS) | SWITCHES
 def coverage(doc):
     counts = Counter(ins.op for m in doc.methods for ins in m.code if ins.op != "label")
     return {"methods": len(doc.methods), "readable": sum(not m.reason for m in doc.methods),
+            "partial_strings": {m.identity: len(sites) for m in doc.methods
+                                if (sites := literals(doc, m))},
             "blocked": {m.identity: m.reason for m in doc.methods if m.reason},
             "recognized_instructions": sum(counts.values()),
             "forms_seen": len(counts), "forms_supported": len(SUPPORTED),

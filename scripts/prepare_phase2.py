@@ -9,19 +9,19 @@ FREEZE = "da9c5a9f620fe8e01820ff874bfc3a07659756e5"
 PROTOCOL = "benchmarks/phase2/protocol.json"
 
 
-def job():
+def job(freeze=FREEZE, protocol=PROTOCOL):
     def git(*args):
         return subprocess.check_output(["git", *args], cwd=ROOT)
 
-    revision = git("rev-parse", FREEZE).decode().strip()
+    revision = git("rev-parse", freeze).decode().strip()
     paths = git("ls-tree", "-r", "--name-only", revision, "benchmarks/colab",
                 "redexter/rsmali").decode().splitlines()
-    files = ["benchmarks/__init__.py", "redexter/__init__.py", PROTOCOL]
+    files = ["benchmarks/__init__.py", "redexter/__init__.py", protocol]
     files.extend(p for p in paths if p.endswith(".py"))
     payload = git("archive", "--format=zip", revision, "--", *files)
-    return (f"REVISION = {revision!r}\nPAYLOAD = {base64.b64encode(payload)!r}\n"
+    return (f"PROTOCOL_PATH = {protocol!r}\nREVISION = {revision!r}\nPAYLOAD = {base64.b64encode(payload)!r}\n"
             f"SHA = {hashlib.sha256(payload).hexdigest()!r}\n"
-            + (ROOT / "benchmarks/phase2/run.py").read_text() + "\nrun(REVISION, PAYLOAD, SHA)\n")
+            + (ROOT / "benchmarks/phase2/run.py").read_text() + "\nrun(REVISION, PAYLOAD, SHA, PROTOCOL_PATH)\n")
 
 
 if __name__ == "__main__":

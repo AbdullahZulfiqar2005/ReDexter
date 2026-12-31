@@ -27,8 +27,9 @@ def coverage(tree):
                 opcodes.update(i.op for i in method.code if i.op != "label")
         editable = {row.method for row in rows(doc) if any(isinstance(p, Field) for p in row.parts)}
         counts["editable"] += len(editable)
+        counts["partial"] += sum(bool(m.reason) and m.identity in editable for m in doc.methods)
     return dict(classes=len(tree.classes), methods=counts["methods"], readable=counts["readable"],
-                editable=counts["editable"], partitions=dict(partitions),
+                editable=counts["editable"], partial=counts["partial"], partitions=dict(partitions),
                 blocked_methods=sum(reasons.values()), reasons=dict(reasons.most_common(30)),
                 readable_opcodes=dict(opcodes))
 
@@ -42,8 +43,8 @@ def select_edit(tree, request):
         raise Blocked("owner absent or ambiguous in requested partition")
     project = tree.select(targets[0])
     method = next((m for m in project.doc.methods if m.identity == identity), None)
-    if not method or method.reason:
-        raise Blocked(method.reason if method else "method absent")
+    if not method:
+        raise Blocked("method absent")
     candidates = []
     before, after = request["from"], request["to"]
     for i, row in enumerate(rows(project.doc)):
@@ -55,6 +56,10 @@ def select_edit(tree, request):
             value = int(field.text) if field.bits else json.loads(field.text)
             if type(value) is type(before) and value == before:
                 candidates.append((i, row, field))
+    if method.reason and not candidates:
+        from redexter.rsmali.partial import literals
+        if not literals(project.doc, method):
+            raise Blocked(method.reason)
     if len(candidates) != 1:
         raise Blocked(f"expected one editable literal, found {len(candidates)}")
     index, row, field = candidates[0]

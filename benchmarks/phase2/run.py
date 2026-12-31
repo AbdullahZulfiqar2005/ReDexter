@@ -48,7 +48,7 @@ def preserve(folder, apps, sources):
                     out.write(path, f"{name}/{arm}.apk")
 
 
-def run(revision, payload, sha):
+def run(revision, payload, sha, protocol="benchmarks/phase2/protocol.json"):
     import google.colab  # noqa: F401
     if not Path("/content").is_dir() or Path("/content/drive/MyDrive").exists():
         raise RuntimeError("use a fresh Colab VM without Drive")
@@ -60,7 +60,7 @@ def run(revision, payload, sha):
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
         archive.extractall(folder)
     manifest = folder / "manifest.json"
-    (folder / "benchmarks/phase2/protocol.json").rename(manifest)
+    (folder / protocol).rename(manifest)
     apps = json.loads(manifest.read_bytes())["apps"]
     sources = {a["id"]: acquire(a, folder) for a in apps}
     print(sources, flush=True)

@@ -17,8 +17,7 @@ def require(value, label):
         raise ValueError(label)
 
 
-def check(path):
-    protocol = ROOT / PROTOCOL
+def check(path, revision=FREEZE, protocol=ROOT / PROTOCOL):
     spec = manifest(protocol)
     enrolled = enroll(spec)
     pins = {a["id"]: a for a in spec["apps"]}
@@ -28,7 +27,7 @@ def check(path):
             require(sorted(reports.namelist()) == ["report.json", "summary.csv"], "report files")
             report = json.loads(reports.read("report.json"), object_pairs_hook=unique)
             rows = list(csv.DictReader(io.StringIO(reports.read("summary.csv").decode())))
-        require(report["revision"] == FREEZE and report["manifest_sha256"] == digest(protocol),
+        require(report["revision"] == revision and report["manifest_sha256"] == digest(protocol),
                 "unexpected revision or protocol")
         apps = report["apps"]
         require(report["status"] == "finished" and apps.keys() == enrolled.keys(), "incomplete run")

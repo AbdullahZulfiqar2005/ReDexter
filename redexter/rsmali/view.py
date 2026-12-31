@@ -5,6 +5,7 @@ from dataclasses import asdict, dataclass
 
 import re
 from . import references as ref
+from .partial import literals
 from .switches import SWITCHES
 from .model import Document, Instruction, Method, Span, digest
 from .opcodes import (BINARY, CONDITIONS, CONSTANTS, JUMPS, LARGE, LITERALS,
@@ -87,11 +88,20 @@ def rows(doc: Document):
         key = m.identity
         yield Row(key, None, ("",))
         if m.reason:
-            yield Row(key, m.span, ("raw smali { // read-only · " + m.reason,))
+            sites = literals(doc, m)
+            mode = "unique strings only" if sites else "read-only"
+            yield Row(key, m.span, (f"raw smali {{ // {mode} · " + m.reason,))
             start = m.span.start
             for i, line in enumerate(doc.source[start:m.span.end].splitlines(keepends=True)):
                 span = Span(start, start + len(line), m.span.line + i)
-                yield Row(key, span, ("    | " + line.rstrip(b"\r\n").decode(),))
+                raw = line.rstrip(b"\r\n")
+                if span.line in sites:
+                    site, token = sites[span.line]
+                    parts = ("    | " + raw[:site.start-start].decode(), Field(token, site),
+                             raw[site.end-start:].decode())
+                else:
+                    parts = ("    | " + raw.decode(),)
+                yield Row(key, span, parts)
                 start = span.end
         else:
             name = key.split("->", 1)[1].split("(")[0]
