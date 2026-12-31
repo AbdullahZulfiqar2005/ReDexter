@@ -1,0 +1,21 @@
+# Phase 8 · Unseen application families
+
+**Protocol only.** Enrollment and execution are pending. [Antigravity prompt](ANTIGRAVITY.md) · [Evaluation rules](../NEXT.md)
+
+Can the frozen automatic string editor deliver one predefined visible string replacement on each of 25 previously unused open-source Android applications? The population is offline, standalone F-Droid APKs with a reachable app-owned DEX string. Resource-only changes, native code and other types of edits are outside this estimate. Report screening exclusions too. This sample cannot measure success across all Android apps.
+
+## Selection and freeze
+
+Use one verified official F-Droid index snapshot. Record its digest and date. For each package consider only the latest stable compatible standalone release for Android API 30 x86_64, no more than 20 MiB. Order candidates by ascending hexadecimal SHA-256 of the UTF-8 string `redexter-phase8-v1/<package>`. Screen in that order. Record each exclusion and its reason. Require license permission, no account, network, sensitive permissions or personal data for the task. Exclude prior projects, related forks, versions and common upstream families. Use one canonical lowercase upstream family name. The validator checks exact known identifiers in tracked manifests and prior protocols. Manually review aliases, repositories and any additional private history.
+
+Before any RSmali output, use release source, raw disassembly and original screens where available. Allow up to ten minutes of target review per candidate. Choose the first reachable static app-owned display string in launch, restart, then one-tap screen order, breaking ties by DEX number, class, method and instruction order. Append ` [R8]` to the string. Keep the first eligible target even if repeated or ambiguous. Do not choose based on compiler support. Include an unchanged visible value and an exact changed value. App one also gets a wrong replacement ending in ` [W8]`. Device verification must reject that output for the requested edit. Unconfirmed UI predictions remain predictions.
+
+Use the [Phase 2 manifest](../phase2/protocol.json) shape, with schema 1, compiler `f2aaaa9fd81381bb4b4b1db385c34111e6bf54a4`, index_sha256 and 25 ordered apps. Include code, min_sdk, abi, dex_files (list of DEX filenames), activity, scenario, steps and baseline. Use an edits.request object with dex, method, from, to and expected. Only the first app has edits.wrong with negative_for set to request. No review overrides. Keep approvals, index provenance, screening log, SDK and environment details with the private protocol. Commit only the protocol and screening log in a separate private local repository before scoring. Save its commit and manifest SHA-256 independently. Never push that repository.
+
+## Outcomes
+
+The primary build endpoint is `all_controls_and_request_strict / 25`. Require input inspection, exact no-op export, one edited token, verified signatures and payloads for all rebuilds, and strict re-disassembly of direct, no-op and requested assemblies. Report every intermediate count and the wrong control separately. A 90% point estimate requires at least 23/25. Count blocked, failed and unrun cases in the denominator. Report incomplete trials as provisional. No target substitution, patching or retries in the first attempt. Archive any recovery or later reviewed experiment separately.
+
+The [Colab wrapper](run.sh) extracts the frozen compiler and runner directly from Git. It scores the private report against the recorded manifest digest. The scorer checks consistency with the runner's reported stages, not the raw APKs or worker authenticity. An absent device is expected. Retain private JSON, CSV and ZIP reports, including partial checkpoints.
+
+A separate accelerated Android trial must exercise the same actions and initial state on original, repackaged, direct Smali, no-op and edited apps. For a behavioral pass require all five scenarios, unchanged features and the requested change. Score wrong-control detection separately. Adapt the Phase 7 verifier for these new cases before device scoring. Its six historical oracles do not cover this cohort. Keep strict and runtime counts separate. No new hosted workflow is authorized by this protocol.

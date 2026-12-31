@@ -1,5 +1,7 @@
 # ReDexter project guide
 
+**[Phase 8 protocol](benchmarks/phase8/README.md)** · [Antigravity instructions](benchmarks/phase8/ANTIGRAVITY.md). Enrollment is pending. The first comparison freezes the automatic string editor at `f2aaaa9` and measures strict builds with controls across 25 unseen families. Android behavior requires a separate trial.
+
 **Phases 6 and 7** — [Android results](benchmarks/phase6/RESULTS.md) · [Evidence checker](benchmarks/phase7/README.md). All six selected edits passed their Android 11 UI scenarios using fresh signatures and matching DEX and resource contents. Five also passed strict re-disassembly. These apps were used during development.
 
 **Goal** — Make small, understandable changes to authorized Android apps while preserving unrelated instructions and checking the result on Android.
@@ -175,7 +177,7 @@ Do not set a universal 90% claim from a small development set. A file copied unc
 python3 -m pytest -q -k 'not multi_tool_agent_reads and not correct_repair and not compile_clean_change and not stage_3b'
 ~~~
 
-The current checkpoint has 444 passing lightweight tests and four deliberate exclusions. The original Java baseline had 92 passing tests. Confirm future tests do not start Android, Java, external model or network processes before including them in this local command.
+The current checkpoint has 453 passing lightweight tests and four deliberate exclusions. The original Java baseline had 92 passing tests. Confirm future tests do not start Android, Java, external model or network processes before including them in this local command.
 
 ### Current checkpoint
 

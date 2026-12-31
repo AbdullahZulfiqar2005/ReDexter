@@ -1,5 +1,7 @@
 # Evaluation plan after the first external build trial
 
+**[Phase 8 protocol](phase8/README.md)** · [Antigravity instructions](phase8/ANTIGRAVITY.md). Enrollment is pending. The first comparison freezes the automatic string editor at `f2aaaa9` and measures strict builds with controls across 25 unseen families. Android behavior requires a separate trial.
+
 **Status** — [Android 11 results](phase6/RESULTS.md) · [Phase 7 replay](phase7/README.md). The six development scenarios passed under fresh signing. Preserve the strict Clean Timer failure. Freeze the editor and the interaction budget before enrolling new families.
 
 ## 1. Freeze each cohort before tuning

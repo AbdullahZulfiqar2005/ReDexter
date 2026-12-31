@@ -1,5 +1,7 @@
 # ReDexter research notes
 
+**[Phase 8 protocol](../../benchmarks/phase8/README.md)** · [Antigravity instructions](../../benchmarks/phase8/ANTIGRAVITY.md). Enrollment is pending. The first comparison freezes the automatic string editor at `f2aaaa9` and measures strict builds with controls across 25 unseen families. Android behavior requires a separate trial.
+
 ## Current research direction · reversible Smali editing
 
 The primary question is how often a predefined change can be expressed, exported without unrelated changes and confirmed through Android behavior. The unit of analysis is a requested edit within an app. Report app-level rebuilds and method readability separately.

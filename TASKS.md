@@ -1,5 +1,11 @@
 # ReDexter work queue
 
+**[Phase 8 protocol](benchmarks/phase8/README.md)** · [Antigravity instructions](benchmarks/phase8/ANTIGRAVITY.md). Enrollment is pending. The first comparison freezes the automatic string editor at `f2aaaa9` and measures strict builds with controls across 25 unseen families. Android behavior requires a separate trial.
+
+- [x] Freeze the compiler, sampling order, edit rule and target review budget.
+- [ ] Screen, pin and privately register all 25 tasks before running the Colab build comparison. Preserve first attempts.
+- [ ] Verify the reports and prepare independent device checks for the new tasks.
+
 [Current evidence](PROGRESS.md) · [Evaluation plan](benchmarks/NEXT.md) · [Technical guide](docs/rsmali/README.md)
 
 ## Phases 6 and 7 · [Android verification](benchmarks/phase6/RESULTS.md)
@@ -8,10 +14,6 @@
 - [x] Run the separately signed public comparison on Android 11 and verify all 31 payload inventories, six behavioral outcomes and the wrong control. Keep the original Phase 3 and 5 denominators.
 - [ ] Use a private accelerated emulator to complete the separate run of the exact saved APKs, including the deliberately wrong Heading Calculator artifact. Retain incomplete checkpoints and setup failures.
 - [ ] Add a separate owned wrong-string fixture if a fully redistributable Android negative control is needed. The current device negative uses the open-source Heading Calculator.
-
-## Next research milestone · generalization
-
-- [ ] Predeclare a new cohort disjoint from all previously used apps and families. Freeze compiler revision, target selection and allowed manual review before scoring. Separate first-attempt outcomes from reviewed retries. Do not count launch alone as a behavioral pass.
 
 ## Phase 5 · [Reviewed call arguments](benchmarks/phase5/RESULTS.md)
 

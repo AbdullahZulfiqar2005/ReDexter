@@ -1,5 +1,9 @@
 # RSmali checkpoint · 31 December 2026
 
+**[Phase 8 protocol](benchmarks/phase8/README.md)** · [Antigravity instructions](benchmarks/phase8/ANTIGRAVITY.md). Enrollment is pending. The first comparison freezes the automatic string editor at `f2aaaa9` and measures strict builds with controls across 25 unseen families. Android behavior requires a separate trial.
+
+The enrollment validator and report scorer passed nine synthetic tests. The frozen runner loaded in an isolated archive. The demo and 297 focused tests passed. The lightweight suite passed 453 with four exclusions. No new APK has been scored.
+
 ## Phases 6 and 7 · Android behavior and evidence verification
 
 [Android results](benchmarks/phase6/RESULTS.md) · [Replay](benchmarks/phase7/README.md) · [Public summaries](benchmarks/phase7/hosted.json)
