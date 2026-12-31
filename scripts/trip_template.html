@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:">
+<title>Field Trip · Inside a ReDexter round trip</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#142e32;--paper:#f7f6ed;--green:#10675a;--border:#cdd8cd;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+body{background:var(--paper);color:var(--ink);margin:0;font:17px/1.55 system-ui,sans-serif}
+header{color:#f9f8ec;background:#102f35;overflow:hidden}
+main,header>div,footer,nav>div{width:min(94%,1470px);margin:auto}
+header>div{padding:2rem 0 4rem}
+.top,.number,h4,nav,figcaption,.eyebrow{font:700 .78rem/1.5 var(--mono);letter-spacing:.065em;text-transform:uppercase}
+.top{border-bottom:1px solid #47656a;display:flex;align-items:center;justify-content:space-between;padding-bottom:1rem}
+.top b{color:#aff4ca;font-size:1rem}
+.hero,.proof{display:grid;grid-template-columns:1fr 1fr;gap:4vw;align-items:center}
+.hero{margin-top:3rem}
+h1,h2,h3,p,figure{margin:0}
+h1{font:600 clamp(3.6rem,7vw,7.4rem)/.98 Georgia,serif;letter-spacing:-.06em}
+h1 em{color:#b3efae;font-weight:400}
+header p{color:#c0d6d5;font-size:1.08rem;margin-top:1.4rem;max-width:49ch}
+.diagram{background:#193f43;border:1px solid #497071;border-radius:1.5rem;padding:2rem}
+.eyebrow{color:#b9dbd1}
+.path{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:.7rem;align-items:center;margin-top:1.7rem;text-align:center}
+.path b{font:500 clamp(2rem,4.5vw,4.5rem)/1 Georgia,serif;display:block}
+.path small{display:block;margin-top:.6rem;font-size:.82rem}
+.path i{font:normal 1.4rem system-ui}
+.path:last-child{border-top:1px dashed #628583;padding-top:1.5rem;color:#c1faac}
+nav{position:sticky;top:0;z-index:3;background:#f7f6edf7;border-bottom:1px solid var(--border)}
+nav>div{display:flex;gap:1.8rem;overflow:auto;white-space:nowrap;padding:1.1rem 0}
+a{color:var(--green);text-underline-offset:4px}
+nav a{text-decoration:none}
+nav a:hover,summary:hover{text-decoration:underline}
+article,.proof,.how{padding:3.5rem 0;border-bottom:1px solid var(--border);scroll-margin-top:4rem}
+article:target .number{background:#d5f5be;width:max-content;padding:0 .4rem}
+.number{color:var(--green);margin-bottom:.7rem}
+h2{font:500 clamp(2rem,3.6vw,3.8rem)/1.07 Georgia,serif;letter-spacing:-.04em;margin-bottom:1rem}
+main p{max-width:78ch;color:#405858;margin-bottom:1.3rem}
+.screens,.panels,.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.screens{align-items:start}
+figure{text-align:center}
+img{display:block;width:100%;max-width:205px;margin:auto;border:6px solid var(--ink);border-radius:1.45rem;box-shadow:0 10px 22px #143a3822}
+figcaption{margin-top:1rem;color:#506763}
+figcaption strong{display:block;color:var(--ink);font:650 1rem/1.6 system-ui;text-transform:none;letter-spacing:0}
+.steps div{background:#e8ede2;border-radius:1rem;padding:1.3rem}
+.steps b{display:block;margin-bottom:.45rem;color:var(--green)}
+.code{border-radius:.8rem;overflow:hidden;background:#172c33;color:#e9efeb;min-width:0}
+.code.view{background:#123e3b}
+h4{color:#bad3d2;padding:.95rem 1rem;border-bottom:1px solid #ffffff25}
+.view h4,.after h4{color:#bdedab}
+pre{font:clamp(.76rem,.88vw,.92rem)/1.75 var(--mono);margin:0;padding:.9rem 0;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}
+pre span{display:block;padding:0 1rem}
+.changed{color:#d5ffb4;background:#38764b88;border-left:3px solid #b4f694;padding-left:calc(1rem - 3px)}
+.before .changed{color:#ffe1ab;background:#75482688;border-color:#ffbe6a}
+aside{margin-top:1.1rem;border-left:3px solid #429679;padding:.5rem 1rem;color:#244f41}
+details{margin-top:1.1rem}
+summary{cursor:pointer;color:var(--green);font-weight:650}
+details .code{margin-top:1rem}
+code{font: .88rem var(--mono);overflow-wrap:anywhere}
+details p{margin:.65rem 0 .1rem}
+footer{padding:2rem 0 5rem}
+@media(max-width:1000px){.hero,.proof,.panels,.steps{grid-template-columns:1fr}.diagram{padding:1.5rem}.screens{max-width:580px;margin:auto}.panels{gap:.7rem}.code pre{font-size:.89rem}}
+@media(max-width:500px){body{font-size:16px}.screens{gap:.4rem}img{border-width:3px;border-radius:.8rem}.top{font-size:.65rem}figcaption strong{font-size:.8rem}article,.proof,.how{padding:2.4rem 0}.hero{margin-top:2rem}}
+@media print{nav{display:none}article{break-inside:avoid}*{print-color-adjust:exact}}
+</style>
+<body>
+<header><div><div class="top"><b>↱ ReDexter</b><span>Field Trip / Android experiment</span></div>
+<div class="hero"><div><h1>Three edits.<br><em>One round trip.</em></h1>
+<p>Follow a tiny Android app from compiled instructions to readable RSmali and back. See how a new name, a starting value and a bonus change the result on screen.</p></div>
+<div class="diagram"><div class="eyebrow">Starting points → running total → final score</div>
+<div class="path"><div><b>3</b><small>Original</small></div><i>→</i><div><b>6</b><small>3 + 2 + 1</small></div><i>→</i><div><b>7</b><small>Bonus +1</small></div></div>
+<div class="path"><div><b>4</b><small>Edited</small></div><i>→</i><div><b>10</b><small>4 + 3 + 2 + 1</small></div><i>→</i><div><b>15</b><small>Bonus +5</small></div></div>
+</div></div></div></header>
+<nav><div><a href="#proof">Screens</a><a href="#how">Process</a>{{nav}}<a href="#evidence">Evidence</a></div></nav>
+<main><section class="proof" id="proof"><div><div class="number">Emulator / Android 11 · API 30</div>
+<h2>What the app displayed</h2>
+<p>Three installations used the same package. The control went through the entire rebuild without edits. Its screen matches the original. The third installation used the edited instructions.</p>
+<p>The hosted test read the text from Android’s UI hierarchy and captured these screenshots. This checks one launch path on one emulator.</p></div>
+<div class="screens">{{phones}}</div></section>
+<section class="how" id="how"><div class="number">The experiment</div><h2>How to read the code</h2>
+<div class="steps"><div><b>1 / Disassemble</b>Extract classes.dex from the original APK. Baksmali turns the bytecode into Smali, where v0 and p0 name registers.</div>
+<div><b>2 / Edit the view</b>ReDexter gives registers aliases and maps editable tokens to byte offsets. Amber marks original lines. Green marks changes.</div>
+<div><b>3 / Rebuild and compare</b>Apply the validated replacements, assemble the DEX and package a signed APK. Disassemble it again to check the result.</div></div>
+<p style="margin:1.3rem 0 0">The examples use the actual disassemblies. Blank lines are hidden. Expand each example for the RSmali view before editing.</p></section>
+{{chapters}}
+<article id="evidence"><div class="number">Files / independent checks</div><h2>What stayed the same</h2>
+<p>The worker reused the owned manifest and asset directory for each package. It checked the note inside every APK byte for byte. The activity in Main.smali stayed unchanged, including the unsupported Android UI calls. Only three tokens changed in Trip.smali.</p>
+<p>The control and original DEX hashes match. The edited DEX is different. The APKs were signed with a disposable test key. These checks cover a purpose-built app, with no claim about third-party apps.</p>
+<div class="code"><h4>Exact source diff</h4><pre style="padding:1rem">{{diff}}</pre></div>
+<details><summary>Compare DEX fingerprints</summary>{{hashes}}</details></article></main>
+<footer><a href="https://github.com/AbdullahZulfiqar2005/ReDexter/actions/runs/{{run}}">Hosted build and emulator logs ↗</a> · <a href="#proof">Back to screenshots ↑</a></footer></body></html>

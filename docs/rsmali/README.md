@@ -48,7 +48,7 @@ comparison  = "==" | "!=" | "<" | "<=" | ">" | ">="
 integer     = "0" | "-"? nonzero_digit digit*
 ```
 
-Only supported integer literals and operators can change. The available operators depend on the original encoding. Changing behavior, including loop termination, is possible. Check behavior separately before relying on an edit.
+In the integer subset, only supported literals and operators can change. The available operators depend on the original encoding. Changing behavior, including loop termination, is possible. Check behavior separately before relying on an edit.
 
 | Forms | Count | Writable tokens |
 |---|---:|---|
@@ -128,3 +128,41 @@ python3 -m redexter.rsmali observe-counter runs/paired-example
 This command expects the paired Counter and Score example with the exact intended behavior of examples/rsmali/counter.json. It reads the two exported Smali trees independently of the compiler parser and evaluates only the small set of operations used in these fixtures. It checks two sequential taps per version, signed comparisons, integer wraparound, a loop, a reset and arithmetic. Each evaluation has a 2,048-step limit.
 
 Exit 0 means the observations matched. Exit 1 means at least one expectation failed. Exit 2 indicates input or evaluation errors. The output is JSON. This is a limited Python model, so keep the separate export verification, assembly and Android behavior checks.
+
+## Extended language and file support
+
+The current table has 63 recognized instruction forms. The integer grammar above covers 46. The remaining 17 are listed below. A recognized instruction can appear in a read-only method if its surrounding code is unsupported.
+
+| Family | Forms | Editable surface |
+|---|---|---|
+| Text | const-string | Quoted literal only |
+| References and results | new-instance, move-object, move-result, move-result-object, return-object, return-void | Fixed destinations, receivers and types |
+| Fields | iget, iput, iget-object, iput-object | Fixed member identity and field type |
+| Calls | invoke-static, invoke-virtual, invoke-interface, invoke-direct | Fixed targets, register list and result sequence. Direct calls only initialize a new instance |
+| Dispatch | packed-switch, sparse-switch | Fixed table, keys and targets. Supported constants and operators inside branches can change |
+
+**Strings.** Hash characters inside quotes are preserved. Write quoted UTF-8 text using double quotes, escaped backslash or quote, common JSON control escapes or four-digit Unicode escapes. Raw control characters, NUL, unpaired surrogates and unsupported escape sequences are blocked. Existing valid spelling stays byte-identical unless changed. Older Counter workspaces containing a read-only title() must be reimported into a fresh directory. Save prior edits separately first. The compiler rejects stale maps.
+
+**Calls and objects.** Straight-line methods can have integer or exact object descriptors and return an integer, an object or void. The compiler checks register widths, exact receiver and argument types, constructor pairing, typed field access and result adjacency. The readable callResult represents the preceding invocation. New class hierarchies, assignability, range calls, wide arguments and inferred dispatch are outside this version. No target resolution across libraries or execution of calls occurs in the editor. Use the original class descriptor and member signature to disambiguate overloads.
+
+**Flow.** Integer paths can include loops, comparisons and a single trailing packed or sparse switch payload. Every case and the default fall-through are checked for defined registers. The default keyword next means the instruction immediately after the switch. Signed switch keys must be ordered. Unknown cases, mixed reference and branch flow, exception handlers and multiple tables fall back to raw Smali. The compiler keeps explicit jumps instead of inferring arbitrary source loops.
+
+**Files.** The separate [FileLabel example](../../fixtures/FileLabel/Label.smali) demonstrates an editable string passed into a File constructor and the existing getName call. No file operations are performed by parsing it. For source transport the following commands preserve ordinary file bytes, relative paths and empty directories.
+
+```sh
+python3 -m redexter.rsmali pack fixtures/FieldTrip --out runs/trip-source.zip
+python3 -m redexter.rsmali unpack runs/trip-source.zip --out runs/trip-source
+```
+
+The ZIP transport is limited to 10,000 entries and 64 MiB uncompressed. It rejects duplicate paths, traversal, links, encrypted entries and special files. Only stored and deflated entries are supported. This transports a source tree. Use the hosted Android workflow for APK packaging.
+
+## Independent evidence check
+
+```sh
+python3 -m scripts.field_trip fixtures/FieldTrip runs/trip-example
+python3 -m redexter.rsmali audit runs/trip-example --source fixtures/FieldTrip --plan runs/trip-example.json
+```
+
+Keep a trusted copy of the original tree and intended plan outside the bundle. The checker reconstructs the expected project, compares hashes, verifies change offsets and old tokens, reapplies the recorded bytes and compares the whole inventory including maps, views, preview pages, diff and report. Extra files in the bundle are rejected. Save additional results alongside it. The checker shares the compiler and rendering code. It can catch drift but cannot authenticate a replaced trusted input or independently prove compiler correctness. The hosted DEX comparison and emulator observations provide separate checks.
+
+The [Field Trip notes](FIELD_TRIP.md) explain the Android workflow and give the actual measured results.

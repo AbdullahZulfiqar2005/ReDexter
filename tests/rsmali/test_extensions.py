@@ -159,3 +159,70 @@ def test_unsafe_zip(tmp_path, name):
     with pytest.raises(Invalid):
         unpack(archive, tmp_path / "out")
     assert list(tmp_path.iterdir()) == [archive]
+
+
+def test_file_path_view():
+    data = (SOURCE.parent / "FileLabel/Label.smali").read_bytes()
+    doc = parse(data)
+    view = render(doc)
+    assert b"allocate java.io.File" in view and b"result.getName()" in view
+    assert compile_view(doc, view) == (data, [])
+    out, _ = compile_view(doc, view.replace(b"note.txt", b"map.txt"))
+    assert out == data.replace(b"note.txt", b"map.txt")
+    with pytest.raises(Invalid):
+        compile_view(doc, view.replace(b"getName()", b"other()"))
+
+
+def test_unsupported_reference_control_flow():
+    doc = method('const-string v0, "text"\nif-eqz p0, :end\n:end\nreturn-object v0', params="I")
+    assert doc.methods[0].reason
+    assert compile_view(doc, render(doc)) == (doc.source, [])
+
+
+def test_damaged_bundle_inventory(tmp_path):
+    dest = tmp_path / "trial"
+    prepare(SOURCE, dest)
+    (dest / "control/assets/note.txt").unlink()
+    with pytest.raises(Invalid, match="control"):
+        audit(dest, SOURCE, dest.with_suffix(".json"))
+
+
+def test_file_boundaries(tmp_path, monkeypatch):
+    from redexter.rsmali import archives
+    source = tmp_path / "files"
+    (source / "empty").mkdir(parents=True)
+    (source / "note").write_bytes(b"1234")
+    archive = tmp_path / "source.zip"
+    monkeypatch.setattr(archives, "MAX_SIZE", 4)
+    pack(source, archive)
+    unpack(archive, tmp_path / "restored")
+    assert (tmp_path / "restored/empty").is_dir()
+    monkeypatch.setattr(archives, "MAX_SIZE", 3)
+    with pytest.raises(Invalid, match="large"):
+        unpack(archive, tmp_path / "failed")
+    with pytest.raises(Invalid, match="large"):
+        pack(source, tmp_path / "failed.zip")
+    assert not (tmp_path / "failed").exists() and not (tmp_path / "failed.zip").exists()
+
+
+def test_duplicate_zip_entry(tmp_path):
+    path = tmp_path / "test.zip"
+    with ZipFile(path, "x") as z:
+        z.writestr("file", b"good")
+        with pytest.warns(UserWarning):
+            z.writestr("file", b"wrong")
+    with pytest.raises(Invalid):
+        unpack(path, tmp_path / "out")
+
+
+def test_editor_string_field(tmp_path):
+    from redexter.rsmali.editor import editor
+    from redexter.rsmali.tree import Tree, create_tree
+    path = tmp_path / "tree"
+    create_tree(SOURCE, path)
+    page = editor([Tree(path).select("smali/demo/Trip.smali")])
+    content = page.split('id="data">')[1].split('</script>')[0]
+    lines = json.loads(content)[0]["lines"]
+    fields = [part for row in lines for part in row["parts"]
+              if isinstance(part, dict) and not part["bits"] and not part["choices"]]
+    assert len(fields) == 1 and fields[0]["value"] == '"Trail #1: "'

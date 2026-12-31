@@ -1,3 +1,5 @@
+> Historical checkpoint before Android testing. See the [updated Field Trip report](FIELD_TRIP.md) for the subsequent emulator run and compiler changes.
+
 # Morning report · 31 December 2026
 
 **Seedhi baat** — ReDexter ab ek Smali file ko aasaan code mein dikha sakta hai. Aap allowed number ya operator badlein, to sirf wohi token original file ki copy mein badalta hai. Jis method ko tool samajh nahin sakta, usay read-only rakhta hai. Abhi APK bana kar phone par chalana baqi hai.

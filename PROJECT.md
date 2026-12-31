@@ -4,7 +4,7 @@
 
 **Seedha maqsad** — User Smali ki jagah aasaan code parhay, change kare aur dobara APK banaye. Jahan translation reliable nahi hai, original instructions mehfooz rahein aur editor wajah bataye. App ka chalna aur sahi result dena alag se test hoga.
 
-**Status on 31 December 2026** — The [offline RSmali prototype](docs/rsmali/README.md) supports individual files and partitioned directories, a restricted integer language and an offline browser plan editor. APK assembly and device behavior remain untested for this route. The existing Java pipeline remains separate. The working product target is **28 February 2027**. The dates below are estimates and the acceptance checks determine completion.
+**Status on 31 December 2026** — The [offline RSmali prototype](docs/rsmali/README.md) supports individual files and partitioned directories, 63 instruction forms and an offline browser plan editor. [Field Trip](docs/rsmali/FIELD_TRIP.md) passed assembly, signature checks and one Android emulator scenario. General APK coverage remains unknown. The existing Java pipeline remains separate. The working product target is **28 February 2027**. The dates below are estimates and the acceptance checks determine completion.
 
 | Start here | Purpose |
 |---|---|
@@ -284,5 +284,5 @@ The baseline at the pivot is 92 passing lightweight tests and four deliberately 
 | Field | Value |
 |---|---|
 | Last verified baseline | See [PROGRESS.md](PROGRESS.md) and the [morning report](docs/rsmali/MORNING.md). |
-| RSmali milestone | Single-file editor, exact diff, undo and static preview available. |
-| Next handoff | [Offline editor and verification tasks](TASKS.md). |
+| RSmali milestone | Partitioned source trees, checked edits, evidence audit and hosted Field Trip demonstration available. |
+| Next handoff | [Next independent Android fixture](TASKS.md). |

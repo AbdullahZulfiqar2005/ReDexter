@@ -1,0 +1,29 @@
+{
+  "variants": {
+    "original": {
+      "apk_sha256": "fe54069273c46b52054c489fe0bf1ebc6ece7c1962d008154628225e7bdcbaeb",
+      "dex_sha256": "04b5441a79cefca6d9483b6c32a13336a4a0c5d07c83c9bde1258f9d565234bf",
+      "text": "Trail #1: 7",
+      "screenshot_sha256": "560d7c1c289ff89e7261dc6bec34d302e9702c60f065576d2b03bd72dd1fa27c"
+    },
+    "control": {
+      "apk_sha256": "115e79b371300096987d12dfca6c117b0eb8fbcadb34e8d8c42228154fe65048",
+      "dex_sha256": "04b5441a79cefca6d9483b6c32a13336a4a0c5d07c83c9bde1258f9d565234bf",
+      "text": "Trail #1: 7",
+      "screenshot_sha256": "110ff37c108244e4e8f46c4991afcaa2fd858b2845354a01736c3b5edde6e361"
+    },
+    "edited": {
+      "apk_sha256": "7ce657e6d9c7d5c2a71af06987fc66e6da0495c15913b254d36f651ec2301ee6",
+      "dex_sha256": "046ecc1e2fcbc104d0e14e63077aea56ab5b10a0d8e8b144ec7370c804ca7864",
+      "text": "Ridge #2: 15",
+      "screenshot_sha256": "fec33e0845a4e91805cf92dccbb3a708f38be1dd02db1d7c9df1020bb28af975"
+    }
+  },
+  "text_replay": {
+    "status": "passed",
+    "files_checked": 15,
+    "token_edits": 3,
+    "evidence_sha256": "977cda1f037b0bfe775dac954e861581e128e72e0edd10e6f5d9f9aef2a2b450"
+  },
+  "run": 52930328226
+}

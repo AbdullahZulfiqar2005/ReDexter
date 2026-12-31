@@ -7,10 +7,14 @@
 - [x] Extend narrow arithmetic and branch encodings to 46 forms, including boundaries and rejected edits.
 - [x] Package the offline control and edited runs with a checked plan and evidence.
 - [x] Build a no-install offline editor for owned .rsm projects. Allow selecting a file, searching methods and changing only mapped fields. Keep the Python compiler authoritative. Test escaped untrusted content, invalid edits, undo and reproducibility. Do not start a network service.
-- [ ] Add a separate owned string-return fixture and strict escaped string support with conservative fallback. Test comments inside strings, exact no-op bytes, unsupported escapes, unicode and invalid changes. Keep prior workspace compatibility explicit.
+- [x] Add a separate owned string-return fixture and strict escaped string support with conservative fallback. Test comments inside strings, exact no-op bytes, unsupported escapes, unicode and invalid changes. Keep prior workspace compatibility explicit.
 - [x] Add independent bounded execution checks for owned integer fixtures with branches, loops, overflow, signed comparisons, a step cap and a deliberately wrong change. Label these Python checks separately from Android observations.
-- [ ] Add an independent evidence checker. Recompute bundle inventories, plan hashes and diffs on disk, reject missing or extra files and distinguish expected edited behavior from accidental drift. Test tampering and truncated evidence with offline fixtures.
-- [ ] Prepare a reproducible cloud-only Android verification job for the owned Counter fixture, with separate control, no-op and edited outputs. Test only command construction, preconditions and evidence handling locally. Keep real compilation, downloads, signing and execution off this laptop. Mark unrun stages explicitly. Follow PROJECT.md for subsequent phases.
+- [x] Add an independent evidence checker. Recompute bundle inventories, plan hashes and diffs on disk, reject missing or extra files and distinguish expected edited behavior from accidental drift. Test tampering and truncated evidence with offline fixtures.
+- [x] Run a hosted Android round trip on the owned Field Trip fixture. This replaces the proposed Counter packaging demonstration and exercises all three APK variants. Counter remains an offline regression fixture.
+- [x] Preserve downloadable source archives and ship the visual walkthrough and independent artifact checks.
+- [ ] Predefine a second owned Android fixture and a blinded scenario, including a resource and a stateful interaction. Build it from source on hosted infrastructure. Keep local verification lightweight.
+- [ ] Compare manifest/resource recovery against a packaging-only baseline. Preserve independent outcomes for decode, assembly, installation and runtime.
+- [ ] Add mixed reference control flow only after register type joins and incompatible paths have negative tests.
 
 ## Antigravity handoff
 
