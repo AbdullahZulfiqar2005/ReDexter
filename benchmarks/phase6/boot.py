@@ -46,7 +46,8 @@ def boot():
         raise RuntimeError("Use a fresh private VM")
     SDK.mkdir(exist_ok=True)
     with ThreadPoolExecutor(3) as pool:
-        list(pool.map(install, ["emulator", "platform-tools", IMAGE.replace("/", ";")]))
+        list(pool.map(install, ["emulator", "platform-tools", IMAGE.replace("/", ";"),
+                                "platforms;android-30", "build-tools;35.0.0"]))
     avd = HOME / "trial.avd"
     avd.mkdir(parents=True)
     (HOME / "trial.ini").write_text(f"path={avd}\ntarget=android-30\n")

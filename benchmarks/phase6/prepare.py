@@ -1,9 +1,12 @@
 """Verify archived APKs locally and prepare an allowlisted private transfer."""
 import hashlib
+import io
+
 import json
 from pathlib import Path
 import zipfile
 
+from benchmarks.colab.inputs import inspect_zip
 from scripts.check_phase2 import check
 from scripts.phase3 import ROOT
 from scripts import phase3, phase5
@@ -30,6 +33,7 @@ def cases():
 
 def prepare(dest):
     rows = cases()
+    payloads = json.loads((ROOT / "benchmarks/phase6/payloads.json").read_bytes())
     with zipfile.ZipFile(dest, "x") as out:
         for phase, module in [(3, phase3), (5, phase5)]:
             archive = ROOT / f"runs/phase{phase}/private.zip"
@@ -45,6 +49,9 @@ def prepare(dest):
                     data = bundle.read(name)
                     if hashlib.sha256(data).hexdigest() != row["sha256"]:
                         raise ValueError(name)
+                    content = json.dumps(inspect_zip(io.BytesIO(data)), sort_keys=True).encode()
+                    if hashlib.sha256(content).hexdigest() != payloads[name[:-4]]:
+                        raise ValueError("payload drift")
                     out.writestr(name, data)
         out.writestr("cases.json", json.dumps(rows))
 
@@ -54,3 +61,6 @@ if __name__ == "__main__":
     dest.parent.mkdir(exist_ok=True, parents=True)
     prepare(dest)
     print(dest)
+    with zipfile.ZipFile(dest.with_name("trial.zip"), "x") as archive:
+        for name in ("boot.py", "run.py", "Observer.java", "AndroidManifest.xml", "build.sh", "launch.py"):
+            archive.write(ROOT / "benchmarks/phase6" / name, "trial/" + name)

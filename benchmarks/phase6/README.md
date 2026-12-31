@@ -12,3 +12,21 @@ Run on a disposable Android 11 AOSP emulator with English locale, clean installs
 | Page | Type abc, choose Clear, verify empty versus Draft. Append z and check z versus Draftz. |
 | Signboard | Long press. Check OK or Apply plus Cancel, save a fixed test label, restart, reopen editor and verify persisted text. |
 | Timer | Long press, observe Begin inspection!, release, observe Go! or Solve!, check advancing time, tap and check stopped time. |
+
+## Private reproduction
+
+Run `python3 -m benchmarks.phase6.prepare` locally with the original Phase 3 and 5 receipts in their ignored directories and fresh output names. The packager checks both bundle digests, every selected APK, the resource and DEX inventory, and produces `runs/phase6/cases.zip` and `runs/phase6/trial.zip`. Use a fresh private Colab CPU VM with no Drive, accounts or credentials. Upload those two files to /content. Execute this cell once on a runtime authorized to use the Android SDK.
+
+```python
+import subprocess, sys, zipfile
+with zipfile.ZipFile("/content/trial.zip") as bundle:
+    bundle.extractall("/content")
+job = subprocess.Popen([sys.executable, "-u", "/content/trial/launch.py"],
+                       stdout=open("/content/trial.log", "xb"),
+                       stderr=subprocess.STDOUT, start_new_session=True)
+print(job.pid)
+```
+
+The emulator uses an Android 11 AOSP image and an isolated AVD named trial. The build runs on Colab only. The observer has no app network permission. It uses Android test instrumentation and accessibility nodes. The runner disables guest connectivity, installs the test observer, then installs, observes and uninstalls each application. A failed uninstall stops the batch. No application signing key is needed.
+
+Keep the VM until the private `/content/attempt1/evidence.json` and its separately computed SHA-256 have been saved. Checkpoints are written atomically. Use [Phase 7](../phase7/README.md) for replay. Release the VM after recovery. The launcher uses stable Android packages available at execution time. Record the installed versions when comparing different runs.
