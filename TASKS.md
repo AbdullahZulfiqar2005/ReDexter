@@ -12,8 +12,10 @@
 - [x] Add an independent evidence checker. Recompute bundle inventories, plan hashes and diffs on disk, reject missing or extra files and distinguish expected edited behavior from accidental drift. Test tampering and truncated evidence with offline fixtures.
 - [x] Run a hosted Android round trip on the owned Field Trip fixture. This replaces the proposed Counter packaging demonstration and exercises all three APK variants. Counter remains an offline regression fixture.
 - [x] Preserve downloadable source archives and ship the visual walkthrough and independent artifact checks.
-- [ ] Predefine a second owned Android fixture and a blinded scenario, including a resource and a stateful interaction. Build it from source on hosted infrastructure. Keep local verification lightweight.
-- [ ] Compare manifest/resource recovery against a packaging-only baseline. Preserve independent outcomes for decode, assembly, installation and runtime.
+- [x] Freeze a second owned Java fixture with a precommitted UI oracle, resource and stateful interaction. The adapter receives only the edit request, not expected totals.
+- [x] Compare compiled manifest and resource preservation against a packaging-only baseline. Capture assembly, installation, UI behavior and separate DEX replay evidence.
+- [ ] Freeze a broader set of unrelated authorized apps before tuning the compiler. Include 64-bit, branch, string and resource cases with independent success criteria. Pin a single assembler worker and report hashes separately from behavior.
+- [ ] Evaluate 64-bit register pairs and wide constants on new micro-fixtures. Keep River Ferry v1 frozen and register a separate compiler version for any retest.
 - [ ] Add mixed reference control flow only after register type joins and incompatible paths have negative tests.
 
 ## Antigravity handoff

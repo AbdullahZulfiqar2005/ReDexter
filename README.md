@@ -1,5 +1,7 @@
 # ReDexter
 
+**[River Ferry benchmark](benchmarks/RESULTS.md)** — The frozen compiler preserved all nine methods on no-op export. One method was readable. The ticket edit passed two taps and a restart. A 64-bit fee edit was blocked. The deliberately wrong price launched and failed the behavior check as expected. See the [benchmark guide](benchmarks/README.md) for reproduction and DEX comparison limits.
+
 ReDexter is an Android research project for understanding and editing applications you own or have permission to analyze.
 
 **Current implementation** — A Python pipeline reconstructs Java projects from Android packages using JADX, Apktool, compiler feedback and optional model assistance. It records build evidence and includes a separate emulator comparison tool.

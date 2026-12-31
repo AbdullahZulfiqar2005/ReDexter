@@ -1,8 +1,14 @@
 # RSmali checkpoint · 31 December 2026
 
+**[River Ferry benchmark](benchmarks/RESULTS.md)** — The frozen compiler preserved all nine methods on no-op export. One method was readable. The ticket edit passed two taps and a restart. A 64-bit fee edit was blocked. The deliberately wrong price launched and failed the behavior check as expected. See the [benchmark guide](benchmarks/README.md) for reproduction and DEX comparison limits.
+
 The user extended the original assignment. Continue with the first unchecked task in TASKS.md. Preserve completed milestones. Check Git status before editing.
 
-## Current result
+## Latest benchmark checkpoint
+
+Hosted Android run 52939376866 and diagnostic replay 52939972452 are verified. The first benchmark is a separate owned Java fixture with a precommitted oracle. Local results are stored in benchmarks/river-ferry-results.json. The replay reproduced both DEX byte layouts without editor involvement. The regression suite now passes 314 lightweight tests with four exclusions.
+
+## Previous Field Trip result
 
 The [Field Trip Android report](docs/rsmali/FIELD_TRIP.md) and [offline HTML](docs/rsmali/field-trip.html) supersede the earlier text-only checkpoint. Hosted run 52930328226 at 62d04a7 assembled, signed, disassembled and launched three APKs. The unedited DEX was byte-identical. Android showed Trail #1: 7 for both controls and Ridge #2: 15 after three edits. Local checks replayed the edits and audited 15 downloaded-source experiment files. The broader test suite passed 303 lightweight checks with four Java-related exclusions. No general APK success rate has been measured.
 
