@@ -26,10 +26,7 @@ public static fn reset() -> i32 {
     return temp1
 }
 
-raw smali { // read-only · unsupported signature or modifiers
-    | .method public static title()Ljava/lang/String;
-    |     .locals 1
-    |     const-string v0, "Counter #1"
-    |     return-object v0
-    | .end method
+public static fn title() -> String {
+    result = "Counter #1"
+    return result
 }

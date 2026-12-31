@@ -28,7 +28,7 @@ def test_golden_and_map():
     assert render(doc) == VIEW
     assert compile_view(doc, VIEW) == (COUNTER, [])
     report = coverage(doc)
-    assert (report["methods"], report["readable"], report["recognized_instructions"]) == (5, 4, 12)
+    assert (report["methods"], report["readable"], report["recognized_instructions"]) == (5, 5, 14)
     data = mapping(doc)
     line = next(line for line in data["lines"] if line["line"] == 4)
     assert line["method"] == "Ldemo/Counter;->next(I)I"
@@ -66,7 +66,7 @@ def test_bytes_and_signed_changes():
 @pytest.mark.parametrize("old,new", [
     (b"+ 1", b"+ 128"), (b"+ 1", b"+ -129"), (b"+ 1", b"- 1"),
     (b"+ 1", b"+ 01"), (b"count", b"p0"), (b"i32", b"i64"),
-    (b"reverse", b"done"), (b"Counter #1", b"Counter #2"),
+    (b"reverse", b"done"), (b"Counter #1", b'missing"quote'),
     (b"a + b", b"a / b"), (b"a + b", b"b + a"), (b"temp1", b"result"),
     (b"return result", b"return result;;"), (b"return result", b"return result\n"),
 ])

@@ -49,7 +49,7 @@ def test_roundtrip_plan(tmp_path):
 def test_unsafe_text_and_invalid_view(tmp_path):
     sample = tmp_path / "Input.smali"
     payload = b"</script><script>alert(1)</script>"
-    sample.write_bytes((FIX / "Counter.smali").read_bytes().replace(b"Counter #1", payload))
+    sample.write_bytes((FIX / "Counter.smali").read_bytes().replace(b"Counter #1", payload).replace(b"const-string ", b"unknown-string "))
     work = tmp_path / "work"
     page = tmp_path / "offline.html"
     assert main(["open", str(sample), "--out", str(work)]) == 0

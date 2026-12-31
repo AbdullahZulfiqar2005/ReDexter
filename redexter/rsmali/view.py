@@ -3,6 +3,9 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 
+import re
+from . import references as ref
+from .switches import SWITCHES
 from .model import Document, Instruction, Method, Span, digest
 from .opcodes import (BINARY, CONDITIONS, CONSTANTS, JUMPS, LARGE, LITERALS,
                       MOVES, TWO_ADDR, UNARY)
@@ -41,7 +44,14 @@ def _statement(method: Method, ins: Instruction, names: dict[str, str]) -> Row:
 
     if op == "label":
         return Row(method.identity, span, ("    " + args[0][1:] + ":",))
-    if op in JUMPS:
+    if op in SWITCHES:
+        cases = ", ".join(f"{k} -> {v[1:]}" for k, v in zip(args[1::2], args[2::2]))
+        parts = ("switch " + names[args[0]] + " { " + cases + ", default -> next }",)
+    elif op == "const-string":
+        parts = (names[args[0]] + " = ", Field(args[1], ins.operands[1]))
+    elif op in ref.PATTERNS:
+        parts = (ref.display(ins, names),)
+    elif op in JUMPS:
         parts = ("goto " + args[0][1:],)
     elif op == "return":
         parts = ("return " + names[args[0]],)
@@ -85,8 +95,11 @@ def rows(doc: Document):
                 start = span.end
         else:
             name = key.split("->", 1)[1].split("(")[0]
-            params = ", ".join(v + ": i32" for k, v in m.aliases if k.startswith("p"))
-            header = " ".join((*m.flags, "fn", name)) + f"({params}) -> i32 {{"
+            sig = ref.SIG.fullmatch(key.split("->", 1)[1])
+            types = re.findall(ref.TYPE, sig[2])
+            values = [v for k, v in m.aliases if k.startswith("p") and v != "this"]
+            params = ", ".join(v + ": " + ref.typename(t) for v, t in zip(values, types, strict=True))
+            header = " ".join((*m.flags, "fn", name)) + f"({params}) -> {ref.typename(sig[3])} {{"
             yield Row(key, m.span, (header,))
             names = dict(m.aliases)
             for ins in m.code:

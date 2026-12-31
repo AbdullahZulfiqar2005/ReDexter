@@ -6,6 +6,8 @@ import re
 
 from .model import Document, Instruction, Invalid, Method, Span
 
+from . import references as ref
+from .switches import SWITCHES, extract
 from .opcodes import FORMS, JUMPS, SHAPES
 
 LABEL = r":[A-Za-z_][A-Za-z0-9_$]*"
@@ -25,6 +27,8 @@ def _instruction(line: str, start: int, row: int, registers: dict[str, int]) -> 
     if re.fullmatch(LABEL, line):
         return Instruction("label", (line,), span, (span,))
     op = line.split()[0]
+    if op in ref.PATTERNS:
+        return ref.instruction(line, start, row)
     if op not in SHAPES:
         raise Invalid(f"unsupported {op}")
     form = FORMS[op]
@@ -56,7 +60,7 @@ def _verify(code: list[Instruction], params: set[str]) -> None:
     pc = 0
     for ins in code:
         offsets.append(pc)
-        pc += 0 if ins.op == "label" else FORMS[ins.op].width
+        pc += 0 if ins.op == "label" else 3 if ins.op in SWITCHES else FORMS[ins.op].width
     defined = {0: params}
     work = deque([0])
     while work:
@@ -68,6 +72,11 @@ def _verify(code: list[Instruction], params: set[str]) -> None:
         edges = [] if op == "return" or op in JUMPS else [i + 1]
         form = FORMS.get(op)
         write = bool(form and form.writes)
+        if op in SWITCHES:
+            for target in args[2::2]:
+                if target not in labels:
+                    raise Invalid("missing switch case")
+                edges.append(labels[target])
         if form and form.branch_bits:
             if args[-1] not in labels:
                 raise Invalid(f"missing label {args[-1]}")
@@ -93,7 +102,7 @@ def _verify(code: list[Instruction], params: set[str]) -> None:
 
 def _method(identity, span, flags, body):
     signature = identity.split("->", 1)[1]
-    sig = re.fullmatch(r"[A-Za-z_][A-Za-z0-9_$]*\((I*)\)I", signature)
+    sig = ref.SIG.fullmatch(signature)
     if not sig or any(f not in {"public", "private", "protected", "static", "final"} for f in flags):
         raise Invalid("unsupported signature or modifiers")
     if not body:
@@ -101,7 +110,8 @@ def _method(identity, span, flags, body):
     frame = re.fullmatch(r"\.(locals|registers)\s+(0|[1-9][0-9]{0,2})", body[0][0])
     if not frame:
         raise Invalid("unsupported frame")
-    argc = len(sig[1])
+    descriptors = re.findall(ref.TYPE, sig[2])
+    argc = len(descriptors)
     receiver = int("static" not in flags)
     nlocals = int(frame[2]) - ((argc + receiver) if frame[1] == "registers" else 0)
     if nlocals < 0 or argc + receiver > 255 or nlocals + argc + receiver > 256:
@@ -109,20 +119,40 @@ def _method(identity, span, flags, body):
     names = {f"v{i}": "result" if i == 0 else f"temp{i}" for i in range(nlocals)}
     regs = {reg: i for i, reg in enumerate(names)}
     params = set()
+    types = {}
+    if receiver:
+        regs["p0"] = nlocals
+        types["p0"] = identity.split("->")[0]
     for i in range(argc):
         reg = f"p{i+receiver}"
         names[reg] = "count" if argc == 1 else chr(97+i) if i < 26 else f"arg{i}"
         regs[reg] = nlocals + i + receiver
         params.add(reg)
+        types[reg] = descriptors[i]
+        if descriptors[i] != "I":
+            names[reg] = f"arg{i}"
     code = []
-    for line, start, row in body[1:]:
+    body, switch = extract(body[1:])
+    for line, start, row in body:
+        if switch and switch.span.line == row:
+            if switch.args[0] not in regs:
+                raise Invalid("invalid switch register")
+            code.append(switch)
+            continue
         if re.fullmatch(r"\.line\s+[0-9]+", line):
             continue
         try:
             code.append(_instruction(line, start, row, regs))
         except Invalid as exc:
             raise Invalid(f"line {row} {exc}") from exc
-    _verify(code, params)
+    if sig[3] != "I" or "L" in sig[2] or any(ins.op in ref.PATTERNS for ins in code):
+        ref.verify(code, regs, types, sig[3])
+        if receiver:
+            names["p0"] = "this"
+    else:
+        if receiver and any("p0" in ins.args for ins in code):
+            raise Invalid("receiver is not an integer")
+        _verify(code, params)
     return Method(identity, span, tuple(code), flags, tuple(names.items()))
 
 
@@ -142,9 +172,7 @@ def parse(source: bytes) -> Document:
     for row, raw in enumerate(source.splitlines(keepends=True), 1):
         start = offset
         offset += len(raw)
-        # Only ASCII instruction shapes with numeric operands can be editable.
-        # Opaque methods always retain their full bytes, including quoted '#'.
-        clean = raw.split(b"#", 1)[0].strip(b" \t\r\n")
+        clean = ref.clean_line(raw)
         if not clean:
             continue
         line = clean.decode("utf-8")

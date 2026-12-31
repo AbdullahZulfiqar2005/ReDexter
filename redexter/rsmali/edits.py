@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from .references import check_string, QUOTED
 from .model import Document, Invalid, Span
 from .parser import parse, signed
 from .view import Row, render, rows
@@ -25,6 +26,9 @@ def _patches(row: Row, line: str, source: bytes):
             pattern += re.escape(part)
         else:
             fields.append(part)
+            if not part.bits and not part.choices:
+                pattern += "(" + QUOTED + ")"
+                continue
             pattern += r"(-?(?:0|[1-9][0-9]{0,9}))" if part.bits else r"([+*^&|<>=!~-]{1,2})"
     match = re.fullmatch(pattern, line)
     if not match:
@@ -38,6 +42,8 @@ def _patches(row: Row, line: str, source: bytes):
                 raise Invalid("use canonical decimal")
             original = source[field.span.start:field.span.end]
             result = hex(value) if b"0x" in original else token
+        elif not field.choices:
+            result = check_string(token)
         else:
             choices = dict(field.choices)
             if token not in choices:

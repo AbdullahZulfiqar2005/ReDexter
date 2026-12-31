@@ -14,6 +14,10 @@ from .observations import observe
 from .parser import parse, SHAPES
 from .preview import comparison
 from .project import Project, create, _file
+from .references import PATTERNS
+from .switches import SWITCHES
+
+SUPPORTED = set(SHAPES) | set(PATTERNS) | SWITCHES
 from .tree import Tree, create_tree, inventory
 from .view import render
 
@@ -23,8 +27,8 @@ def coverage(doc):
     return {"methods": len(doc.methods), "readable": sum(not m.reason for m in doc.methods),
             "blocked": {m.identity: m.reason for m in doc.methods if m.reason},
             "recognized_instructions": sum(counts.values()),
-            "forms_seen": len(counts), "forms_supported": len(SHAPES),
-            "occurrences_in_readable_methods": {op: counts[op] for op in sorted(SHAPES)}}
+            "forms_seen": len(counts), "forms_supported": len(SUPPORTED),
+            "occurrences_in_readable_methods": {op: counts[op] for op in sorted(SUPPORTED)}}
 
 
 def _diff(doc, result, name):

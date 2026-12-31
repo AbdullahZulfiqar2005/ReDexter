@@ -92,6 +92,13 @@ function node(tag, text) {
   return n;
 }
 function valid(field) {
+  if (!field.bits && !field.choices.length) {
+    try {
+      const text = JSON.parse(field.value);
+      return typeof text === "string" && field.value.trim() === field.value &&
+        !field.value.includes("\\/") && !/[\0\uD800-\uDFFF]/u.test(text);
+    } catch { return false; }
+  }
   if (!field.bits) return field.choices.includes(field.value);
   const bound = 2 ** (field.bits-1);
   return /^(0|-?[1-9][0-9]{0,9})$/.test(field.value)
@@ -102,7 +109,7 @@ function collect() {
   for (const file of files) for (const row of file.lines) {
     const after = row.parts.map(p => typeof p === "string" ? p : p.value).join("");
     const bad = row.parts.find(p => typeof p !== "string" && !valid(p));
-    if (bad) errors.push(file.file+" line "+row.line+" requires a signed "+bad.bits+"-bit integer.");
+    if (bad) errors.push(file.file+" line "+row.line+(bad.bits ? " requires a signed "+bad.bits+"-bit integer." : " requires a quoted string."));
     if (visible.has(row)) visible.get(row).className = bad ? "invalid" : after !== row.before ? "changed" : "";
     if (after !== row.before) edits.push({file:file.file, source_sha256:file.source_sha256,
       method:row.method, line:row.line, before:row.before, after});
@@ -128,10 +135,13 @@ function display() {
     visible.set(row, tr);
     for (const p of row.parts) {
       if (typeof p === "string") { code.append(p); continue; }
-      const control = node(p.bits ? "input" : "select");
+      const control = node(p.choices.length ? "select" : "input");
       if (p.bits) {
         const max = 2 ** (p.bits-1);
         control.title = "Integer from "+(-max)+" to "+(max-1);
+      } else if (!p.choices.length) {
+        control.title = "Double-quoted string";
+        control.style.width = "25em";
       } else for (const value of p.choices) control.append(new Option(value,value));
       control.value = p.value;
       control.setAttribute("aria-label",row.method+" line "+row.line+(p.bits?" integer":" operator"));
