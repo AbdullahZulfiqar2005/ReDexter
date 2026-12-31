@@ -1,0 +1,15 @@
+{
+  "compiler": "51e03d54d3175527764cad02d96497388039c811",
+  "owner": "Lbench/fare/FareActivity;",
+  "package": "bench.fare",
+  "activity": ".FareActivity",
+  "title": "River Ferry",
+  "button": "Add passenger",
+  "actions": ["launch", "tap", "tap", "restart"],
+  "baseline": [2, 5, 8, 8],
+  "edits": {
+    "ticket": {"method": "ticket()I", "from": 3, "to": 5, "expected": [2, 7, 12, 12]},
+    "fee": {"method": "dockFee()J", "from": 2, "to": 4, "expected": [4, 7, 10, 10]}
+  },
+  "negative": {"method": "ticket()I", "from": 3, "to": 4, "expected": [2, 7, 12, 12], "actual_control": [2, 6, 10, 10]}
+}

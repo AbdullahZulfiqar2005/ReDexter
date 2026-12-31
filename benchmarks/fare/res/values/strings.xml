@@ -1,0 +1,5 @@
+<resources>
+    <string name="title">River Ferry</string>
+    <string name="add">Add passenger</string>
+    <string name="fare">Total %1$d credits</string>
+</resources>
