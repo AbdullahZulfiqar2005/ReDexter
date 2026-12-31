@@ -163,10 +163,18 @@ def test_hosted_summary_is_complete():
     assert set(result["strict_matching_behavior"]) == set(STEPS) - {"timer"}
 
 
-def test_software_network_checks(monkeypatch):
+@pytest.mark.parametrize("route, clears", [
+    ("ip route show table all", False),
+    ("ip -6 route show table all", False),
+    ("ip route show table all", True),
+])
+def test_software_network_checks(monkeypatch, route, clears):
     from benchmarks.phase6 import run
     monkeypatch.setattr(run, "LITE", True)
     monkeypatch.setattr(run, "AVD", "lite")
+    waits = []
+    monkeypatch.setattr(run.time, "sleep", waits.append)
+
     def probe(*args, **kwargs):
         if "sys.boot_completed" in args:
             return "1"
@@ -174,10 +182,17 @@ def test_software_network_checks(monkeypatch):
             return "lite\nOK"
         if "gsm" in args:
             return "OK"
-        if "ip route show table all" in args:
+        if route in args and not (clears and waits):
             return "default via 10.0.2.2 dev test"
-        assert args[0] != "install"
+        if args[0] == "install":
+            assert clears and waits == [10]
+            return "Success"
+        if "getprop ro.build.fingerprint" in args:
+            return "test-device"
         return ""
     monkeypatch.setattr(run, "adb", probe)
-    with pytest.raises(RuntimeError, match="network route"):
-        run.setup()
+    if clears:
+        assert run.setup() == "test-device"
+    else:
+        with pytest.raises(RuntimeError, match="network route"):
+            run.setup()

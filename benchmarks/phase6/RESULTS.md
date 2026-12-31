@@ -25,4 +25,6 @@ Clean Timer failed strict comparison on its direct, no-op and edited assemblies 
 
 ## Private exact-APK attempts
 
-The private Colab trial uses the original saved APK hashes. Its Android 11 software emulator restarted during boot. That VM expired before any observations were recovered. Android 8.1 booted in a fresh VM, but the first setup attempt stopped on a rejected airplane-mode broadcast before installing the apps. The next trial uses the emulator's mobile-data control, disables Wi-Fi and data, and checks for active default routes.
+The private Colab trial uses the original saved APK hashes. Its Android 11 software emulator restarted during boot. That VM expired before any observations were recovered. Android 8.1 booted in a fresh VM, but the first setup attempt stopped on a rejected airplane-mode broadcast before installing the apps. The second attempt disabled data and Wi-Fi but detected a remaining default route. The third added a bounded wait for routes to disappear. The guest shell reported `Killed` during settings setup, before reaching that check. The cause is unconfirmed.
+
+All three Android 8.1 checkpoint digests matched the separately recorded hashes. Phase 7 replay returned `setup`, zero recorded cases and 31 unrun cases for each. These are infrastructure failures. No private APK received a behavioral score. The VM was released. The next exact-file comparison needs a private accelerated emulator with access to the saved APKs. Keep the public workflow restricted to public inputs.

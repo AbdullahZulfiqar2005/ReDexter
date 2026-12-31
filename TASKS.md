@@ -6,7 +6,7 @@
 
 - [x] Implement Android UI actions for all six scenarios and independently score the observations. Detect the wrong-but-buildable string control on the external Heading Calculator fixture.
 - [x] Run the separately signed public comparison on Android 11 and verify all 31 payload inventories, six behavioral outcomes and the wrong control. Keep the original Phase 3 and 5 denominators.
-- [ ] Complete the separate private run of the exact saved APKs, including the deliberately wrong Heading Calculator artifact. Retain incomplete checkpoints and setup failures.
+- [ ] Use a private accelerated emulator to complete the separate run of the exact saved APKs, including the deliberately wrong Heading Calculator artifact. Retain incomplete checkpoints and setup failures.
 - [ ] Add a separate owned wrong-string fixture if a fully redistributable Android negative control is needed. The current device negative uses the open-source Heading Calculator.
 
 ## Next research milestone · generalization

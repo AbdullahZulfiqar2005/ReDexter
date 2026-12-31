@@ -10,6 +10,8 @@ The primary question is how often a predefined change can be expressed, exported
 
 The [hosted comparison](../../benchmarks/phase6/RESULTS.md) exercised six known app tasks on fresh emulators. All 24 app controls and six intended edits met their UI expectations. The wrong formatter displayed x0 and failed the positive expectation. Of 31 cases, all matched the archived DEX and non-signature ZIP inventories. Re-signing limits inference about exact previously built APKs and signature-dependent behavior.
 
+Private software emulation stopped before testing the archived APKs. Three recovered setup checkpoints each contained zero observations. Exclude these attempts from app-level success and failure counts.
+
 The [Phase 7 checker](../../benchmarks/phase7/README.md) scored 92 UI observations independently of the driver. Workers retained no public raw UI data. Published summaries support aggregate checks, not third-party reanalysis of raw screens. Clean Timer passed its targeted UI check despite failing strict re-disassembly. This motivates measuring preservation and task behavior separately. No earlier first-pass failure is recoded as a success. Future generalization work must predeclare a separate cohort, scoring rules and the allowed human review budget.
 
 ## 31 December 2026 · Reviewed edits after discovery

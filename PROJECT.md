@@ -175,7 +175,7 @@ Do not set a universal 90% claim from a small development set. A file copied unc
 python3 -m pytest -q -k 'not multi_tool_agent_reads and not correct_repair and not compile_clean_change and not stage_3b'
 ~~~
 
-The current checkpoint has 442 passing lightweight tests and four deliberate exclusions. The original Java baseline had 92 passing tests. Confirm future tests do not start Android, Java, external model or network processes before including them in this local command.
+The current checkpoint has 444 passing lightweight tests and four deliberate exclusions. The original Java baseline had 92 passing tests. Confirm future tests do not start Android, Java, external model or network processes before including them in this local command.
 
 ### Current checkpoint
 

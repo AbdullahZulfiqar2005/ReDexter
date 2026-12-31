@@ -54,8 +54,15 @@ def setup():
     adb("shell", " && ".join(settings), timeout=300)
     if LITE:
         # Android 8 does not allow an ordinary shell to broadcast AIRPLANE_MODE.
-        routes = adb("shell", "ip route show table all") + "\n" + adb("shell", "ip -6 route show table all")
-        if any(line.startswith("default ") for line in routes.splitlines()):
+        # Android tears down its network routes asynchronously.
+        for attempt in range(7):
+            routes = adb("shell", "ip route show table all") + "\n" + adb("shell", "ip -6 route show table all")
+            defaults = [line for line in routes.splitlines() if line.strip().startswith("default ")]
+            if not defaults:
+                break
+            print("Waiting for offline guest", defaults, flush=True)
+            time.sleep(10)
+        else:
             raise RuntimeError("guest still has a default network route")
     elif adb("shell", "settings get global airplane_mode_on") != "1":
         raise RuntimeError("airplane mode not confirmed")

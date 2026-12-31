@@ -6,9 +6,9 @@
 
 Authorized public-input run 52990646251 at 7fc1245 observed 31 Android 11 cases and 92 UI snapshots. All six edits and their controls passed the registered scenarios. The wrong Heading Calculator control was correctly distinguished. All 31 payload inventories matched the archived DEX and non-signature contents. The rebuilds were freshly signed. Five apps also passed strict comparison. Clean Timer's strict failure remains.
 
-A separate private CPU trial targets the exact saved artifacts. Keep those results and the earlier failed setup attempts separate from the hardware-accelerated run.
+The private software emulators stopped during boot or setup. Replay verified all three recovered Android 8.1 checkpoints with 0 of 31 cases run in each. Exact-file behavior remains unmeasured. The Colab VM was released.
 
-The Python demo passed. The focused RSmali and fare suite passed 297 tests. The lightweight suite passed 442 with four deliberate exclusions. Re-aggregating the six job logs reproduced the published JSON byte for byte.
+The Python demo passed. The focused RSmali and fare suite passed 297 tests. The lightweight suite passed 444 with four deliberate exclusions. Re-aggregating the six job logs reproduced the published JSON byte for byte.
 
 ## Phase 5 · Reviewed call arguments
 
