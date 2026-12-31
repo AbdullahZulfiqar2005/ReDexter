@@ -1,0 +1,3 @@
+# Phase 7 · Independent replay of device observations
+
+Design the verifier before scoring. Bind each trial to the expected phase, package, variant and APK hash. Preserve the original ordered UI snapshots privately. Recompute expectations from observed widget text and identity independently of the Android driver. Treat absent screens and setup failures as unverified. Require all four controls and the edited case to pass before awarding app-level success. Report Android behavior separately from strict assembly. Require the wrong control to satisfy its own observation and fail the positive check. Reject missing, reordered, duplicated, altered or foreign records. Use synthetic corruptions to test these rules. Never count synthetic data as device observations.
