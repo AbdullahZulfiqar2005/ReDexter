@@ -8,6 +8,7 @@ import sys
 
 from .archives import pack, unpack
 from .audit import audit
+from .discovery import discover, reviewed_plan
 from .edits import compile_view
 from .editor import editor
 from .experiment import run_experiment
@@ -125,6 +126,13 @@ def run(args):
     action = args.action
     path = args.path
     try:
+        if action in ("discover", "plan-string"):
+            if action == "discover":
+                data = discover(path, args.literal, args.method, args.partition, args.limit)
+            else:
+                data = reviewed_plan(path, args.literal, args.reviewed, args.to, args.method, args.partition)
+            print(json.dumps(data, indent=2))
+            return 0
         if action == "audit":
             print(json.dumps(audit(path, args.source, args.plan), indent=2))
             return 0
@@ -167,6 +175,19 @@ def run(args):
 
 def configure(parser):
     sub = parser.add_subparsers(dest="action", required=True)
+    for action, help_text in (("discover", "Find literal locations without editing"),
+                              ("plan-string", "Print a plan for a reviewed location")):
+        cmd = sub.add_parser(action, help=help_text)
+        cmd.add_argument("path", type=Path, metavar="SOURCE_DIRECTORY")
+        cmd.add_argument("--literal", required=True, help="decoded string value")
+        cmd.add_argument("--method", help="original owner and full descriptor for ranking")
+        cmd.add_argument("--partition", help="preferred Smali directory for ranking")
+        if action == "discover":
+            cmd.add_argument("--limit", type=int, default=50)
+        else:
+            cmd.add_argument("--reviewed", required=True, help="full reviewed candidate ID")
+            cmd.add_argument("--to", required=True)
+        cmd.set_defaults(func=run)
     checker = sub.add_parser("audit", help="Recheck a bundle against independent inputs")
     checker.add_argument("path", type=Path, metavar="EXPERIMENT")
     checker.add_argument("--source", type=Path, required=True)
