@@ -6,6 +6,8 @@ import json
 from pathlib import Path
 import sys
 
+from .archives import pack, unpack
+from .audit import audit
 from .edits import compile_view
 from .editor import editor
 from .experiment import run_experiment
@@ -17,9 +19,10 @@ from .project import Project, create, _file
 from .references import PATTERNS
 from .switches import SWITCHES
 
-SUPPORTED = set(SHAPES) | set(PATTERNS) | SWITCHES
 from .tree import Tree, create_tree, inventory
 from .view import render
+
+SUPPORTED = set(SHAPES) | set(PATTERNS) | SWITCHES
 
 
 def coverage(doc):
@@ -119,6 +122,13 @@ def run(args):
     action = args.action
     path = args.path
     try:
+        if action == "audit":
+            print(json.dumps(audit(path, args.source, args.plan), indent=2))
+            return 0
+        if action in ("pack", "unpack"):
+            (pack if action == "pack" else unpack)(path, args.out)
+            print(args.out)
+            return 0
         if action == "observe-counter":
             observations = observe(path)
             print(json.dumps(observations, indent=2))
@@ -154,6 +164,16 @@ def run(args):
 
 def configure(parser):
     sub = parser.add_subparsers(dest="action", required=True)
+    checker = sub.add_parser("audit", help="Recheck a bundle against independent inputs")
+    checker.add_argument("path", type=Path, metavar="EXPERIMENT")
+    checker.add_argument("--source", type=Path, required=True)
+    checker.add_argument("--plan", type=Path, required=True)
+    checker.set_defaults(func=run)
+    for action in ("pack", "unpack"):
+        archive = sub.add_parser(action)
+        archive.add_argument("path", type=Path)
+        archive.add_argument("--out", type=Path, required=True)
+        archive.set_defaults(func=run)
     oracle = sub.add_parser("observe-counter", help="Evaluate a paired Counter fixture in Python")
     oracle.add_argument("path", type=Path, metavar="EXPERIMENT")
     oracle.set_defaults(func=run)
