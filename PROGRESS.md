@@ -1,5 +1,15 @@
 # RSmali checkpoint · 31 December 2026
 
+## Phases 6 and 7 · Android behavior and evidence verification
+
+[Android results](benchmarks/phase6/RESULTS.md) · [Replay](benchmarks/phase7/README.md) · [Public summaries](benchmarks/phase7/hosted.json)
+
+Authorized public-input run 52990646251 at 7fc1245 observed 31 Android 11 cases and 92 UI snapshots. All six edits and their controls passed the registered scenarios. The wrong Heading Calculator control was correctly distinguished. All 31 payload inventories matched the archived DEX and non-signature contents. The rebuilds were freshly signed. Five apps also passed strict comparison. Clean Timer's strict failure remains.
+
+A separate private CPU trial targets the exact saved artifacts. Keep those results and the earlier failed setup attempts separate from the hardware-accelerated run.
+
+The Python demo passed. The focused RSmali and fare suite passed 297 tests. The lightweight suite passed 442 with four deliberate exclusions. Re-aggregating the six job logs reproduced the published JSON byte for byte.
+
 ## Phase 5 · Reviewed call arguments
 
 [Trial results](benchmarks/phase5/RESULTS.md) · [Example and commands](benchmarks/phase5/README.md)

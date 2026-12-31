@@ -2,12 +2,16 @@
 
 [Current evidence](PROGRESS.md) · [Evaluation plan](benchmarks/NEXT.md) · [Technical guide](docs/rsmali/README.md)
 
-## Next acceptance check · behavior
+## Phases 6 and 7 · [Android verification](benchmarks/phase6/RESULTS.md)
 
-- [ ] On authorized isolated infrastructure with Android virtualization, exercise the exact rebuilt artifacts retained from Phases 3 and 5. Compare each edited scenario against the original, packaging, direct and no-op controls. Keep builds with a failed strict comparison separate.
-- [ ] Add a wrong-but-buildable string control on an owned fixture. Confirm that the UI check fails for the wrong string. Keep development apps out of future generalization estimates.
+- [x] Implement Android UI actions for all six scenarios and independently score the observations. Detect the wrong-but-buildable string control on the external Heading Calculator fixture.
+- [x] Run the separately signed public comparison on Android 11 and verify all 31 payload inventories, six behavioral outcomes and the wrong control. Keep the original Phase 3 and 5 denominators.
+- [ ] Complete the separate private run of the exact saved APKs, including the deliberately wrong Heading Calculator artifact. Retain incomplete checkpoints and setup failures.
+- [ ] Add a separate owned wrong-string fixture if a fully redistributable Android negative control is needed. The current device negative uses the open-source Heading Calculator.
 
-- [ ] Test the saved wrong Heading Calculator build against the positive and negative UI expectations. Add the missing long-press, keyboard, menu and keypad actions before scoring those scenarios.
+## Next research milestone · generalization
+
+- [ ] Predeclare a new cohort disjoint from all previously used apps and families. Freeze compiler revision, target selection and allowed manual review before scoring. Separate first-attempt outcomes from reviewed retries. Do not count launch alone as a behavioral pass.
 
 ## Phase 5 · [Reviewed call arguments](benchmarks/phase5/RESULTS.md)
 
@@ -49,4 +53,4 @@
 
 ## Agent handoff
 
-> Read AGENTS.md, PROJECT.md, PROGRESS.md and benchmarks/NEXT.md. Start with the first unchecked milestone. Read benchmarks/phase5/RESULTS.md and benchmarks/phase3/RESULTS.md. Preserve both five-app trials and the separate Signboard result. Treat follow-ups on those apps as development evidence. Preserve the frozen River Ferry protocol and baseline. Keep compiler changes separate from benchmark infrastructure. Run lightweight Python checks locally, record exact evidence and leave Android builds and device work on authorized hosted infrastructure.
+> Read AGENTS.md, PROJECT.md, PROGRESS.md and benchmarks/NEXT.md. Start with the first unchecked milestone. Read benchmarks/phase6/RESULTS.md and benchmarks/phase7/README.md. Do not pool results from different device images or signing keys. Preserve both five-app trials and the separate Signboard result. Treat follow-ups on those apps as development evidence. Preserve the frozen River Ferry protocol and baseline. Keep compiler changes separate from benchmark infrastructure. Run lightweight Python checks locally, record exact evidence and leave Android builds and device work on authorized hosted infrastructure.

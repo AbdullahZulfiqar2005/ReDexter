@@ -15,6 +15,8 @@ ReDexter ab Smali ko RSmali mein dikhata hai. Kuch numbers, strings aur operator
 
 - [Phase 5](../benchmarks/phase5/RESULTS.md) mein hum ne dekha ke string kis function ko di ja rahi hai. PhoneFoneFun mein teen khaali strings mein se sirf hang-up wali badli. Heading Calculator aur Signboard bhi edit ho kar build ho gaye. Teenon ka code check pass hua. Android par chala kar dekhna abhi baqi hai.
 
+- [Phase 6 aur 7](../benchmarks/phase6/RESULTS.md) mein Android 11 par chhay apps ki maangi hui tabdeeliyan check ki gayin. Chhay ke chhay tests pass huay. Ghalat number wali app bhi pehchaan li. Clean Timer ka code dobara check karne par purana farq ab bhi hai. APKs ko nayi key se sign kiya tha. Yeh wohi apps hain jin par hum pehle kaam kar chukay hain, is liye nayi apps ki guarantee nahin hai.
+
 ## Purani Java pipeline ka record
 
 Neeche wali guide pehle wale Java experiment ki hai. Naye editor ke liye [RSmali guide](rsmali/README.md) dekhein.

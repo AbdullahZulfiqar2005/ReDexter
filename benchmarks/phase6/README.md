@@ -13,6 +13,12 @@ Run on a disposable Android 11 AOSP emulator with English locale, clean installs
 | Signboard | Long press. Check OK or Apply plus Cancel, save a fixed test label, restart, reopen editor and verify persisted text. |
 | Timer | Long press, observe Begin inspection!, release, observe Go! or Solve!, check advancing time, tap and check stopped time. |
 
+## Public-input comparison
+
+[Results](RESULTS.md) · [Workflow](../../.github/workflows/android-trial.yml) · [Phase 7 checks](../phase7/README.md)
+
+The authorized manual run uses the pinned public F-Droid releases and a new signing key per worker. The worker checks the canonical payload inventory against the archived digest, runs the observations, and emits per-arm summaries only. No private bundle is supplied to the workflow. This is a separate comparison from the exact-artifact protocol above.
+
 ## Private reproduction
 
 Run `python3 -m benchmarks.phase6.prepare` locally with the original Phase 3 and 5 receipts in their ignored directories and fresh output names. The packager checks both bundle digests, every selected APK, the resource and DEX inventory, and produces `runs/phase6/cases.zip` and `runs/phase6/trial.zip`. Use a fresh private Colab CPU VM with no Drive, accounts or credentials. Upload those two files to /content. Execute this cell once on a runtime authorized to use the Android SDK.

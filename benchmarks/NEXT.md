@@ -1,6 +1,6 @@
 # Evaluation plan after the first external build trial
 
-**Status** — [First pilot](phase2/RESULTS.md) · [Partial strings](phase3/RESULTS.md) · [Discovery](phase4/README.md) · [Reviewed retries](phase5/RESULTS.md). Preserve all previous denominators. Test the saved controls and edited artifacts on an isolated Android runtime before expanding the cohort.
+**Status** — [Android 11 results](phase6/RESULTS.md) · [Phase 7 replay](phase7/README.md). The six development scenarios passed under fresh signing. Preserve the strict Clean Timer failure. Freeze the editor and the interaction budget before enrolling new families.
 
 ## 1. Freeze each cohort before tuning
 

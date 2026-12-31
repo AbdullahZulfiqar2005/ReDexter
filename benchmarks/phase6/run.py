@@ -26,7 +26,7 @@ def adb(*args, timeout=180):
     p = subprocess.run([ADB, "-s", SERIAL, *args], capture_output=True, text=True,
                        timeout=timeout, errors="replace")
     if p.returncode:
-        raise RuntimeError((p.stderr + p.stdout)[-400:])
+        raise RuntimeError((p.stderr + p.stdout)[:400])
     return p.stdout.strip()
 
 
@@ -44,15 +44,20 @@ def setup():
         raise RuntimeError("unexpected emulator")
     settings = ["svc wifi disable", "svc data disable"]
     if LITE:
-        settings.extend(["settings put global airplane_mode_on 1",
-                         "am broadcast -a android.intent.action.AIRPLANE_MODE --ez state true"])
+        if "OK" not in adb("emu", "gsm", "data", "off"):
+            raise RuntimeError("emulated mobile data still enabled")
     else:
         settings.append("cmd connectivity airplane-mode enable")
     settings.extend(["input keyevent 82", "wm dismiss-keyguard"])
     for key in ["window_animation_scale", "transition_animation_scale", "animator_duration_scale"]:
         settings.append("settings put global " + key + " 0")
     adb("shell", " && ".join(settings), timeout=300)
-    if adb("shell", "settings get global airplane_mode_on") != "1":
+    if LITE:
+        # Android 8 does not allow an ordinary shell to broadcast AIRPLANE_MODE.
+        routes = adb("shell", "ip route show table all") + "\n" + adb("shell", "ip -6 route show table all")
+        if any(line.startswith("default ") for line in routes.splitlines()):
+            raise RuntimeError("guest still has a default network route")
+    elif adb("shell", "settings get global airplane_mode_on") != "1":
         raise RuntimeError("airplane mode not confirmed")
     if "Success" not in adb("install", "-r", "-t", str(DRIVER)):
         raise RuntimeError("observer not installed")

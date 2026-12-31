@@ -1,6 +1,6 @@
 # ReDexter
 
-**Phase 5** — [Reviewed string edits](benchmarks/phase5/README.md) · [Results](benchmarks/phase5/RESULTS.md). Three previously blocked edits passed strict rebuild comparison on Colab. The wrong control built separately. Android behavior is still unmeasured.
+**Phases 6 and 7** — [Android results](benchmarks/phase6/RESULTS.md) · [Evidence checker](benchmarks/phase7/README.md). All six selected edits passed their Android 11 UI scenarios using fresh signatures and matching DEX and resource contents. Five also passed strict re-disassembly. These apps were used during development.
 
 ReDexter lets you read and edit selected Android instructions in applications you own or have permission to study. Its **RSmali** editor maps readable statements back to the original Smali bytes. Some otherwise unsupported methods now expose individual [unique string operands](benchmarks/phase3/README.md). Their other instructions stay read-only. No model is required for this workflow.
 

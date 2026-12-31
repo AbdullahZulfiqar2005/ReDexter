@@ -1,0 +1,288 @@
+{
+  "apps": {
+    "chess": {
+      "app": "chess",
+      "arms": {
+        "noop": {
+          "frames": 3,
+          "same_payload": true,
+          "stage": "finished",
+          "status": "passed",
+          "strict": true
+        },
+        "original": {
+          "frames": 3,
+          "same_payload": true,
+          "stage": "finished",
+          "status": "passed",
+          "strict": null
+        },
+        "package": {
+          "frames": 3,
+          "same_payload": true,
+          "stage": "finished",
+          "status": "passed",
+          "strict": null
+        },
+        "request": {
+          "frames": 3,
+          "same_payload": true,
+          "stage": "finished",
+          "status": "passed",
+          "strict": true
+        },
+        "smali": {
+          "frames": 3,
+          "same_payload": true,
+          "stage": "finished",
+          "status": "passed",
+          "strict": true
+        }
+      },
+      "evidence_sha256": "5ab23044e123d4e7df56d0002236a74e9d53a41771cd020f16f2bd904500e5a3",
+      "trial": "public-input re-sign"
+    },
+    "heading": {
+      "app": "heading",
+      "arms": {
+        "noop": {
+          "frames": 2,
+          "same_payload": true,
+          "stage": "finished",
+          "status": "passed",
+          "strict": true
+        },
+        "original": {
+          "frames": 2,
+          "same_payload": true,
+          "stage": "finished",
+          "status": "passed",
+          "strict": null
+        },
+        "package": {
+          "frames": 2,
+          "same_payload": true,
+          "stage": "finished",
+          "status": "passed",
+          "strict": null
+        },
+        "request": {
+          "frames": 2,
+          "same_payload": true,
+          "stage": "finished",
+          "status": "passed",
+          "strict": true
+        },
+        "smali": {
+          "frames": 2,
+          "same_payload": true,
+          "stage": "finished",
+          "status": "passed",
+          "strict": true
+        },
+        "wrong": {
+          "frames": 2,
+          "same_payload": true,
+          "stage": "finished",
+          "status": "passed",
+          "strict": true
+        }
+      },
+      "evidence_sha256": "c225fe1d2171b009e98f203dce0ce8ddef97783e100c8ac02f3e2071a0d57c82",
+      "trial": "public-input re-sign"
+    },
+    "page": {
+      "app": "page",
+      "arms": {
+        "noop": {
+          "frames": 3,
+          "same_payload": true,
+          "stage": "finished",
+          "status": "passed",
+          "strict": true
+        },
+        "original": {
+          "frames": 3,
+          "same_payload": true,
+          "stage": "finished",
+          "status": "passed",
+          "strict": null
+        },
+        "package": {
+          "frames": 3,
+          "same_payload": true,
+          "stage": "finished",
+          "status": "passed",
+          "strict": null
+        },
+        "request": {
+          "frames": 3,
+          "same_payload": true,
+          "stage": "finished",
+          "status": "passed",
+          "strict": true
+        },
+        "smali": {
+          "frames": 3,
+          "same_payload": true,
+          "stage": "finished",
+          "status": "passed",
+          "strict": true
+        }
+      },
+      "evidence_sha256": "7d22d50f5ac6a47a34bc5436ed119f43621f7c2ad649c0a315d90821714e6871",
+      "trial": "public-input re-sign"
+    },
+    "signboard": {
+      "app": "signboard",
+      "arms": {
+        "noop": {
+          "frames": 2,
+          "same_payload": true,
+          "stage": "finished",
+          "status": "passed",
+          "strict": true
+        },
+        "original": {
+          "frames": 2,
+          "same_payload": true,
+          "stage": "finished",
+          "status": "passed",
+          "strict": null
+        },
+        "package": {
+          "frames": 2,
+          "same_payload": true,
+          "stage": "finished",
+          "status": "passed",
+          "strict": null
+        },
+        "request": {
+          "frames": 2,
+          "same_payload": true,
+          "stage": "finished",
+          "status": "passed",
+          "strict": true
+        },
+        "smali": {
+          "frames": 2,
+          "same_payload": true,
+          "stage": "finished",
+          "status": "passed",
+          "strict": true
+        }
+      },
+      "evidence_sha256": "b4e6500bffed59200e772cece6cd9980638cca5d9015ffff4a2e1e16d70e9e7a",
+      "trial": "public-input re-sign"
+    },
+    "timer": {
+      "app": "timer",
+      "arms": {
+        "noop": {
+          "frames": 5,
+          "same_payload": true,
+          "stage": "finished",
+          "status": "passed",
+          "strict": false
+        },
+        "original": {
+          "frames": 5,
+          "same_payload": true,
+          "stage": "finished",
+          "status": "passed",
+          "strict": null
+        },
+        "package": {
+          "frames": 5,
+          "same_payload": true,
+          "stage": "finished",
+          "status": "passed",
+          "strict": null
+        },
+        "request": {
+          "frames": 5,
+          "same_payload": true,
+          "stage": "finished",
+          "status": "passed",
+          "strict": false
+        },
+        "smali": {
+          "frames": 5,
+          "same_payload": true,
+          "stage": "finished",
+          "status": "passed",
+          "strict": false
+        }
+      },
+      "evidence_sha256": "b2cdb5972e7499f9e0be6bca9fdc30aa30706d549001750159e71115fe808a78",
+      "trial": "public-input re-sign"
+    },
+    "toy": {
+      "app": "toy",
+      "arms": {
+        "noop": {
+          "frames": 3,
+          "same_payload": true,
+          "stage": "finished",
+          "status": "passed",
+          "strict": true
+        },
+        "original": {
+          "frames": 3,
+          "same_payload": true,
+          "stage": "finished",
+          "status": "passed",
+          "strict": null
+        },
+        "package": {
+          "frames": 3,
+          "same_payload": true,
+          "stage": "finished",
+          "status": "passed",
+          "strict": null
+        },
+        "request": {
+          "frames": 3,
+          "same_payload": true,
+          "stage": "finished",
+          "status": "passed",
+          "strict": true
+        },
+        "smali": {
+          "frames": 3,
+          "same_payload": true,
+          "stage": "finished",
+          "status": "passed",
+          "strict": true
+        }
+      },
+      "evidence_sha256": "ed3563ba3b0db7cb85a75ff4363e8dc425dd38533427bee9525092008f692f9b",
+      "trial": "public-input re-sign"
+    }
+  },
+  "behavior": [
+    "chess",
+    "heading",
+    "page",
+    "signboard",
+    "timer",
+    "toy"
+  ],
+  "matching_payload_and_behavior": [
+    "chess",
+    "heading",
+    "page",
+    "signboard",
+    "timer",
+    "toy"
+  ],
+  "negative_detected": true,
+  "strict_matching_behavior": [
+    "chess",
+    "heading",
+    "page",
+    "signboard",
+    "toy"
+  ],
+  "trial": "public-input re-sign"
+}

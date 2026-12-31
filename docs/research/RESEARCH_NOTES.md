@@ -6,6 +6,12 @@ The primary question is how often a predefined change can be expressed, exported
 
 [Field Trip](../rsmali/FIELD_TRIP.md) demonstrated a controlled edit. [River Ferry](../../benchmarks/RESULTS.md) separated package, assembler and editor effects. Its blocked 64-bit target illustrates that high preservation can coexist with low edit coverage. A wrong-but-running APK establishes the need for task-specific checks. The [replay](../../benchmarks/river-ferry-results.json) also shows that a different DEX hash warrants investigation before assigning a semantic failure.
 
+## 31 December 2026 · Android 11 comparison
+
+The [hosted comparison](../../benchmarks/phase6/RESULTS.md) exercised six known app tasks on fresh emulators. All 24 app controls and six intended edits met their UI expectations. The wrong formatter displayed x0 and failed the positive expectation. Of 31 cases, all matched the archived DEX and non-signature ZIP inventories. Re-signing limits inference about exact previously built APKs and signature-dependent behavior.
+
+The [Phase 7 checker](../../benchmarks/phase7/README.md) scored 92 UI observations independently of the driver. Workers retained no public raw UI data. Published summaries support aggregate checks, not third-party reanalysis of raw screens. Clean Timer passed its targeted UI check despite failing strict re-disassembly. This motivates measuring preservation and task behavior separately. No earlier first-pass failure is recoded as a success. Future generalization work must predeclare a separate cohort, scoring rules and the allowed human review budget.
+
 ## 31 December 2026 · Reviewed edits after discovery
 
 [Phase 5](../../benchmarks/phase5/RESULTS.md) tested three selected failures after inspecting their compiled context. Two required revised method identities. One required distinguishing three empty strings in a single method. All three reviewed targets produced signed edits and passed strict comparison. The direct-to-edited disassembly differed only at the planned literal in each case. The separate wrong edit also built.
