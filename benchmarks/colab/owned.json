@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "apps": [
+    {
+      "id": "trip", "apk": "trip.apk", "version": "1", "package": "demo.fieldtrip",
+      "family": "field-trip", "source": "GitHub Actions 52930328226 original",
+      "authorization": "Project-owned Field Trip fixture",
+      "sha256": "fe54069273c46b52054c489fe0bf1ebc6ece7c1962d008154628225e7bdcbaeb",
+      "activity": "demo.Main", "steps": ["launch"], "baseline": [["Trail #1: 7"]],
+      "edits": {
+        "title": {"dex": "classes.dex", "method": "Ldemo/Trip;->title()Ljava/lang/String;",
+                  "from": "Trail #1: ", "to": "Ridge #2: ", "expected": [["Ridge #2: 7"]]},
+        "points": {"dex": "classes.dex", "method": "Ldemo/Trip;->score()I",
+                   "from": 3, "to": 4, "expected": [["Trail #1: 12"]]}
+      }
+    },
+    {
+      "id": "fare", "apk": "fare.apk", "version": "run-52939376866", "package": "bench.fare",
+      "family": "river-ferry", "source": "GitHub Actions 52939376866 original",
+      "authorization": "Project-owned River Ferry fixture",
+      "sha256": "25c8287504b745f3fa371af5e7429c11127fa416299de0c8d19b338e52785fdc",
+      "activity": ".FareActivity",
+      "steps": ["launch", {"tap":"Add passenger"}, {"tap":"Add passenger"}, "restart"],
+      "baseline": [["River Ferry","Total 2 credits"],["Total 5 credits"],["Total 8 credits"],["Total 8 credits"]],
+      "edits": {
+        "ticket": {"dex":"classes.dex", "method":"Lbench/fare/FareActivity;->ticket()I",
+                   "from":3,"to":5,"expected":[["River Ferry","Total 2 credits"],["Total 7 credits"],["Total 12 credits"],["Total 12 credits"]]},
+        "fee": {"dex":"classes.dex", "method":"Lbench/fare/FareActivity;->dockFee()J",
+                "from":2,"to":4,"expected":[["River Ferry","Total 4 credits"],["Total 7 credits"],["Total 10 credits"],["Total 10 credits"]]},
+        "negative": {"dex":"classes.dex", "method":"Lbench/fare/FareActivity;->ticket()I",
+                     "from":3,"to":4,"negative_for":"ticket",
+                     "expected":[["River Ferry","Total 2 credits"],["Total 6 credits"],["Total 10 credits"],["Total 10 credits"]]}
+      }
+    }
+  ]
+}
