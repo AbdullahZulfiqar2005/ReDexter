@@ -16,7 +16,7 @@ jobs:
         timeout-minutes: 10
         run: |
           set -euo pipefail
-          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
           sudo chmod 666 /dev/kvm
           sdkmanager "emulator" "system-images;android-30;google_apis;x86_64"
           echo no | avdmanager create avd -n trip -k "system-images;android-30;google_apis;x86_64"

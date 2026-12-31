@@ -3,7 +3,7 @@
 set -euo pipefail
 [[ "${GITHUB_ACTIONS:-}" == true && "${RUNNER_ENVIRONMENT:-}" == github-hosted ]]
 sdk="$ANDROID_HOME"
-export PATH="$sdk/build-tools/35.0.0:$sdk/platform-tools:$sdk/emulator:$PATH"
+export PATH="$sdk/cmdline-tools/latest/bin:$sdk/build-tools/35.0.0:$sdk/platform-tools:$sdk/emulator:$PATH"
 sudo apt-get update -qq
 sudo apt-get install -y libsmali-java
 if [[ ! -f "$sdk/platforms/android-35/android.jar" || ! -f "$sdk/build-tools/35.0.0/aapt" ]]; then
