@@ -135,6 +135,8 @@ def run_app(android, device, reason, app, inputs, out, report, retain=False):
                         request = None
                         if name in edits:
                             request = {k: edits[name][k] for k in ("method", "dex", "from", "to")}
+                            if "review" in edits[name]:
+                                request["review"] = edits[name]["review"]
                         stage("edit" if request else "export")
                         src = work / "export"
                         record.update(export(source, tree, src, request))

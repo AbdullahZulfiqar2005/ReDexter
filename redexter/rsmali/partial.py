@@ -15,9 +15,9 @@ _BLOCKS = {".annotation": "annotation", ".subannotation": "subannotation",
            ".array-data": "array-data"}
 
 
-def literals(doc, method):
+def literals(doc, method, *, for_review=False):
     """Return physical line -> (absolute byte span, token). Fail closed per method."""
-    if not method.reason or "->" not in method.identity:
+    if (not for_review and not method.reason) or "->" not in method.identity:
         return {}
     signature = _SIGNATURE.fullmatch(method.identity.split("->", 1)[1])
     if not signature:
@@ -85,4 +85,4 @@ def literals(doc, method):
             return {}
     if blocks:
         return {}
-    return {n: (span, token) for n, (span, token, value) in sites.items() if counts[value] == 1}
+    return {n: (span, token) for n, (span, token, value) in sites.items() if for_review or counts[value] == 1}

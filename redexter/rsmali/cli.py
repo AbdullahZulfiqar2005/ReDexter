@@ -8,6 +8,7 @@ import sys
 
 from .archives import pack, unpack
 from .audit import audit
+from .context import apply_context, context_plan
 from .discovery import discover, reviewed_plan
 from .edits import compile_view
 from .editor import editor
@@ -126,9 +127,16 @@ def run(args):
     action = args.action
     path = args.path
     try:
-        if action in ("discover", "plan-string"):
+        if action == "apply-context":
+            from .experiment import _unique
+            plan = json.loads(args.plan.read_bytes(), object_pairs_hook=_unique)
+            print(json.dumps(apply_context(path, plan, args.out), indent=2))
+            return 0
+        if action in ("discover", "plan-string", "plan-context"):
             if action == "discover":
                 data = discover(path, args.literal, args.method, args.partition, args.limit)
+            elif action == "plan-context":
+                data = context_plan(path, args.literal, args.reviewed, args.to)
             else:
                 data = reviewed_plan(path, args.literal, args.reviewed, args.to, args.method, args.partition)
             print(json.dumps(data, indent=2))
@@ -175,13 +183,20 @@ def run(args):
 
 def configure(parser):
     sub = parser.add_subparsers(dest="action", required=True)
-    for action, help_text in (("discover", "Find literal locations without editing"),
+    apply = sub.add_parser("apply-context", help="Check a reviewed call and export a fresh tree")
+    apply.add_argument("path", type=Path)
+    apply.add_argument("--plan", type=Path, required=True)
+    apply.add_argument("--out", type=Path, required=True)
+    apply.set_defaults(func=run)
+    for action, help_text in (("plan-context", "Plan a reviewed string argument by call context"),
+                              ("discover", "Find literal locations without editing"),
                               ("plan-string", "Print a plan for a reviewed location")):
         cmd = sub.add_parser(action, help=help_text)
         cmd.add_argument("path", type=Path, metavar="SOURCE_DIRECTORY")
         cmd.add_argument("--literal", required=True, help="decoded string value")
-        cmd.add_argument("--method", help="original owner and full descriptor for ranking")
-        cmd.add_argument("--partition", help="preferred Smali directory for ranking")
+        if action != "plan-context":
+            cmd.add_argument("--method", help="original owner and full descriptor for ranking")
+            cmd.add_argument("--partition", help="preferred Smali directory for ranking")
         if action == "discover":
             cmd.add_argument("--limit", type=int, default=50)
         else:

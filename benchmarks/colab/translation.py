@@ -79,6 +79,15 @@ def select_edit(tree, request):
 
 
 def export(source, tree, dest, request=None):
+    if request and "review" in request:
+        from redexter.rsmali.context import apply_context
+        if request["review"].get("partition") != partition(request["dex"]):
+            raise Blocked("reviewed partition mismatch")
+        plan = {k: request[k] for k in ("from", "to", "method", "review")}
+        try:
+            return apply_context(source, dict(plan, schema=1), dest)
+        except Invalid as exc:
+            raise Blocked(str(exc)) from exc
     project = patch = None
     try:
         if request:
