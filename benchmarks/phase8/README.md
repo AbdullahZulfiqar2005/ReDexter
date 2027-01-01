@@ -1,6 +1,6 @@
 # Phase 8 · Unseen application families
 
-**Protocol only.** Enrollment and execution are pending. [Antigravity prompt](ANTIGRAVITY.md) · [Evaluation rules](../NEXT.md)
+**[Build results](RESULTS.md)** · Android evaluation pending. [Antigravity prompt](ANTIGRAVITY.md) · [Evaluation rules](../NEXT.md)
 
 Can the frozen automatic string editor deliver one predefined visible string replacement on each of 25 previously unused open-source Android applications? The population is offline, standalone F-Droid APKs with a reachable app-owned DEX string. Resource-only changes, native code and other types of edits are outside this estimate. Report screening exclusions too. This sample cannot measure success across all Android apps.
 

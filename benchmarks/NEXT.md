@@ -1,6 +1,8 @@
 # Evaluation plan after the first external build trial
 
-**[Phase 8 protocol](phase8/README.md)** · [Antigravity instructions](phase8/ANTIGRAVITY.md). Enrollment is pending. The first comparison freezes the automatic string editor at `f2aaaa9` and measures strict builds with controls across 25 unseen families. Android behavior requires a separate trial.
+**[Phase 9 diagnosis](phase9/RESULTS.md)** · All 25 direct rebuilds matched the saved DEX hashes. Removed field initializers explain all 24 direct structural failures. The apostrophe fix recovered four blocked string edits in a separate trial. All four compiled target checks passed, all four strict checks failed and Android behavior remains untested.
+
+**[Phase 8 protocol](phase8/README.md)** · [Antigravity instructions](phase8/ANTIGRAVITY.md). The complete rerun at `f2aaaa9` produced 21 verified signed edits across 25 enrolled apps. One passed strict comparison with all controls. Android behavior remains untested.
 
 **Status** — [Android 11 results](phase6/RESULTS.md) · [Phase 7 replay](phase7/README.md). The six development scenarios passed under fresh signing. Preserve the strict Clean Timer failure. Freeze the editor and the interaction budget before enrolling new families.
 

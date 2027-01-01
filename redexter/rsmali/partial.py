@@ -1,6 +1,5 @@
 """Map only unambiguous string operands in otherwise opaque method bodies."""
 from collections import Counter
-import json
 import re
 
 from . import references as ref
@@ -68,10 +67,9 @@ def literals(doc, method, *, for_review=False):
             if index >= min(frame, 256):
                 return {}
             try:
-                ref.check_string(token)
+                value = ref.decode_string(token)
             except Invalid:
                 return {}
-            value = json.loads(token)
             pos = offset + raw.index(clean) + len(line[:match.start(2)].encode())
             sites[number] = (Span(pos, pos + len(token.encode()), number), token, value)
             counts[value] += 1

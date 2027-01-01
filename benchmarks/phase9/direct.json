@@ -1,0 +1,17 @@
+{
+  "apps": {
+    "identical": 1,
+    "matched_dex": 25,
+    "only_field_initializers_removed": 24
+  },
+  "changes": {
+    "extra": 0,
+    "files": 248,
+    "missing": 0,
+    "removed_0x0": 6,
+    "removed_false": 321,
+    "removed_null": 205
+  },
+  "enrolled": 25,
+  "same_tools": false
+}

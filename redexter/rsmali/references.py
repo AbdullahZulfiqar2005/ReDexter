@@ -8,7 +8,7 @@ OBJ = r"L[A-Za-z_$][A-Za-z0-9_$/]*;"
 TYPE = rf"(?:I|{OBJ})"
 STRING = "Ljava/lang/String;"
 SIG = re.compile(rf"([A-Za-z_$][\w$]*)\(((?:{TYPE})*)\)({TYPE}|V)")
-QUOTED = r'"(?:[^"\\\x00-\x1f]|\\(?:["\\bfnrt]|u[0-9a-fA-F]{4}))*"'
+QUOTED = r'"(?:[^"\\\x00-\x1f]|\\(?:["\'\\bfnrt]|u[0-9a-fA-F]{4}))*"'
 REG = r"[vp](?:0|[1-9][0-9]{0,2})"
 PATTERNS = {
     "const-string": rf"({REG}),\s*({QUOTED})",
@@ -44,12 +44,21 @@ def clean_line(raw):
     return raw.strip(b" \t\r\n")
 
 
-def check_string(token):
+def decode_string(token):
     if not re.fullmatch(QUOTED, token):
         raise Invalid("use a double-quoted string with supported escapes")
+    # Smali accepts escaped apostrophes. Consume escapes in pairs so that
+    # a literal backslash followed by an apostrophe stays a backslash.
+    if "\\'" in token:
+        token = re.sub(r"\\.", lambda m: "'" if m[0] == "\\'" else m[0], token)
     decoded = json.loads(token)
     if any(0xD800 <= ord(c) <= 0xDFFF or ord(c) == 0 for c in decoded):
         raise Invalid("unsupported NUL or unpaired surrogate")
+    return decoded
+
+
+def check_string(token):
+    decode_string(token)
     return token
 
 

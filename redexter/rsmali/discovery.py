@@ -9,7 +9,7 @@ from .model import Invalid, digest
 from .parser import parse
 from .partial import _STRING
 from .project import _file, _json
-from .references import check_string, clean_line
+from .references import check_string, clean_line, decode_string
 from .tree import _describe
 from .view import Field, rows
 
@@ -32,11 +32,11 @@ def _matches(doc, literal):
             if not match:
                 continue
             try:
-                token = check_string(match[2])
+                value = decode_string(match[2])
             except Invalid:
                 continue
-            if json.loads(token) == literal:
-                found.append((index, token))
+            if value == literal:
+                found.append((index, match[2]))
         if not found:
             continue
         # Skip debug directives, blank lines and labels when showing neighboring code.

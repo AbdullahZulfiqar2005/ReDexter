@@ -1,10 +1,14 @@
 # ReDexter work queue
 
-**[Phase 8 protocol](benchmarks/phase8/README.md)** · [Antigravity instructions](benchmarks/phase8/ANTIGRAVITY.md). Enrollment is pending. The first comparison freezes the automatic string editor at `f2aaaa9` and measures strict builds with controls across 25 unseen families. Android behavior requires a separate trial.
+**[Phase 9 diagnosis](benchmarks/phase9/RESULTS.md)** · All 25 direct rebuilds matched the saved DEX hashes. Removed field initializers explain all 24 direct structural failures. The apostrophe fix recovered four blocked string edits in a separate trial. All four compiled target checks passed, all four strict checks failed and Android behavior remains untested.
+
+**[Phase 8 protocol](benchmarks/phase8/README.md)** · [Antigravity instructions](benchmarks/phase8/ANTIGRAVITY.md). The complete rerun at `f2aaaa9` produced 21 verified signed edits across 25 enrolled apps. One passed strict comparison with all controls. Android behavior remains untested.
 
 - [x] Freeze the compiler, sampling order, edit rule and target review budget.
-- [ ] Screen, pin and privately register all 25 tasks before running the Colab build comparison. Preserve first attempts.
-- [ ] Verify the reports and prepare independent device checks for the new tasks.
+- [x] Verify the full 25-app rerun against the pinned manifest and preserve the interrupted report separately.
+- [x] Reproduce both saved DEX inventories and classify the direct differences. Verify all four blocked requests in a separate build.
+- [ ] Check the original UI predictions and compare all arms on an authorized accelerated Android worker. Preserve incomplete baselines and register any new actions separately.
+- [ ] Measure all 25 builds under a single updated revision before claiming a new full-cohort build rate.
 
 [Current evidence](PROGRESS.md) · [Evaluation plan](benchmarks/NEXT.md) · [Technical guide](docs/rsmali/README.md)
 

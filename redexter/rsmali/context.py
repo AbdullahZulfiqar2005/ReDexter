@@ -7,7 +7,7 @@ from .model import Invalid, digest
 from .parser import parse
 from .partial import _STRING, _TYPE, literals
 from .project import _file, _json
-from .references import REG, check_string, clean_line
+from .references import REG, check_string, clean_line, decode_string
 from .tree import _describe, _save, inventory, staging
 
 _CALL = re.compile(
@@ -45,7 +45,7 @@ def _locate(doc, method, value, line):
     lines = doc.source[method.span.start:method.span.end].splitlines()
     uses = {}
     for n, (span, token) in sites.items():
-        if json.loads(token) != value:
+        if decode_string(token) != value:
             continue
         i = n - method.span.line
         reg = _STRING.fullmatch(clean_line(lines[i]).decode())[1]
@@ -70,7 +70,7 @@ def _prepare(root, literal, reviewed, replacement):
     method = next(m for m in doc.methods if m.identity == site["method"])
     line = site["source_line"]
     span, use = _locate(doc, method, literal, line)
-    if any(json.loads(t) == replacement for _, t in literals(doc, method, for_review=True).values()):
+    if any(decode_string(t) == replacement for _, t in literals(doc, method, for_review=True).values()):
         raise Invalid("replacement already occurs in method")
     result = doc.source[:span.start] + token + doc.source[span.end:]
     changed = parse(result)

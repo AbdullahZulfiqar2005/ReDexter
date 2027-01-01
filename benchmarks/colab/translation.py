@@ -4,6 +4,7 @@ import json
 import re
 
 from redexter.rsmali.model import Invalid
+from redexter.rsmali.references import decode_string
 from redexter.rsmali.view import Field, rows
 from redexter.rsmali.tree import inventory
 
@@ -53,7 +54,7 @@ def select_edit(tree, request):
         for field in row.parts:
             if not isinstance(field, Field) or field.choices:
                 continue
-            value = int(field.text) if field.bits else json.loads(field.text)
+            value = int(field.text) if field.bits else decode_string(field.text)
             if type(value) is type(before) and value == before:
                 candidates.append((i, row, field))
     if method.reason and not candidates:

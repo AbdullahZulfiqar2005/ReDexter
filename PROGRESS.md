@@ -1,8 +1,14 @@
-# RSmali checkpoint · 31 December 2026
+# RSmali checkpoint · 1 January 2027
 
-**[Phase 8 protocol](benchmarks/phase8/README.md)** · [Antigravity instructions](benchmarks/phase8/ANTIGRAVITY.md). Enrollment is pending. The first comparison freezes the automatic string editor at `f2aaaa9` and measures strict builds with controls across 25 unseen families. Android behavior requires a separate trial.
+**[Phase 9 diagnosis](benchmarks/phase9/RESULTS.md)** · All 25 direct rebuilds matched the saved DEX hashes. Removed field initializers explain all 24 direct structural failures. The apostrophe fix recovered four blocked string edits in a separate trial. All four compiled target checks passed, all four strict checks failed and Android behavior remains untested.
 
-The enrollment validator and report scorer passed nine synthetic tests. The frozen runner loaded in an isolated archive. The demo and 297 focused tests passed. The lightweight suite passed 453 with four exclusions. No new APK has been scored.
+The demo and 297 focused tests passed. The lightweight suite passed 470 with four deliberate exclusions. Private Colab evidence was recovered and the VM released.
+
+**[Phase 8 protocol](benchmarks/phase8/README.md)** · [Antigravity instructions](benchmarks/phase8/ANTIGRAVITY.md). The complete rerun at `f2aaaa9` produced 21 verified signed edits across 25 enrolled apps. One passed strict comparison with all controls. Android behavior remains untested.
+
+[Phase 8 results](benchmarks/phase8/RESULTS.md) · The interrupted attempt remains separate.
+
+The enrollment validator and report scorer passed nine synthetic tests. The frozen runner loaded in an isolated archive. The demo and 297 focused tests passed. The lightweight suite passed 453 with four exclusions.
 
 ## Phases 6 and 7 · Android behavior and evidence verification
 
