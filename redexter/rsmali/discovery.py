@@ -10,7 +10,7 @@ from .parser import parse
 from .partial import _STRING
 from .project import _file, _json
 from .references import check_string, clean_line, decode_string
-from .tree import _describe
+from .tree import _describe, inventory
 from .view import Field, rows
 
 
@@ -21,22 +21,25 @@ def _load(root, name, checksum):
     return parse(source)
 
 
+def _tokens(lines, literal):
+    for index, raw in enumerate(lines):
+        if b"const-string" not in raw:
+            continue
+        match = _STRING.fullmatch(clean_line(raw).decode())
+        if not match:
+            continue
+        try:
+            value = decode_string(match[2])
+        except Invalid:
+            continue
+        if value == literal:
+            yield index, match[2]
+
+
 def _matches(doc, literal):
     for method in doc.methods:
         body = doc.source[method.span.start:method.span.end].splitlines()
-        found = []
-        for index, raw in enumerate(body):
-            if b"const-string" not in raw:
-                continue
-            match = _STRING.fullmatch(clean_line(raw).decode())
-            if not match:
-                continue
-            try:
-                value = decode_string(match[2])
-            except Invalid:
-                continue
-            if value == literal:
-                found.append((index, match[2]))
+        found = list(_tokens(body, literal))
         if not found:
             continue
         # Skip debug directives, blank lines and labels when showing neighboring code.
@@ -107,6 +110,40 @@ def reviewed_plan(root, literal, reviewed, replacement, method=None, partition=N
     site = next((s for s in report["candidates"] if s["id"] == reviewed), None)
     if not site:
         raise Invalid("stale or unknown reviewed candidate")
+    return _plan(root, literal, site, replacement)
+
+
+def unique_plan(tree, literal, replacement):
+    """Search the worker's verified snapshot once. Parse all potential matches."""
+    check_string(json.dumps(literal, ensure_ascii=False))
+    root = tree.root / "original"
+    if inventory(root) != (tree.info["folders"], list(tree.files)):
+        report = discover(root, literal, limit=1)
+        if report["total"] != 1:
+            raise Invalid(f"found {report['total']} matching string literals. Use --project to select a site.")
+        raise Invalid("source inventory changed. Reopen the project before matching strings.")
+    count = 0
+    for name, item in tree.classes.items():
+        raw = tree.original(name)
+        if b"const-string" not in raw or next(_tokens(raw.splitlines(), literal), None) is None:
+            continue
+        doc = parse(raw)
+        for method, line, token, _, _ in _matches(doc, literal):
+            count += 1
+            if count == 1:
+                view_line = next((i for i, row in enumerate(rows(doc), 1)
+                                  if row.method == method.identity and any(
+                                      isinstance(f, Field) and not f.bits and not f.choices
+                                      and f.span.line == line and f.text == token for f in row.parts)), None)
+                site = dict(file=name, source_sha256=item["sha256"], method=method.identity,
+                            source_line=line, view_line=view_line,
+                            blocked=None if view_line else "no mapped string operand")
+    if count != 1:
+        raise Invalid(f"found {count} matching string literals. Use --project to select a site.")
+    return _plan(tree.root / "original", literal, site, replacement)
+
+
+def _plan(root, literal, site, replacement):
     if site["blocked"]:
         raise Invalid(site["blocked"])
     if literal == replacement:

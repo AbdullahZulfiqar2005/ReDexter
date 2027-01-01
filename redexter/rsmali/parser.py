@@ -22,13 +22,13 @@ def signed(number: int, bits: int) -> int:
     return number
 
 
-def _instruction(line: str, start: int, row: int, registers: dict[str, int]) -> Instruction:
+def _instruction(line: str, start: int, row: int, registers: dict[str, int], *, patterns=ref.PATTERNS) -> Instruction:
     span = Span(start, start + len(line), row)
     if re.fullmatch(LABEL, line):
         return Instruction("label", (line,), span, (span,))
     op = line.split()[0]
-    if op in ref.PATTERNS:
-        return ref.instruction(line, start, row)
+    if op in patterns:
+        return ref.instruction(line, start, row, patterns=patterns)
     if op not in SHAPES:
         raise Invalid(f"unsupported {op}")
     form = FORMS[op]
@@ -165,6 +165,7 @@ def parse(source: bytes) -> Document:
     if b"\0" in source or re.search(rb"\r(?!\n)", source):
         raise Invalid("expected LF or CRLF Smali text")
     owner = ""
+    parent = ""
     methods = []
     seen = set()
     pending = None
@@ -183,6 +184,8 @@ def parse(source: bytes) -> Document:
             if owner or pending or not re.fullmatch(r"L[^;\s]+;", parts[-1]):
                 raise Invalid(f"line {row} invalid class declaration")
             owner = parts[-1]
+        elif parts[0] == ".super" and not pending and len(parts) == 2:
+            parent = parts[1]
         elif parts[0] == ".method":
             if not owner or pending or not re.fullmatch(r"[^()]+\([^()]*\).+", parts[-1]):
                 raise Invalid(f"line {row} invalid method boundary")
@@ -198,7 +201,15 @@ def parse(source: bytes) -> Document:
             identity, opening, first, flags = pending
             span = Span(opening, offset, first)
             try:
-                methods.append(_method(identity, span, flags, body))
+                if parent and identity.endswith(")V") and "static" not in flags:
+                    from .instance import structured_method
+                    try:
+                        method = structured_method(identity, span, flags, body, parent, _instruction)
+                    except Invalid:
+                        method = _method(identity, span, flags, body)
+                else:
+                    method = _method(identity, span, flags, body)
+                methods.append(method)
             except Invalid as exc:
                 methods.append(Method(identity, span, reason=str(exc)))
             pending = None
@@ -206,4 +217,4 @@ def parse(source: bytes) -> Document:
             body.append((line, start + raw.index(clean), row))
     if pending or not owner:
         raise Invalid("unterminated method" if pending else "missing class")
-    return Document(source, owner, tuple(methods))
+    return Document(source, owner, tuple(methods), parent)

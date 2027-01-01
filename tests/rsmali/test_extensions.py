@@ -44,7 +44,8 @@ def test_strings():
 def test_calls_objects_and_switch():
     doc = parse(TRIP)
     view = render(doc)
-    assert [m.identity.split("->")[1] for m in doc.methods if m.reason] == ["<init>()V"]
+    assert all(not m.reason for m in doc.methods)
+    assert b"public constructor() {\n    super()" in view
     assert b"result.points = temp1" in view and b"this.points" in view
     assert b"switch count { 6 -> six, 10 -> ten" in view
     assert compile_view(doc, view)[0] == TRIP
@@ -71,7 +72,8 @@ def test_calls_objects_and_switch():
 ])
 def test_fallback(old, new):
     doc = parse(TRIP.replace(old, new, 1))
-    assert sum(bool(m.reason) for m in doc.methods) == 2
+    assert not doc.methods[0].reason
+    assert sum(bool(m.reason) for m in doc.methods[1:]) == 1
     assert compile_view(doc, render(doc))[0] == doc.source
 
 

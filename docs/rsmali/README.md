@@ -1,5 +1,9 @@
 # RSmali 1 · Offline compiler guide
 
+[Phases 14 and 15](../../benchmarks/phase13_3/README.md#reading-and-editing) recover selected terminal expressions, conditional returns and do-while loops. Unique string literals in supported instance constructors are editable. Mapped projected integer operations allow switching among `+`, `*`, `&`, `|` and `^` within the original lit8 or lit16 encoding. Registers, branch targets and reconstructed control flow stay fixed. Regenerate older views before editing.
+
+The [expression pass](../../benchmarks/phase12/README.md#second-pass--expression-recovery) shortens selected getters, register chains and Kotlin factories. A display such as `default × 5` represents five consecutive Kotlin default arguments. Generated aliases and control flow stay read-only. Use mapped fields for projected methods.
+
 Run from the repository root with Python 3.10 or later. No Android SDK, model, network or installation is needed for the standalone command.
 
 ```sh
@@ -8,6 +12,62 @@ python3 -m redexter.rsmali demo
 
 [Expected terminal output](demo.txt) · [Smali input](../../fixtures/rsmali/Counter.smali) · [Readable view](../../fixtures/rsmali/Counter.rsm)
 
+## Read RSmali in VS Code
+
+The [Phase 12 guide](../../benchmarks/phase12/README.md) shows how Kotlin receivers, string calls, synthetic names, nested blocks and Unit returns are displayed. Create a fresh project to regenerate old views. Plans depend on the exact compiler output and line numbers.
+
+Build and install the local grammar with these commands from the repository root.
+
+```sh
+python3 editors/vscode/package.py
+code --install-extension editors/vscode/rsmali.vsix
+```
+
+Reopen a .rsm file or select RSmali from the language picker. Soft wrapping keeps long strings on one physical line. The grammar has no executable extension code.
+
+## Reading projected methods
+
+When strict translation stops, ReDexter can still display the method as a projection. A header marked `projected · read-only` or `projected · unique strings only` distinguishes it from a verified method. Kotlin and Java bytecode share this display. Compiled names, including synthetic lambdas, may remain visible. The renderer cannot recover the original Kotlin source.
+
+A projected call can look like `result = logger.lookup(arg1)`. Simple casts display as `arg1 = arg1 as java.lang.String`. Local and argument names represent reusable register slots, and `receiver` is a mutable copy of the incoming instance when its slot is reused. A test against `zeroOrNull` means the bytecode tests zero bits and the display cannot determine whether they represent a number, false or a null reference. Catch ranges and jump labels preserve control flow. Unknown instructions are marked `smali |`. Annotation details, comments and debugging directives remain available in the original Smali.
+
+The [Phase 11 renderer](../../benchmarks/phase11/README.md) displays simple branches and loops as blocks. Projected methods can expose highlighted strings, integer expression operands and integer constants passed to a final call. The header identifies the available edit types. Use the offline editor to see them. Old views and plans may no longer line up with the new display. Keep a backup before creating a fresh project from the original Smali. See the [comparison guide](../../benchmarks/phase10/README.md) for how coverage is measured.
+
+## Phase 16 · Editing arithmetic in a verified method
+
+Edit the generated `.rsm` file directly. In a verified static method with only integer arguments, straight-line integer assignments and an integer return, you can replace a register expression with a literal expression or the reverse. You can also add up to eight assignments to the returned local immediately before its original return. Each inserted line must use four spaces of indentation. Keep all original assignments and the return.
+
+For example, the owned [Counter fixture](../../fixtures/rsmali/Counter.rsm) starts with this method.
+
+```text
+public static fn calculate(a: i32, b: i32) -> i32 {
+    result = a + b
+    return result
+}
+```
+
+Change it to compute three times the second argument plus the first.
+
+```text
+public static fn calculate(a: i32, b: i32) -> i32 {
+    result = b * 3
+    result = result + a
+    return result
+}
+```
+
+The compiler reuses the original register frame. It emitted these instructions in the private Colab DEX check.
+
+```smali
+mul-int/lit8 v0, p1, 0x3
+add-int v0, v0, p0
+return v0
+```
+
+Use existing initialized aliases, one operator per line, and canonical decimal integers. Register pairs support `+`, `-`, `*`, `&`, `|` and `^`. Literal expressions omit subtraction and use signed 8-bit or 16-bit operands. The larger form requires both registers to fit four bits. Existing literal-only edits keep the original width. Register-only substitutions within an existing expression remain restricted. Object methods, branches, loops, raw instructions and projected methods are outside this extension.
+
+RSmali reparses the emitted method and checks that rendering it reproduces the edited statements. It preserves surrounding comments and original line endings. The map describes the original file. An inserted group is counted as one patch at the return, regardless of the number of instructions. The offline field editor still handles individual mapped fields.
+
 ## Choose a workflow
 
 | Input or goal | Command or guide |
@@ -15,6 +75,7 @@ python3 -m redexter.rsmali demo
 | One Smali file or a directory | `open` followed by `check`, `diff`, `export` and `verify` |
 | A checked set of edits on a directory | [experiment](#one-command-experiment) and [audit](#independent-evidence-check) |
 | Browse without a server | [editor](#offline-browser-editor) exports plans. `preview` shows a read-only snapshot. |
+| Standalone APK | [Import and rebuild with the Colab-backed CLI](APK.md) |
 | Owned APK experiment | [Field Trip](FIELD_TRIP.md) and [River Ferry](../../benchmarks/README.md) use dedicated hosted jobs. |
 
 A method can be fully readable, partially editable or read-only. Unclear boundaries can block file import. Check `coverage` on a source file or `report` on a project before assuming a particular target can be changed. The standalone CLI operates on Smali. It does not decode arbitrary APKs.
@@ -181,21 +242,25 @@ Exit 0 means the observations matched. Exit 1 means at least one expectation fai
 
 ## Extended language and file support
 
-The current table has 63 recognized instruction forms. The integer grammar above covers 46. The remaining 17 are listed below. A recognized instruction can appear in a read-only method if its surrounding code is unsupported.
+The current table has 64 recognized instruction forms. The integer grammar above covers 46. The remaining 18 are listed below. A recognized instruction can appear in a read-only method if its surrounding code is unsupported.
 
 | Family | Forms | Editable surface |
 |---|---|---|
 | Text | const-string | Quoted literal only |
 | References and results | new-instance, move-object, move-result, move-result-object, return-object, return-void | Fixed destinations, receivers and types |
 | Fields | iget, iput, iget-object, iput-object | Fixed member identity and field type |
-| Calls | invoke-static, invoke-virtual, invoke-interface, invoke-direct | Fixed targets, register list and result sequence. Direct calls only initialize a new instance |
+| Calls | invoke-static, invoke-virtual, invoke-interface, invoke-direct, invoke-super | Fixed targets, register lists and result sequences |
 | Dispatch | packed-switch, sparse-switch | Fixed table, keys and targets. Supported constants and operators inside branches can change |
 
 **Strings.** Hash characters inside quotes are preserved. Write quoted UTF-8 text using double quotes, escaped backslash or quote, common JSON control escapes or four-digit Unicode escapes. Raw control characters, NUL, unpaired surrogates and unsupported escape sequences are blocked. Existing valid spelling stays byte-identical unless changed. Older Counter workspaces containing a read-only title() must be reimported into a fresh directory. Save prior edits separately first. The compiler rejects stale maps.
 
+**Structured instance methods.** A no-argument base constructor can appear as `super()`. Selected void methods show chained receivers, calls to the declared superclass, object construction, field stores and a single final guard or if/else. A zero used as an object argument displays as `null`. Boolean arguments display as `true` or `false`. A shared literal can appear as a single binding such as `val enabled = true`. Editing that value affects every use. Mapped string, integer and boolean tokens are editable. Method names, call targets, conditions and null arguments remain fixed. This is a projection of compiled instructions and does not resolve external class hierarchies. Unrecognized flows keep the existing fallback.
+
+If a project generated with an older renderer fails a mapping check, keep a backup and run `python3 -m redexter.rsmali open OLD/project/original --out NEW/project`. This creates fresh unedited views. Review and reapply any previous changes separately.
+
 **Calls and objects.** Straight-line methods can have integer or exact object descriptors and return an integer, an object or void. The compiler checks register widths, exact receiver and argument types, constructor pairing, typed field access and result adjacency. The readable callResult represents the preceding invocation. New class hierarchies, assignability, range calls, wide arguments and inferred dispatch are outside this version. No target resolution across libraries or execution of calls occurs in the editor. Use the original class descriptor and member signature to disambiguate overloads.
 
-**Flow.** Integer paths can include loops, comparisons and a single trailing packed or sparse switch payload. Every case and the default fall-through are checked for defined registers. The default keyword next means the instruction immediately after the switch. Signed switch keys must be ordered. Unknown cases, mixed reference and branch flow, exception handlers and multiple tables fall back to raw Smali. The compiler keeps explicit jumps instead of inferring arbitrary source loops.
+**Flow.** Integer paths can include loops, comparisons and a single trailing packed or sparse switch payload. Every case and the default fall-through are checked for defined registers. The default keyword next means the instruction immediately after the switch. Signed switch keys must be ordered. Unknown cases, more complex mixed reference and branch flow, exception handlers and multiple tables fall back to raw Smali. The compiler keeps explicit jumps instead of inferring arbitrary source loops.
 
 **Files.** The separate [FileLabel example](../../fixtures/FileLabel/Label.smali) demonstrates an editable string passed into a File constructor and the existing getName call. No file operations are performed by parsing it. For source transport the following commands preserve ordinary file bytes, relative paths and empty directories.
 

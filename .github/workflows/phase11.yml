@@ -1,0 +1,31 @@
+name: Phase 11 public F-Droid launch comparison
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Public inputs and disposable Android 11 emulator
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y libsmali-java aapt zipalign apksigner libpulse0 libxkbcommon0 libnss3 libxcomposite1 libxcursor1 libxtst6
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          image="system-images;android-30;default;x86_64"
+          sdkmanager "emulator" "platforms;android-35" "build-tools;35.0.0" "$image"
+          sudo chown "$USER" /dev/kvm
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | avdmanager create avd -n trial -k "$image"
+          printf '\nhw.lcd.width=540\nhw.lcd.height=960\nhw.lcd.density=240\nhw.keyboard=yes\n' >> "$ANDROID_AVD_HOME/trial.avd/config.ini"
+          adb start-server
+          emulator -avd trial -port 5580 -no-snapshot -no-window -no-audio -no-boot-anim -gpu swiftshader -cores 2 -memory 2048 > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          python3 -u -m benchmarks.phase11.hosted

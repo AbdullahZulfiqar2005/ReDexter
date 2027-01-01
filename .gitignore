@@ -10,6 +10,7 @@ build/
 # Local downloaded tools & generated run outputs
 tools/
 runs/
+.redexter-result-*/
 inputs/*.apk
 inputs/candidates/
 inputs/eval/
@@ -24,6 +25,7 @@ inputs/eval/
 # Local planning documents (kept locally, excluded from public repo)
 *.docx
 *.pdf
+!/docs/research/PROPOSAL.pdf
 ANTIGRAVITY_HANDOFF.md
 
 # OS / Editor
@@ -51,3 +53,7 @@ Thumbs.db
 /docs/research/MORNING_REPORT.*
 /docs/research/evidence.csv
 /docs/research/render.py
+/editors/vscode/rsmali.vsix
+
+# Private RSmali workspace copies at repository root
+/smali_classes*/

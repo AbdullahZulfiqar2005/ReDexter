@@ -66,9 +66,9 @@ def typename(t):
     return {"I": "i32", STRING: "String", "V": "void"}.get(t, t[1:-1].replace("/", "."))
 
 
-def instruction(line, start, row):
+def instruction(line, start, row, *, patterns=PATTERNS):
     op = line.split()[0]
-    suffix = PATTERNS[op]
+    suffix = patterns[op]
     match = re.fullmatch(op + (r"[ \t]+" + suffix if suffix else ""), line)
     if not match:
         raise Invalid(f"invalid {op} operands or string escapes")

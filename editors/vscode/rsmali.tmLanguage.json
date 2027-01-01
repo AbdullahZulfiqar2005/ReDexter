@@ -1,0 +1,17 @@
+{
+  "name": "RSmali",
+  "scopeName": "source.rsmali",
+  "patterns": [
+    {"name":"comment.line.double-slash.rsmali","match":"//.*$"},
+    {"name":"string.quoted.double.rsmali","begin":"\"","end":"\"","patterns":[{"name":"constant.character.escape.rsmali","match":"\\\\."}]},
+    {"name":"markup.raw.rsmali","match":"^\\s*smali \\|.*$"},
+    {"name":"keyword.control.rsmali","match":"\\b(if|else|goto|while|switch|case|default|catch|return|throw|new|as|is)\\b"},
+    {"name":"storage.modifier.rsmali","match":"\\b(fn|static|classInit|constructor|public|private|protected|synthetic|final|abstract|native|var|extends)\\b"},
+    {"name":"constant.language.rsmali","match":"\\b(true|false|null|zeroOrNull|Unit)\\b"},
+    {"name":"constant.numeric.rsmali","match":"\\b(0x[\\da-fA-F]+|\\d+)\\b"},
+    {"name":"entity.name.function.rsmali","match":"[A-Za-z_$][\\w$-]*(?=\\()"},
+    {"name":"entity.name.type.rsmali","match":"\\b([A-Z][\\w$]*|i32|i64|f32|f64|bool|byte|short|char|void)\\b"},
+    {"name":"variable.language.rsmali","match":"\\b(this|super|receiver|arg\\d+|local\\d+)\\b"},
+    {"name":"keyword.operator.rsmali","match":"[-+*/%!=<>|&^]+"}
+  ]
+}

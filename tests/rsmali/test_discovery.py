@@ -34,7 +34,7 @@ def test_review_and_export(source, tmp_path, capsys):
     assert main(["plan-string", *args, "--reviewed", site["id"], "--to", "Go"]) == 0
     plan = tmp_path / "plan.json"
     plan.write_text(capsys.readouterr().out)
-    assert json.loads(plan.read_bytes()) == json.loads((ROOT / "benchmarks/phase3/plan.json").read_bytes())
+    assert json.loads(plan.read_bytes()) == json.loads((ROOT / "benchmarks/phase10/plan.json").read_bytes())
     assert (source / name).read_bytes() == DATA
     out = tmp_path / "evidence"
     run_experiment(source, plan, out)

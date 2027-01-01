@@ -6,7 +6,7 @@ from . import references as ref
 from .model import Invalid, Span
 
 _TYPE = r"\[*(?:[ZBCSIJFD]|L[\w$/-]+;)"
-_SIGNATURE = re.compile(rf"[\w$-]+\(((?:{_TYPE})*)\)(?:V|{_TYPE})")
+_SIGNATURE = re.compile(rf"(?:[\w$-]+|<init>)\(((?:{_TYPE})*)\)(?:V|{_TYPE})")
 _FRAME = re.compile(r"\.(locals|registers)[ \t]+(0|[1-9][0-9]{0,4})")
 _STRING = re.compile(rf'const-string(?:/jumbo)?[ \t]+({ref.REG}),[ \t]*({ref.QUOTED})')
 _BLOCKS = {".annotation": "annotation", ".subannotation": "subannotation",
@@ -24,6 +24,10 @@ def literals(doc, method, *, for_review=False):
     start = method.span.start
     lines = doc.source[start:method.span.end].splitlines(keepends=True)
     flags = ref.clean_line(lines[0]).split()[1:-1]
+    if signature[0].startswith("<init>("):
+        if flags.count(b"constructor") != 1 or b"static" in flags or not signature[0].endswith(")V"):
+            return {}
+        flags.remove(b"constructor")
     if set(flags) - set(b"public private protected static final synchronized bridge varargs strictfp synthetic declared-synchronized".split()):
         return {}
     params = int(b"static" not in flags) + sum(

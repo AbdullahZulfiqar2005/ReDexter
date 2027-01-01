@@ -370,6 +370,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = argparse.ArgumentParser(prog="redexter", description="ReDexter Android APK Reconstruction Engine")
     sub = p.add_subparsers(dest="command", required=True)
+    from redexter.apk import configure as configure_apk
+    configure_apk(sub.add_parser("apk", help="Import and rebuild an authorized APK in private Colab"))
     configure(sub.add_parser("rsmali", help="Edit a supported subset of Smali offline"))
 
     for name in ("reconstruct", "compare"):
@@ -462,6 +464,9 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and str(argv[0]).lower().endswith(".apk"):
+        argv.insert(0, "apk")
     args = parser.parse_args(argv)
     return args.func(args)
 

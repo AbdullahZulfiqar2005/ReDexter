@@ -1,5 +1,6 @@
 """Bounded, deterministic ZIP transport for source trees. No APK extraction."""
 from pathlib import Path
+import shutil
 import stat
 from tempfile import TemporaryDirectory
 from zipfile import BadZipFile, ZipFile, ZipInfo, ZIP_STORED, ZIP_DEFLATED
@@ -35,14 +36,16 @@ def pack(root, out):
         out.hardlink_to(archive)
 
 
-def unpack(archive, out):
+def unpack(archive, out, *, max_size=None, max_files=None):
+    max_size = MAX_SIZE if max_size is None else max_size
+    max_files = MAX_FILES if max_files is None else max_files
     if (archive.suffix != ".zip" or archive.is_symlink() or not archive.is_file()
-            or archive.stat().st_size > MAX_SIZE + 4 * 1024 * 1024):
+            or archive.stat().st_size > max_size + 4 * 1024 * 1024):
         raise Invalid("expected ordinary source ZIP within size limit")
     try:
         with ZipFile(archive) as z, staging(archive, out) as root:
             seen = set()
-            if len(z.infolist()) > MAX_FILES:
+            if len(z.infolist()) > max_files:
                 raise Invalid("too many archive entries")
             total = 0
             for item in z.infolist():
@@ -56,7 +59,7 @@ def unpack(archive, out):
                     raise Invalid(f"unsupported ZIP entry {name!r}")
                 seen.add(name)
                 total += item.file_size
-                if total > MAX_SIZE:
+                if total > max_size:
                     raise Invalid("expanded archive too large")
                 path = root / name
                 if item.is_dir():
@@ -65,7 +68,7 @@ def unpack(archive, out):
                     path.mkdir(exist_ok=True, parents=True)
                 else:
                     path.parent.mkdir(parents=True, exist_ok=True)
-                    with path.open("xb") as f:
-                        f.write(z.read(item))
+                    with z.open(item) as src, path.open("xb") as f:
+                        shutil.copyfileobj(src, f)
     except BadZipFile as exc:
         raise Invalid("invalid ZIP archive") from exc

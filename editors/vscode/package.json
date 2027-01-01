@@ -1,0 +1,14 @@
+{
+  "name": "rsmali",
+  "displayName": "ReDexter RSmali",
+  "description": "Syntax highlighting and soft wrapping for reversible Smali views.",
+  "version": "0.1.0",
+  "publisher": "redexter",
+  "engines": {"vscode": "^1.80.0"},
+  "categories": ["Programming Languages"],
+  "contributes": {
+    "languages": [{"id":"rsmali","aliases":["RSmali"],"extensions":[".rsm"]}],
+    "grammars": [{"language":"rsmali","scopeName":"source.rsmali","path":"./rsmali.tmLanguage.json"}],
+    "configurationDefaults": {"[rsmali]":{"editor.wordWrap":"on","editor.wrappingIndent":"indent","editor.formatOnSave":false}}
+  }
+}

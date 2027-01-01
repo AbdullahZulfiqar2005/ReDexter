@@ -26,9 +26,12 @@ class Row:
     span: Span | None
     parts: tuple[str | Field, ...]
     statement: bool = False
+    kind: str = ""
 
     @property
     def text(self):
+        if len(self.parts) == 1 and isinstance(self.parts[0], str):
+            return self.parts[0]
         return "".join(p if isinstance(p, str) else p.text for p in self.parts)
 
 
@@ -83,26 +86,36 @@ def _statement(method: Method, ins: Instruction, names: dict[str, str]) -> Row:
 
 
 def rows(doc: Document):
-    yield Row("", None, ("// RSmali 1 · " + doc.owner,))
+    title = doc.owner
+    if doc.parent and any(m.structured or m.reason for m in doc.methods):
+        title = ref.typename(doc.owner) + " extends " + ref.typename(doc.parent)
+    yield Row("", None, ("// RSmali 1 · " + title,))
     for m in doc.methods:
         key = m.identity
         yield Row(key, None, ("",))
-        if m.reason:
+        if m.structured:
+            yield from m.structured
+        elif m.reason:
             sites = literals(doc, m)
-            mode = "unique strings only" if sites else "read-only"
-            yield Row(key, m.span, (f"raw smali {{ // {mode} · " + m.reason,))
-            start = m.span.start
-            for i, line in enumerate(doc.source[start:m.span.end].splitlines(keepends=True)):
-                span = Span(start, start + len(line), m.span.line + i)
-                raw = line.rstrip(b"\r\n")
-                if span.line in sites:
-                    site, token = sites[span.line]
-                    parts = ("    | " + raw[:site.start-start].decode(), Field(token, site),
-                             raw[site.end-start:].decode())
-                else:
-                    parts = ("    | " + raw.decode(),)
-                yield Row(key, span, parts)
-                start = span.end
+            from .projection import project
+            projected = project(doc, m, sites)
+            if projected:
+                yield from projected
+            else:
+                mode = "unique strings only" if sites else "read-only"
+                yield Row(key, m.span, (f"raw smali {{ // {mode} · " + m.reason,))
+                start = m.span.start
+                for i, line in enumerate(doc.source[start:m.span.end].splitlines(keepends=True)):
+                    span = Span(start, start + len(line), m.span.line + i)
+                    raw = line.rstrip(b"\r\n")
+                    if span.line in sites:
+                        site, token = sites[span.line]
+                        parts = ("    | " + raw[:site.start-start].decode(), Field(token, site),
+                                 raw[site.end-start:].decode())
+                    else:
+                        parts = ("    | " + raw.decode(),)
+                    yield Row(key, span, parts)
+                    start = span.end
         else:
             name = key.split("->", 1)[1].split("(")[0]
             sig = ref.SIG.fullmatch(key.split("->", 1)[1])
@@ -124,13 +137,13 @@ def render(doc: Document) -> bytes:
     return "".join(row.text + "\n" for row in rows(doc)).encode()
 
 
-def mapping(doc: Document) -> dict:
+def mapping(doc: Document, displayed=None) -> dict:
     methods = {m.identity: {"sha256": digest(doc.source[m.span.start:m.span.end]),
                             "aliases": dict(m.aliases), "blocked": m.reason,
-                            "span": asdict(m.span)} for m in doc.methods}
+                            "span": vars(m.span).copy()} for m in doc.methods}
     lines = []
-    for i, row in enumerate(rows(doc), 1):
+    for i, row in enumerate(rows(doc) if displayed is None else displayed, 1):
         if row.span:
-            lines.append({"line": i, "method": row.method, "source": asdict(row.span),
+            lines.append({"line": i, "method": row.method, "source": vars(row.span).copy(),
                           "fields": [asdict(p) for p in row.parts if isinstance(p, Field)]})
     return {"sha256": digest(doc.source), "methods": methods, "lines": lines}

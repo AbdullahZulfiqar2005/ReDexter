@@ -26,8 +26,11 @@ def _entry(project):
                 parts.append({"value": new.text, "original": old.text, "bits": old.bits,
                               "choices": [text for text, _ in old.choices]})
         n = before.span.line
+        snippet = source[n-1].rstrip("\r")
+        if before.kind == "projected":
+            snippet = doc.source[before.span.start:before.span.end].decode().rstrip("\r\n")
         lines.append({"line": number, "method": before.method, "before": before.text,
-                      "parts": parts, "sourceLine": n, "source": source[n-1].rstrip("\r")})
+                      "parts": parts, "sourceLine": n, "source": snippet})
     return {"file": project.name, "source_sha256": digest(doc.source), "lines": lines}
 
 
@@ -94,7 +97,8 @@ function node(tag, text) {
 function valid(field) {
   if (!field.bits && !field.choices.length) {
     try {
-      const text = JSON.parse(field.value);
+      // Consume escape pairs so a literal backslash before an apostrophe survives.
+      const text = JSON.parse(field.value.replace(/\\./g, pair => pair === "\\'" ? "'" : pair));
       return typeof text === "string" && field.value.trim() === field.value &&
         !field.value.includes("\\/") && !/[\0\uD800-\uDFFF]/u.test(text);
     } catch { return false; }
@@ -185,4 +189,5 @@ el("download").onclick = () => {
   setTimeout(() => URL.revokeObjectURL(link.href),1000);
 };
 display();
+if (location.hash === "#changed") document.querySelector("tr.changed")?.scrollIntoView({block:"center"});
 """

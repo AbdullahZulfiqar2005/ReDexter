@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "edits": [
+    {
+      "file": "smali/Label.smali",
+      "source_sha256": "b252799f6e85895a4e1893e17ecf0ef6edc741bfb4074e0dfa7d2fdcbe9f295f",
+      "method": "Lsample/Label;->matches(Ljava/lang/Object;)Z",
+      "line": 5,
+      "before": "    local0 = \"Ready\"",
+      "after": "    local0 = \"Go\""
+    }
+  ]
+}

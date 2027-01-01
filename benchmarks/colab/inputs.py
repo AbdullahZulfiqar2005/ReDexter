@@ -130,11 +130,11 @@ def inspect_zip(apk):
     return dex, hashes
 
 
-def repack(apk, dex_paths, dest):
+def repack(apk, dex_paths, dest, *, compresslevel=None):
     with zipfile.ZipFile(apk) as source, zipfile.ZipFile(dest, "x") as out:
         for entry in source.infolist():
             name = entry.filename
             if entry.is_dir() or signature(name):
                 continue
             data = dex_paths[name].read_bytes() if name in dex_paths else source.read(entry)
-            out.writestr(entry, data)
+            out.writestr(entry, data, compresslevel=compresslevel)

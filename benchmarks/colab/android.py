@@ -89,9 +89,9 @@ class Android:
             paths[name] = dest
         return paths
 
-    def package(self, apk, meta, paths, work, stage):
+    def package(self, apk, meta, paths, work, stage, *, compresslevel=None):
         unsigned, aligned, final = (work / file for file in ("unsigned.apk", "aligned.apk", "test.apk"))
-        repack(apk, paths, unsigned)
+        repack(apk, paths, unsigned, compresslevel=compresslevel)
         self.run("zipalign", "-p", "4", unsigned, aligned)
         stage("sign")
         self.run("apksigner", "sign", "--ks", self.key, "--ks-pass", "env:TRIAL_PASS",

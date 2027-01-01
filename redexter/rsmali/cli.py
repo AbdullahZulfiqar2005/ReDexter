@@ -23,14 +23,15 @@ from .references import PATTERNS
 from .switches import SWITCHES
 
 from .tree import Tree, create_tree, inventory
-from .view import render
+from .view import render, rows
+from .projection import metrics
 
-SUPPORTED = set(SHAPES) | set(PATTERNS) | SWITCHES
+SUPPORTED = set(SHAPES) | set(PATTERNS) | SWITCHES | {"invoke-super"}
 
 
 def coverage(doc):
     counts = Counter(ins.op for m in doc.methods for ins in m.code if ins.op != "label")
-    return {"methods": len(doc.methods), "readable": sum(not m.reason for m in doc.methods),
+    return {"projection": metrics(doc, rows(doc)), "methods": len(doc.methods), "readable": sum(not m.reason for m in doc.methods),
             "partial_strings": {m.identity: len(sites) for m in doc.methods
                                 if (sites := literals(doc, m))},
             "blocked": {m.identity: m.reason for m in doc.methods if m.reason},
@@ -103,12 +104,14 @@ def workspace(args):
         return
 
     entries = tree.compiled() if tree else [(single, *single.compile())]
-    count = methods = readable = 0
+    count = methods = 0
+    counts = Counter()
     report = {}
     for project, result, patches in entries:
         count += len(patches)
         methods += len(project.doc.methods)
-        readable += sum(not m.reason for m in project.doc.methods)
+        if action == "check":
+            counts.update(metrics(project.doc, rows(project.doc)))
         if action == "diff" and patches:
             _diff(project.doc, result, project.name)
         if action == "report":
@@ -116,7 +119,9 @@ def workspace(args):
             row["partition"] = tree.classes[project.name]["partition"] if tree else None
             report[project.name] = row
     if action == "check":
-        print(f"Valid view, {count} token edits, {readable}/{methods} readable methods")
+        print(f"Valid view, {count} token edits, {counts['verified']}/{methods} readable methods")
+        print(f"Additional views: {counts['projected']} projected, {counts['mixed']} mixed, "
+              f"{counts['declarations']} declarations, {counts['raw']} raw")
     if action == "report":
         print(json.dumps({"schema": 1, "stage": "text", "token_edits": count,
                           "assembly": "not_run", "device": "not_run", "files": report},

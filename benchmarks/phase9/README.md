@@ -2,6 +2,12 @@
 
 [Results](RESULTS.md) · The [Phase 8 comparison](../phase8/RESULTS.md) stays frozen. This is a diagnostic replication and a separate four-app follow-up using the same requests. Use only the authorized private inputs. Never commit original or rebuilt APKs, private manifests, XML screens, logs, or signing keys.
 
+## Inspect the saved experiment locally
+
+Run `python3 -m benchmarks.phase9` from the repository root in the original private workspace. Add `--no-open` to print the local report URL without launching a browser. The command needs the frozen Phase 8 manifest, four saved target class files and the original results9.zip under runs/. They are excluded from Git.
+
+Each run creates a fresh private replay directory. It replays one class per app, checks the no-op and single changed token, and verifies the archived APK hashes. Open an editor to inspect the changed row or download a new plan. The APK links always refer to the saved Colab builds. This command does not build, install or run Android applications.
+
 ## Replicate the disassembly differences
 
 Use a fresh private CPU Colab VM with Drive unmounted. Place a clean checkout at `/content/p9`. Copy only the completed Phase 8 manifest.json and report.json from the private run to that directory. Use the pinned F-Droid APKs there or let the diagnostic retrieve and hash-check them. Run in order from that directory. Keep stdout in files so a disconnected terminal cannot interrupt a build.

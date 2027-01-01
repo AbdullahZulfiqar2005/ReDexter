@@ -137,3 +137,13 @@ def test_recheck_compiled_class():
         check_class(SOURCE, changed.replace(b"v0,", b"p0,"), edit)
     with pytest.raises(ValueError, match="missing or ambiguous"):
         check_class(SOURCE, SOURCE, edit)
+
+
+def test_replay_class(tmp_path):
+    from benchmarks.phase9.__main__ import replay_class
+    edit = {"method": parse(SOURCE).methods[0].identity, "dex": "classes.dex",
+            "from": "Ready", "to": "It's ready"}
+    _, snippets = replay_class(SOURCE, {"edits": {"request": edit}}, tmp_path)
+    assert "Ready" in snippets[0]
+    assert all("It's ready" in text for text in snippets[1:])
+    assert (tmp_path / "editor.html").is_file()

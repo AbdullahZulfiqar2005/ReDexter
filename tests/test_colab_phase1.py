@@ -73,7 +73,8 @@ def test_independent_partition_edits(tmp_path):
     create_tree(src, tmp_path / "project")
     tree = Tree(tmp_path / "project")
     report = coverage(tree)
-    assert (report["methods"], report["readable"], report["editable"]) == (16, 10, 8)
+    # Two base constructors per partition are now readable, with no writable operands.
+    assert (report["methods"], report["readable"], report["editable"]) == (16, 14, 8)
     edit = dict(app["edits"]["points"], dex="classes2.dex")
     with pytest.raises(Blocked):
         export(src, tree, tmp_path / "bad", dict(edit, to=200))

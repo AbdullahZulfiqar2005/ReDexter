@@ -3,6 +3,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from hashlib import sha256
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .view import Row
 
 
 class Invalid(ValueError):
@@ -36,6 +40,7 @@ class Method:
     flags: tuple[str, ...] = ()
     aliases: tuple[tuple[str, str], ...] = ()
     reason: str = ""
+    structured: tuple[Row, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -43,3 +48,4 @@ class Document:
     source: bytes
     owner: str
     methods: tuple[Method, ...]
+    parent: str = ""

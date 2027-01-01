@@ -30,11 +30,12 @@ def test_splice_only_literal(token):
 
 @pytest.mark.parametrize("old,new", [
     (b"Ready", b"\\q"), (b"Ready", b"\\u0000"), (b"Ready", b"\\udfff"),
-    (b"Ready", b'X" # injected'), (b"v0,", b"v1,"), (b"keep", b"changed"),
-    (b"check-cast", b"move-object"), (b".locals 1", b".locals 2"),
-    (b"const-string", b"const-string/jumbo"), (b")Z", b")I")])
+    (b"Ready", b'X" # injected'), (b"local0 =", b"local1 ="), (b"arg1 as", b"arg2 as"),
+    (b"as java.lang.String", b"as java.lang.Object"), (b"unique strings only", b"editable"),
+    (b"local0.equals", b"local0.compare"), (b"-> bool", b"-> i32")])
 def test_reject_unmapped_bytes(old, new):
     doc = parse(SOURCE)
+    assert old in render(doc)
     with pytest.raises(Invalid):
         compile_view(doc, render(doc).replace(old, new))
 
@@ -153,7 +154,7 @@ def test_partial_experiment_and_audit(tmp_path):
     root = tmp_path / "fixture"
     (root / "smali").mkdir(parents=True)
     (root / "smali/Label.smali").write_bytes(SOURCE)
-    plan = Path(__file__).resolve().parents[2] / "benchmarks/phase3/plan.json"
+    plan = Path(__file__).resolve().parents[2] / "benchmarks/phase10/plan.json"
     bundle = tmp_path / "evidence"
     run_experiment(root, plan, bundle)
     assert audit(bundle, root, plan)["token_edits"] == 1
