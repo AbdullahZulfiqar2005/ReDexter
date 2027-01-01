@@ -1,14 +1,33 @@
 # ReDexter
 
-**Phases 6 and 7** — [Android results](benchmarks/phase6/RESULTS.md) · [Evidence checker](benchmarks/phase7/README.md). All six selected edits passed their Android 11 UI scenarios using fresh signatures and matching DEX and resource contents. Five also passed strict re-disassembly. These apps were used during development.
-
-ReDexter lets you read and edit selected Android instructions in applications you own or have permission to study. Its **RSmali** editor maps readable statements back to the original Smali bytes. Some otherwise unsupported methods now expose individual [unique string operands](benchmarks/phase3/README.md). Their other instructions stay read-only. No model is required for this workflow.
+ReDexter lets you read and edit selected Android instructions in applications you own or have permission to study. Its **RSmali** editor maps readable statements back to the original Smali bytes. Some otherwise unsupported methods now expose individual [unique string operands](benchmarks/phase3/README.md). The [Phase 11 renderer](benchmarks/phase11/README.md) also recognizes simple blocks and selected editable integer operands. No model is required for this workflow.
 
 [Visual walkthrough](docs/rsmali/field-trip.html) · [Benchmark results](benchmarks/RESULTS.md) · [Compiler guide](docs/rsmali/README.md) · [Roman Urdu](docs/ReDexter-Roman-Urdu.md) · [Next tasks](TASKS.md)
 
+## Research and current results
+
+**[Phase 18 briefing](docs/research/README.md)** · [Two-page proposal](docs/research/PROPOSAL.pdf) · [Prior work](docs/research/LITERATURE_REVIEW.md) · [Study design](docs/research/STUDY_DESIGN.md)
+
+[Phase 17](benchmarks/phase17/README.md) rebuilt all five untouched APKs with strict comparison. One app met the string-selection rule and its requested edit passed. The other four had no qualifying target. These apps were never launched. [Six earlier Android scenarios](benchmarks/phase6/RESULTS.md) passed on selected development examples.
+
+[Edit integer expressions](docs/rsmali/README.md#phase-16--editing-arithmetic-in-a-verified-method) · [Reuse a private Colab session](docs/rsmali/APK.md#reuse-a-private-session) · [Timing evidence](benchmarks/phase13_3/README.md)
+
+## Start with a standalone APK
+
+From an activated ReDexter environment with an authenticated Colab CLI, run the following command on an APK you are allowed to upload and edit.
+
+```sh
+redexter path/to/app.apk --colab --out runs/my-app
+# Inspect only, then edit a supported operand in runs/inspect/project/view
+redexter path/to/app.apk --colab --decompile --out runs/inspect
+redexter path/to/app.apk --colab --incremental --project runs/inspect/project --out runs/edited
+```
+
+[APK workflow](docs/rsmali/APK.md) · Download a project, edit its RSmali files and rebuild from the same terminal. The private CPU worker handles Android tools and signs each copy with a disposable key.
+
 ## What works today
 
-The offline CLI accepts a Smali file or directory. It supports 63 instruction forms, selected integer and string edits, a browser editor, diffs, undo, directory export, ZIP transport and evidence checks. Android packaging and emulator tests use dedicated hosted workflows for two owned fixtures. The CLI does not yet accept arbitrary APKs for a complete rebuild.
+The offline CLI accepts a Smali file or directory. It supports 64 instruction forms, selected integer, boolean and string edits, a browser editor, diffs, undo, directory export, ZIP transport and evidence checks. Android packaging and emulator tests use dedicated hosted workflows for two owned fixtures. The APK command does not run the app on a device.
 
 | Evidence | Observed result |
 |---|---|

@@ -1,5 +1,7 @@
 # ReDexter ko khud samajhne ki guide
 
+**Phase 18** — [Research guide](research/README.md) aur [do safhon ki proposal](research/PROPOSAL.pdf) tayyar hain. Paanch naye APKs baghair tabdeeli ke dobara ban gaye. Sirf aik mein hamaray rule ke mutabiq string mili aur woh badal gayi. In paanch ko Android par abhi chalaya nahi. [Phase 16](rsmali/README.md#phase-16--editing-arithmetic-in-a-verified-method) mein kuch seedhay integer methods mein naye hisaab ke steps bhi daal sakte hain.
+
 ## Abhi project kahan tak pohancha hai?
 
 ReDexter ab Smali ko RSmali mein dikhata hai. Kuch numbers, strings aur operators badal sakte hain. Ab agar poora method samajh na aaye tab bhi us mein aik martaba aane wali string ko badalna kabhi mumkin hota hai. Baqi code waisa hi rehta hai. Agar method ki shuruat ya aakhir samajh na aaye to import ruk sakta hai.

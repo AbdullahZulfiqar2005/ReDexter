@@ -1,5 +1,40 @@
 # ReDexter work queue
 
+## Active work
+
+- [x] [Phase 18](docs/research/README.md) · Review prior work, draft the opening manuscript and prepare the proposal and meeting materials.
+- [ ] Discuss the [study design](docs/research/STUDY_DESIGN.md) with a supervisor. Choose the endpoint, comparison and device resources.
+- [ ] Phase 19 · Freeze a separate feasibility cohort and oracle before generating any views. Record exclusions, tool versions and device access. Do not reuse prior apps as unseen data.
+- [ ] Run the paired experiment and independently review failures. Keep the [paper checklist](docs/research/PAPER_PLAN.md) open until evidence and citations are complete.
+
+## Earlier development backlog
+
+- [x] [Phases 16 and 17](benchmarks/phase17/README.md) · Verify multi-step arithmetic on an owned DEX and reconcile five fresh static trials with a separate file checker.
+
+- [x] [Phases 13.3–15](benchmarks/phase13_3/README.md) · Measure session reuse, tune warm packaging and verify a constructor greeting edit.
+- [ ] Check the greeting on a disposable Android device. The Phase 16 arithmetic assembly check is complete. Repeat the timing protocol on a larger partition and unseen apps.
+
+- [x] [Phase 13.2](benchmarks/phase13_2/README.md) · Verify targeted inspection, one indexed edit, scoped strict comparison and untouched partition hashes.
+- [ ] Measure whole-app inspection and an edit in a larger partition. Evaluate upload and tool setup costs independently.
+
+- [x] [Phase 13](benchmarks/phase13/README.md) · Measure full no-edit delivery, avoid duplicate rendering, verify both rebuilt DEX inventories and preserve the strict mismatches.
+- [ ] Measure a single-edit full run separately and profile generation on a fixed sample. Keep the full rebuild as a control for future incremental modes.
+
+- [x] Verify Phase 12 expression recovery with unchanged and single-edit APKs on the selected DEX partition.
+- [ ] Expand coverage of constructor and coroutine expressions with unrelated Kotlin examples. Retain the single-partition result separately.
+
+- [x] [Phase 12](benchmarks/phase12/README.md) · Simplify projected Kotlin, verify mapped edits and instrument CLI and worker stages.
+- [ ] Compare a large unchanged APK run and a single-edit run using timings.json before optimizing the slowest repeatable stage.
+
+- [x] [Recover large APK workspaces](docs/rsmali/APK.md#recover-a-large-result) with bounded extraction, disk preflight, download retries and offline recovery. Verified delivery of a 3.49 GiB private result.
+
+- [x] [Phase 11](benchmarks/phase11/README.md) · Recover simple blocks, expose checked integer operands, assemble the two-edit example and diagnose the 15 F-Droid differences.
+- [ ] Run the separate public F-Droid launch comparison on a hosted emulator. Record both launches for each variant. Keep earlier evidence separate.
+
+- [x] Render simple instance calls, no-argument superclass constructors and terminal guards as [structured RSmali](docs/rsmali/README.md). Verify exact export and single-token edits.
+
+- [x] Test standalone [APK import and rebuild](docs/rsmali/APK.md) on Field Trip with no changes, an exact string replacement and a user-edited project. Keep these CLI runs separate from historical device evidence.
+
 **[Phase 9 diagnosis](benchmarks/phase9/RESULTS.md)** · All 25 direct rebuilds matched the saved DEX hashes. Removed field initializers explain all 24 direct structural failures. The apostrophe fix recovered four blocked string edits in a separate trial. All four compiled target checks passed, all four strict checks failed and Android behavior remains untested.
 
 **[Phase 8 protocol](benchmarks/phase8/README.md)** · [Antigravity instructions](benchmarks/phase8/ANTIGRAVITY.md). The complete rerun at `f2aaaa9` produced 21 verified signed edits across 25 enrolled apps. One passed strict comparison with all controls. Android behavior remains untested.
@@ -59,4 +94,4 @@
 
 ## Agent handoff
 
-> Read AGENTS.md, PROJECT.md, PROGRESS.md and benchmarks/NEXT.md. Start with the first unchecked milestone. Read benchmarks/phase6/RESULTS.md and benchmarks/phase7/README.md. Do not pool results from different device images or signing keys. Preserve both five-app trials and the separate Signboard result. Treat follow-ups on those apps as development evidence. Preserve the frozen River Ferry protocol and baseline. Keep compiler changes separate from benchmark infrastructure. Run lightweight Python checks locally, record exact evidence and leave Android builds and device work on authorized hosted infrastructure.
+Read AGENTS.md, PROJECT.md, PROGRESS.md and benchmarks/NEXT.md. Start from Active work above. The Phase 18 study design is a proposal. No new cohort is enrolled. Preserve all historical controls and private inputs. Keep Android, Java and model jobs off the owner’s laptop. Record a separate revision for each harness repair. Review aggregate evidence before publication.

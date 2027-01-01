@@ -1,16 +1,12 @@
 # ReDexter project guide
 
-**[Phase 9 diagnosis](benchmarks/phase9/RESULTS.md)** · All 25 direct rebuilds matched the saved DEX hashes. Removed field initializers explain all 24 direct structural failures. The apostrophe fix recovered four blocked string edits in a separate trial. All four compiled target checks passed, all four strict checks failed and Android behavior remains untested.
-
-**[Phase 8 protocol](benchmarks/phase8/README.md)** · [Antigravity instructions](benchmarks/phase8/ANTIGRAVITY.md). The complete rerun at `f2aaaa9` produced 21 verified signed edits across 25 enrolled apps. One passed strict comparison with all controls. Android behavior remains untested.
-
-**Phases 6 and 7** — [Android results](benchmarks/phase6/RESULTS.md) · [Evidence checker](benchmarks/phase7/README.md). All six selected edits passed their Android 11 UI scenarios using fresh signatures and matching DEX and resource contents. Five also passed strict re-disassembly. These apps were used during development.
-
 **Goal** — Make small, understandable changes to authorized Android apps while preserving unrelated instructions and checking the result on Android.
 
 **Seedha maqsad** — Smali ko aasaan alfaaz mein dekho, chhoti tabdeeli karo, phir check karo ke app sahi chalti hai.
 
-**Current scope** — The offline compiler works on Smali files and directories. Two hosted workflows package owned examples. The product target remains 28 February 2027. The [external pilot](benchmarks/phase2/RESULTS.md) reached the build checkpoint. The [partial string experiment](benchmarks/phase3/README.md) extends the compiler without translating unsupported method bodies.
+**Current scope** — The [APK CLI](docs/rsmali/APK.md) uses a private hosted Android toolchain. The offline compiler handles Smali files and directories, mapped token edits and bounded arithmetic changes. The original source remains required. Unity and Flutter are future investigations.
+
+**Phase 18** — Start with the [research briefing](docs/research/README.md). The [checkpoint](PROGRESS.md) records the implementation sequence. The next decision concerns an independent paired evaluation. Keep the Java reconstruction pipeline separate.
 
 [Language](#language-contract) · [Architecture](#architecture) · [Delivery phases](#delivery-phases) · [Evaluation](#evaluation) · [Agent handoff](#agent-handoff)
 
@@ -53,7 +49,7 @@ Changing the displayed `1` to `2` replaces only the original literal token with 
 
 ### Display levels and planned extensions
 
-The current editor uses instruction-level views, readable expressions and explicit jumps. Structured loops and an integrated Java preview are proposed extensions.
+The current editor uses instruction-level views, readable expressions and explicit jumps. Selected loops and terminal expressions are recovered. An integrated Java preview remains a future extension.
 
 | Level | User sees | Editing policy |
 |---|---|---|
@@ -65,9 +61,9 @@ Raw regions preserve exact source bytes. Only explicitly mapped unique string op
 
 ### Grammar and type policy
 
-The [compiler guide](docs/rsmali/README.md#language) describes the generated integer syntax. The [extended forms](docs/rsmali/README.md#extended-language-and-file-support) cover strings, object references, method calls and switches. The parser recognizes 63 forms. Only selected literals and operators are writable. Users cannot add arbitrary methods or rename registers in the view.
+The [compiler guide](docs/rsmali/README.md#language) describes the generated integer syntax. The [extended forms](docs/rsmali/README.md#extended-language-and-file-support) cover strings, object references, method calls and switches. The parser recognizes 64 forms. Mapped literals and operators are editable. [Phase 16](docs/rsmali/README.md#phase-16--editing-arithmetic-in-a-verified-method) also supports bounded integer assignments in verified straight-line static methods. Users cannot add arbitrary methods or rename registers in the view.
 
-Exact descriptors govern reference types. The editor cannot infer full class hierarchies, wide register pairs or types across mixed reference branches. It falls back to raw method text when those checks are unavailable. A broken class or method boundary can block the whole import.
+Exact descriptors govern reference types. The editor cannot infer full class hierarchies, wide register pairs or types across mixed reference branches. It can display a projection or raw text when those checks are unavailable. A broken class or method boundary can block the whole import.
 
 ### Round-trip invariants
 
@@ -86,6 +82,8 @@ The offline editor and the hosted Android runners have different entry points. S
 |---|---|
 | [Model](redexter/rsmali/model.py), [parser](redexter/rsmali/parser.py), [opcodes](redexter/rsmali/opcodes.py) | Preserve source bytes, check registers and follow integer branches. |
 | [References](redexter/rsmali/references.py), [switches](redexter/rsmali/switches.py) | Check straight-line object operations and single switch tables. |
+| [APK CLI](redexter/apk.py), [sessions](redexter/apk_session.py), [worker](redexter/apk_worker.py) | Prepare private jobs, pin reusable sessions and verify rebuilt APKs. |
+| [Projection](redexter/rsmali/projection.py), [expressions](redexter/rsmali/expressions.py), [arithmetic](redexter/rsmali/arithmetic.py) | Recover display structure and constrain supported arithmetic changes. |
 | [View](redexter/rsmali/view.py), [edits](redexter/rsmali/edits.py) | Map displayed tokens to original spans, validate, patch and reparse. |
 | [Project](redexter/rsmali/project.py), [tree](redexter/rsmali/tree.py), [archives](redexter/rsmali/archives.py) | Save single files or partitioned trees, compare exports, undo and transport ZIPs. |
 | [Editor](redexter/rsmali/editor.py), [preview](redexter/rsmali/preview.py) | Produce an offline plan editor or read-only HTML snapshot. |
@@ -108,20 +106,22 @@ The hosted runner uses separate build and device records. APK signatures, compil
 
 ## Delivery phases
 
+The table records the original product milestones. Use [PROGRESS.md](PROGRESS.md) for numbered experiments and [TASKS.md](TASKS.md) for remaining work.
+
 | Phase | Evidence and remaining work |
 |---|---|
 | 0 · Baseline | The earlier Java study is archived. The RSmali contract and offline fixtures are available. |
 | 1 · Reversible editing | Single-file no-op, token edits, stale-map rejection and undo are tested. |
-| 2 · Instruction and file support | 63 recognized forms and partition-aware source trees. Wide types and full instruction coverage remain open. |
-| 3 · APK round trip | Two owned workflows have passed Android checks. General input handling and resource reconstruction remain open. |
+| 2 · Instruction and file support | 64 recognized forms and partition-aware source trees. Wide types and full instruction coverage remain open. |
+| 3 · APK round trip | Two owned workflows have passed Android checks. The CLI handles standalone APKs and preserves resources. Split installs and resource reconstruction remain open. |
 | 4 · Control flow | Integer branches, loops and a single trailing switch table are supported. Mixed reference flow and handlers remain read-only. |
-| 5 · Editor | The offline page exports checked plans. Full browser interaction and a general one-action APK interface remain open. |
-| 6 · Independent validation | River Ferry has predeclared outcomes, a restart and a negative control. Five external apps completed build trials. Device evaluation is pending. |
+| 5 · Editor | The offline page exports checked plans. The CLI supports full, inspection and incremental modes. |
+| 6 · Independent validation | River Ferry has predeclared outcomes, a restart and a negative control. Six earlier development scenarios ran on Android. Phase 17 has no device observations. |
 | 7 · Release | Freeze a new evaluation cohort, publish failures alongside successful outcomes and document reproducibility. |
 
 The [work queue](TASKS.md) orders the remaining tasks. The platform expansions below are future directions.
 
-### Phase 8 — Multi-engine platform after the Android MVP
+### Future multi-engine work
 
 Keep the detector multi-label. A single application may contain Java, native libraries and multiple runtimes. Route by evidence and publish each engine's actual support level. Share the project format, UI, diff and verification infrastructure. Let each backend define its own representation and correctness checks.
 
@@ -136,7 +136,7 @@ Keep the detector multi-label. A single application may contain Java, native lib
 
 Unity and Flutter are separate feasibility projects. No claim is made that an arbitrary optimized native binary can be recovered into the original high-level source. Begin with whichever adapter has the smallest independently testable demo. An engine that cannot meet its gate remains inspection-only.
 
-### Phase 9 — Research and maintenance
+### Research and maintenance
 
 Version the language, define migrations for stored projects and maintain an opcode capability matrix. Publish reproducible authorized examples, regression cases and measured outcomes. Keep optional AI assistance behind a separate interface for aliases and explanations. Compare its value with a fully offline baseline before adopting it. Monitor tool-version changes by re-running frozen fixtures, never by silently replacing prior results.
 
@@ -179,8 +179,8 @@ Do not set a universal 90% claim from a small development set. A file copied unc
 python3 -m pytest -q -k 'not multi_tool_agent_reads and not correct_repair and not compile_clean_change and not stage_3b'
 ~~~
 
-The current checkpoint has 470 passing lightweight tests and four deliberate exclusions. The original Java baseline had 92 passing tests. Confirm future tests do not start Android, Java, external model or network processes before including them in this local command.
+The Phase 18 checkpoint has 571 passing lightweight tests and four deliberate exclusions. The original Java baseline had 92 passing tests. Confirm future tests do not start Android, Java, external model or network processes before including them in this local command.
 
 ### Current checkpoint
 
-Read [PROGRESS.md](PROGRESS.md) and follow the [agent handoff](TASKS.md#agent-handoff). Keep the original and follow-up results frozen. Prioritize isolated device tests of the exact saved APKs, including the deliberately wrong control. The [original River Ferry protocol](benchmarks/fare/PROTOCOL.md) and compiler baseline are frozen. Register follow-up experiments separately.
+Read [PROGRESS.md](PROGRESS.md) and follow the [agent handoff](TASKS.md#agent-handoff). Keep the original and follow-up results frozen. Review the proposed comparison with a supervisor before enrolling new applications. The [original River Ferry protocol](benchmarks/fare/PROTOCOL.md) and compiler baseline are frozen. Register follow-up experiments separately.

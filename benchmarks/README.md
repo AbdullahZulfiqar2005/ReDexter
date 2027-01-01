@@ -1,5 +1,7 @@
 # Independent RSmali benchmark
 
+[Phase 17 pilot](phase17/README.md) · [Phase 18 research briefing](../docs/research/README.md) · [Proposed next comparison](../docs/research/STUDY_DESIGN.md)
+
 **Phases 6 and 7** — [Android results](phase6/RESULTS.md) · [Evidence checker](phase7/README.md). All six selected edits passed their Android 11 UI scenarios using fresh signatures and matching DEX and resource contents. Five also passed strict re-disassembly. These apps were used during development.
 
 [Measured results](RESULTS.md) · [JSON evidence](river-ferry-results.json) · [Next evaluation](NEXT.md)

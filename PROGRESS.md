@@ -1,4 +1,26 @@
-# RSmali checkpoint · 1 January 2027
+# RSmali checkpoint · 2 January 2027
+
+**[Phase 18](docs/research/README.md)** · Literature review, competitor matrix, two-page proposal, architecture, manuscript opening and supervisor materials completed. The [paired evaluation](docs/research/STUDY_DESIGN.md) awaits design review. No new Android results or human observations. The demo and 571 lightweight tests passed with four exclusions.
+
+**[Phases 16 and 17](benchmarks/phase17/README.md)** · The owned arithmetic rewrite passed DEX assembly and disassembly. Five direct and five untouched rebuilds passed strict comparison after a runner path fix. Only one app had a qualifying string. That edit passed and the wrong edit was detected. No eligible arithmetic methods were found in 120 package-matched methods. Device behavior remains untested. The demo and 571 lightweight tests passed with four exclusions.
+
+**[Phases 13.3–15](benchmarks/phase13_3/README.md)** · Six signed HomeServe edits passed scoped checks. Final warm prompt builds took 29.12 and 29.56 seconds. The greeting build took 31.12 seconds. All 65 unchanged classes preserved exact Smali bytes. The VM was stopped. The demo and 546 lightweight tests passed with four exclusions. Android behavior is untested.
+
+**[Phase 13.2](benchmarks/phase13_2/README.md)** · Targeted inspection took 86.45s on retry. One prompt edit took 137.76s end to end. All 65 classes in the rebuilt partition passed strict comparison and 13 DEX files were reused byte for byte. Device behavior remains untested. 540 lightweight tests passed with four exclusions.
+
+**[Phase 13](benchmarks/phase13/README.md)** · One paired full APK comparison saved 39.4% elapsed time. Export fell from 829.17s to 42.13s. Generation now takes 412.61s. Both reports list the same 16 strict mismatches. Device behavior remains untested. The demo and 531 lightweight tests passed, with four exclusions.
+
+**[Phase 12 expression recovery](benchmarks/phase12/README.md#second-pass--expression-recovery)** · Both targeted APK rebuilds passed strict comparison for 65 regenerated classes. The seven-class preview also passed unchanged export. The lightweight suite passed 525 tests with four exclusions. Device behavior remains untested.
+
+**[Phase 12](benchmarks/phase12/README.md)** · Seven selected classes passed unchanged export and a mapped prompt edit passed in memory. A separate small Field Trip run passed strict comparison in 70.34 seconds including setup. The lightweight suite passed 518 tests with four exclusions. Large-app timing and Android behavior remain unmeasured for this revision.
+
+**[Large APK recovery](docs/rsmali/APK.md#recover-a-large-result)** · A private no-edit run extracted 173,599 entries (3.49 GiB) after the previous 2 GiB limit blocked delivery. All 42,410 classes exported unchanged. Signature and payload checks passed. Strict comparison found 21 omitted false values and one omitted zero in 16 dependency files. Android behavior remains untested.
+
+**[Phase 11](benchmarks/phase11/README.md)** · Both fixture edits survived assembly on Colab. F-Droid MainActivity now shows eight structured conditions. All 15 previously reported files differ only by 29 omitted initializers. Strict comparison still fails. Android launch evidence is pending. The lightweight suite passed 509 tests with four deliberate exclusions.
+
+**Instance method readability** · A separate offline check on a single-class Android wrapper improved coverage from one to all seven methods. The view shrank from 169 to 46 lines. An unchanged export matched the saved Smali byte for byte. Seven independent literal edits each changed one token. This was a text check. The previously signed APK and Android observations are unchanged.
+
+**[APK CLI](docs/rsmali/APK.md)** · Three separate private CPU Colab runs on the owned Field Trip APK passed signature, payload and strict checks. The unchanged run exported zero edits. The string replacement and saved-project integer change each exported one edit. No device tests ran. The demo and 297 focused tests passed, with 477 passing and four excluded in the lightweight suite.
 
 **[Phase 9 diagnosis](benchmarks/phase9/RESULTS.md)** · All 25 direct rebuilds matched the saved DEX hashes. Removed field initializers explain all 24 direct structural failures. The apostrophe fix recovered four blocked string edits in a separate trial. All four compiled target checks passed, all four strict checks failed and Android behavior remains untested.
 

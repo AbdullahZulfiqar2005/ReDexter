@@ -1,5 +1,21 @@
 # ReDexter research notes
 
+**[Phase 18 briefing](README.md)** · [Manuscript draft](MANUSCRIPT.md) · [Related work](LITERATURE_REVIEW.md) · [Proposed study](STUDY_DESIGN.md) · [Proposal](PROPOSAL.pdf)
+
+**[Phases 16 and 17](../../benchmarks/phase17/README.md)** · Five exact exports and strict no-op rebuilds, one eligible and successful string edit, no device observations. The arithmetic fixture passed assembly, but no Phase 16 candidates were found in 120 namespace-matched methods. See the [paper plan](PAPER_PLAN.md) for claims and missing evidence.
+
+**[Phases 13.3–15](../../benchmarks/phase13_3/README.md)** · Six consecutive signed edits passed partition checks without cross-edit carryover. Two of three warm runs on the final packaging path were below 30 seconds. The 108-line reduction is a size observation. A human comprehension study and device checks remain open.
+
+**[Phase 13.2](../../benchmarks/phase13_2/README.md)** · A 65-class targeted rebuild passed scoped comparison and reused 13 untouched DEX files. Keep this separate from full-app strict evidence. The first inspection launch timed out before the successful retry.
+
+**[Phase 13](../../benchmarks/phase13/README.md)** · A single paired no-edit development run saved 852.48 seconds. The 14 rebuilt DEX hashes matched across runs. No inference about edited workload latency, device behavior or other APKs follows from this pair.
+
+**[Phase 12 expression follow-up](../../benchmarks/phase12/README.md#second-pass--expression-recovery)** · Two private builds passed their partition-level checks. The factory pattern was developed on the inspected class. Evaluate unseen Kotlin examples before making broader claims.
+
+**[Phase 12](../../benchmarks/phase12/README.md)** · Seven selected classes showed fewer visible jumps and no-op instructions. Include a comprehension task before claiming improved human readability. Field Trip timing measures a small workload only.
+
+**[Phase 11](../../benchmarks/phase11/README.md)** · Two fixture operands survived DEX assembly. An independent disassembly attributed the 15 F-Droid file differences to 29 omitted field initializers. This single-app diagnosis adds no runtime passes to the earlier cohorts.
+
 **[Phase 9 diagnosis](../../benchmarks/phase9/RESULTS.md)** · All 25 direct rebuilds matched the saved DEX hashes. Removed field initializers explain all 24 direct structural failures. The apostrophe fix recovered four blocked string edits in a separate trial. All four compiled target checks passed, all four strict checks failed and Android behavior remains untested.
 
 **[Phase 8 protocol](../../benchmarks/phase8/README.md)** · [Antigravity instructions](../../benchmarks/phase8/ANTIGRAVITY.md). The complete rerun at `f2aaaa9` produced 21 verified signed edits across 25 enrolled apps. One passed strict comparison with all controls. Android behavior remains untested.
